@@ -68,18 +68,22 @@ describe('admin', function () {
 });
 
 describe('the dashboard of the admin', function () {
-    test('has the widgets of w4os-wp first, the grid info and status, then the regions and the simulators online of all, the counts of the avatars in one card, the recent users', function () {
-        $page = (string) file_get_contents(dirname(__DIR__).'/pages/dashboard.md');
-        $header = Symfony\Component\Yaml\Yaml::parse(explode('---', $page)[1]);
+    test('has the cards the engine says, the same for every site: the grid info and status, the regions and the simulators online of all, the counts of the avatars in one card, the recent ones', function () {
+        $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
+        $dashboard = Site::dashboardPart($pages);
+        $header = Symfony\Component\Yaml\Yaml::parse(explode('---', (string) file_get_contents(dirname(__DIR__).'/pages/dashboard.md'))[1]);
 
-        expect($header['w4os_cards'])->toBe([
-            ['block' => 'grid-info', 'title' => 'dashboard_grid_info'],
-            ['block' => 'grid-status', 'title' => 'dashboard_grid_status'],
-            ['page' => 'regions', 'part' => ['status' => 'online'], 'text' => 'regions_online'],
-            ['page' => 'simulators', 'part' => ['running' => 'yes'], 'text' => 'simulators_running'],
-            ['page' => 'manage', 'counts' => [['online' => 'online'], ['status' => 'pending'], ['type' => 'model'], ['type' => 'service']]],
-            ['page' => 'manage', 'rows' => 5, 'item' => 'edit', 'title' => 'recent_avatars'],
-        ])->and($header)->not->toHaveKey('w4os_blocks');
+        expect(array_column($dashboard['cards'], 'kind'))->toBe(['block', 'block', 'count', 'count', 'counts', 'rows'])
+            ->and(array_column($dashboard['cards'], 'title'))->toBe(['dashboard_grid_info', 'dashboard_grid_status', 'regions_title', 'simulators_title', 'manage_title', 'recent_avatars'])
+            ->and($dashboard['notices'])->toBe([['kind' => 'health', 'rows' => 5, 'link' => 'admin_health_link']])
+            // The page of the plugin has none of its own
+            ->and($header)->not->toHaveKey('w4os_cards')->not->toHaveKey('w4os_blocks')
+            // A list of the engine is on a page of the plugin, an item of it on another
+            ->and(array_map(Site::listPage(...), ['avatars', 'regions', 'simulators', 'nothing']))->toBe(['manage', 'regions', 'simulators', null])
+            ->and(array_map(Site::itemPage(...), ['manage', 'regions', 'simulators', 'flux']))->toBe(['edit', 'region', 'simulator', null])
+            // An engine that says no card: none
+            ->and(Site::dashboardPart([['name' => 'dashboard', 'label' => 'x', 'parts' => [['kind' => 'dashboard']]]]))->toBe(['kind' => 'dashboard', 'notices' => [], 'cards' => []])
+            ->and(Site::dashboardPart([]))->toBe(['kind' => 'dashboard', 'notices' => [], 'cards' => []]);
     });
 });
 

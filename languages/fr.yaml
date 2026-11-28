@@ -255,6 +255,8 @@ w4os:
   models_list: 'Sélectionner les modèles'
   models_list_placeholder: 'Sélectionner un ou plusieurs avatars existants'
   action_save_changes: 'Enregistrer les modifications'
+  action_show: Show
+  action_hide: Hide
   models_preview: 'Aperçu des modèles'
   models_none: 'Aucun modèle trouvé.'
   models_help_choice: "Si des modèles d'avatar sont définis, le formulaire de création d'avatar en propose le choix, qui détermine la tenue initiale du nouvel avatar."
@@ -341,7 +343,13 @@ w4os:
   admin_connection: Connection
   admin_site: Site
   admin_shortcodes: Shortcodes
-  admin_health: Health
+  admin_health: Diagnostic
+  admin_health_link: 'Page de diagnostic'
+  admin_health_errors_one: '%d erreur'
+  admin_health_errors_other: '%d erreurs'
+  admin_health_warnings_one: '%d avertissement'
+  admin_health_warnings_other: '%d avertissements'
+  admin_health_none: 'Aucun problème'
   site_helpers: Helpers
   site_engine: 'Connection type'
   site_engine_bundled: Database
@@ -1146,15 +1154,8 @@ w4os:
   admin_shortcode_grid_name_help: 'Le nom de la grille'
   admin_shortcode_base_url_help: 'L’adresse du site'
   admin_shortcode_slogan_help: 'Le slogan du site'
-  admin_health_title: Diagnostic
-  admin_health_link: 'Page de diagnostic'
   admin_health_check: 'Vérifier à nouveau'
   admin_health_checked: 'vérifié %s'
-  admin_health_errors_one: '%d erreur'
-  admin_health_errors_other: '%d erreurs'
-  admin_health_warnings_one: '%d avertissement'
-  admin_health_warnings_other: '%d avertissements'
-  admin_health_none: 'Aucun problème'
   admin_health_refresh_failed: "La vérification n'a pas pu être refaite (%s) : ce rapport date de %s."
   admin_health_not_checked: 'Pas vérifié à nouveau : %s'
   admin_health_expected: Attendu

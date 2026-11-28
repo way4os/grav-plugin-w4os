@@ -255,6 +255,8 @@ w4os:
   models_list: 'Select Models'
   models_list_placeholder: 'Select one or more existing avatars'
   action_save_changes: 'Save Changes'
+  action_show: Show
+  action_hide: Hide
   models_preview: 'Models Preview'
   models_none: 'No models found.'
   models_help_choice: 'If avatar models are defined, the avatar creation form offers a choice of them, which determines the initial outfit of the new avatar.'
@@ -341,7 +343,13 @@ w4os:
   admin_connection: Connection
   admin_site: Site
   admin_shortcodes: Shortcodes
-  admin_health: Health
+  admin_health: Diagnostics
+  admin_health_link: 'Diagnostics page'
+  admin_health_errors_one: '%d error'
+  admin_health_errors_other: '%d errors'
+  admin_health_warnings_one: '%d warning'
+  admin_health_warnings_other: '%d warnings'
+  admin_health_none: 'No problem'
   site_helpers: Helpers
   site_engine: 'Connection type'
   site_engine_bundled: Database
@@ -1146,15 +1154,8 @@ w4os:
   admin_shortcode_grid_name_help: 'The name of the grid'
   admin_shortcode_base_url_help: 'The address of the site'
   admin_shortcode_slogan_help: 'The slogan of the site'
-  admin_health_title: Diagnostics
-  admin_health_link: 'Diagnostics page'
   admin_health_check: 'Check again'
   admin_health_checked: 'checked %s'
-  admin_health_errors_one: '%d error'
-  admin_health_errors_other: '%d errors'
-  admin_health_warnings_one: '%d warning'
-  admin_health_warnings_other: '%d warnings'
-  admin_health_none: 'No problem'
   admin_health_refresh_failed: 'The check could not be run again (%s): this report is from %s.'
   admin_health_not_checked: 'Not checked again: %s'
   admin_health_expected: Expected

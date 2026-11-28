@@ -255,6 +255,8 @@ w4os:
   models_list: 'Selecteer modellen'
   models_list_placeholder: 'Selecteer één of meerdere bestaande avatars'
   action_save_changes: 'Wijzigingen opslaan'
+  action_show: Show
+  action_hide: Hide
   models_preview: 'Modellen Voorbeeld'
   models_none: 'Geen modellen gevonden.'
   models_help_choice: 'Als er avatarmodellen zijn gedefinieerd, biedt het formulier voor het maken van een avatar er een keuze uit, die de eerste outfit van de nieuwe avatar bepaalt.'
@@ -341,7 +343,13 @@ w4os:
   admin_connection: Connection
   admin_site: Site
   admin_shortcodes: Shortcodes
-  admin_health: Health
+  admin_health: Diagnose
+  admin_health_link: Diagnosepagina
+  admin_health_errors_one: '%d fout'
+  admin_health_errors_other: '%d fouten'
+  admin_health_warnings_one: '%d waarschuwing'
+  admin_health_warnings_other: '%d waarschuwingen'
+  admin_health_none: 'Geen problemen'
   site_helpers: Helpers
   site_engine: 'Connection type'
   site_engine_bundled: Database
@@ -1146,15 +1154,8 @@ w4os:
   admin_shortcode_grid_name_help: 'De naam van het grid'
   admin_shortcode_base_url_help: 'Het adres van de site'
   admin_shortcode_slogan_help: 'De slogan van de site'
-  admin_health_title: Diagnose
-  admin_health_link: Diagnosepagina
   admin_health_check: 'Opnieuw controleren'
   admin_health_checked: 'gecontroleerd %s'
-  admin_health_errors_one: '%d fout'
-  admin_health_errors_other: '%d fouten'
-  admin_health_warnings_one: '%d waarschuwing'
-  admin_health_warnings_other: '%d waarschuwingen'
-  admin_health_none: 'Geen problemen'
   admin_health_refresh_failed: 'De controle kon niet opnieuw lopen (%s): dit rapport is van %s.'
   admin_health_not_checked: 'Niet opnieuw gecontroleerd: %s'
   admin_health_expected: Verwacht

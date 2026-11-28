@@ -1387,7 +1387,10 @@ class W4osPlugin extends Plugin
             return $none;
         }
         try {
-            return Site::healthProblems(Site::healthSaid($this->site()->engine()->health(), $this->said(...))) + ['url' => $this->site()->url('health'), 'trouble' => null];
+            // As many of the first ones as the engine says for the notice of the dashboard
+            $shown = (int) (array_column(Site::dashboardPart($this->site()->openApi()->adminOf()['pages'])['notices'], 'rows', 'kind')['health'] ?? 5);
+
+            return Site::healthProblems(Site::healthSaid($this->site()->engine()->health(), $this->said(...)), max(1, $shown)) + ['url' => $this->site()->url('health'), 'trouble' => null];
         } catch (\Throwable $e) {
             // The engine that cannot be asked at all: why, for the manager
             return ['trouble' => Site::trouble($e) === null ? null : $this->failureText($e, 'health'), 'url' => $this->site()->url('health')] + $none;
@@ -1812,27 +1815,29 @@ class W4osPlugin extends Plugin
     }
 
     /**
-     * The cards of the dashboard, in the order of its page (w4os_cards): a block of the helpers (`block`, its arguments); how many of
-     * a list (`page`) its filter keeps (`part`) of all it knows, as a text of the catalog (`text`: the regions online of the known
-     * ones); the counts of a list in one card (`counts`: a filter each); the first rows of a list as it sorts them (`rows`, its
-     * `title`, each leading to `item`). A list the visitor may not read gives no card.
+     * The cards of the dashboard, as the engine says them (the part `dashboard` of its admin, Site::dashboardPart()), in its order:
+     * a block of the helpers (`block`); how many of a list (`type`) its `filter` keeps of all it knows, as a text of the catalog
+     * (`text`: the regions online of the known ones); the counts of a list in one card (`filters`: one each); the first `rows` of
+     * a list as it sorts them, each leading to its page. A list the visitor may not read, or the plugin has no page for, gives no
+     * card.
      *
      * @return list<array<string,mixed>>
      */
     private function dashboard(): array
     {
         $cards = [];
-        foreach ((array) ($this->grav['page']->header()->w4os_cards ?? []) as $card) {
+        foreach (Site::dashboardPart($this->site()->openApi()->adminOf()['pages'])['cards'] as $card) {
             $card = (array) $card;
-            if (isset($card['block'])) {
-                $cards[] = ['kind' => 'block', 'block' => (string) $card['block'], 'title' => 'w4os.'.(string) ($card['title'] ?? 'dashboard_'.str_replace('-', '_', (string) $card['block'])),
-                    'args' => array_diff_key($card, ['block' => 1, 'title' => 1])];
+            $kind = (string) ($card['kind'] ?? '');
+            $title = 'w4os.'.(string) ($card['title'] ?? '');
+            if ($kind === 'block') {
+                $cards[] = ['kind' => 'block', 'block' => (string) $card['block'], 'title' => $title, 'args' => []];
                 continue;
             }
-            $key = (string) ($card['page'] ?? '');
-            $options = (array) ($this->site()->pageHeader($key)['w4os_list'] ?? []);
-            $type = Site::ADMIN_TYPES[$key] ?? null;
-            if ($options === [] || $type === null || ! $this->site()->can($type, 'read')) {
+            $type = (string) ($card['type'] ?? '');
+            $key = Site::listPage($type);
+            $options = $key === null ? [] : (array) ($this->site()->pageHeader($key)['w4os_list'] ?? []);
+            if ($options === [] || ! $this->site()->can($type, 'read')) {
                 continue;
             }
             $url = fn (array $query) => $this->site()->url($key).($query === [] ? '' : '?'.http_build_query($query));
@@ -1842,28 +1847,31 @@ class W4osPlugin extends Plugin
                 return ['list' => $data['list'], 'filter' => $data['query'], 'url' => $url($data['query']), 'error' => $data['error'],
                     'total' => $data['error'] === null ? (int) ($data['meta']['total'] ?? count($data['items'])) : null];
             };
-            if (isset($card['counts'])) {
-                $counts = array_map(fn ($filter) => $count((array) $filter), array_values((array) $card['counts']));
+            if ($kind === 'counts') {
+                $counts = array_map(fn ($filter) => $count((array) $filter), array_values((array) ($card['filters'] ?? [])));
                 $all = $count([]);
-                $cards[] = ['kind' => 'counts', 'page' => $key, 'list' => $counts[0]['list'] ?? null, 'url' => $url([]), 'total' => $all['total'], 'counts' => $counts,
+                $cards[] = ['kind' => 'counts', 'page' => $key, 'title' => $title, 'list' => $counts[0]['list'] ?? null, 'url' => $url([]), 'total' => $all['total'], 'counts' => $counts,
                     'error' => array_values(array_filter(array_column($counts, 'error')))[0] ?? null];
                 continue;
             }
-            if (isset($card['part'])) {
+            if ($kind === 'count') {
                 $all = $count([]);
-                $part = $count((array) $card['part']);
-                $cards[] = ['kind' => 'count', 'page' => $key, 'list' => $all['list'], 'text' => 'w4os.'.(string) ($card['text'] ?? 'label_value'),
+                $part = $count((array) ($card['filter'] ?? []));
+                $cards[] = ['kind' => 'count', 'page' => $key, 'title' => $title, 'list' => $all['list'], 'text' => 'w4os.'.(string) ($card['text'] ?? 'label_value'),
                     'part' => $part['total'], 'total' => $all['error'] === null && $part['error'] === null ? $all['total'] : null,
                     'url' => $url([]), 'partUrl' => $part['url'], 'error' => $all['error'] ?? $part['error']];
                 continue;
             }
+            if ($kind !== 'rows') {
+                continue;
+            }
             $rows = max(1, (int) ($card['rows'] ?? 5));
             $data = $this->listing(['per_page' => $rows] + $options, []);
-            $item = isset($card['item']) ? (string) $card['item'] : null;
+            $item = Site::itemPage($key);
             $cards[] = [
                 'kind' => 'rows',
                 'page' => $key,
-                'title' => 'w4os.'.(string) ($card['title'] ?? $key.'_title'),
+                'title' => $title,
                 'list' => $data['list'],
                 'url' => $url([]),
                 'items' => $data['items'],

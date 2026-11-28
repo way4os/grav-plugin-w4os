@@ -255,6 +255,8 @@ w4os:
   models_list: 'Dewis Modelau'
   models_list_placeholder: 'Dewisa un neu fwy o afatarau presennol'
   action_save_changes: 'Cadw Newidiadau'
+  action_show: Show
+  action_hide: Hide
   models_preview: 'Rhagolwg Modelau'
   models_none: 'Ni chafwyd hyd i fodelau.'
   models_help_choice: "Os yw modelau afatar wedi'u diffinio, mae'r ffurflen creu afatar yn cynnig dewis ohonynt, sy'n pennu gwisg gyntaf yr afatar newydd."
@@ -341,7 +343,13 @@ w4os:
   admin_connection: Connection
   admin_site: Site
   admin_shortcodes: Shortcodes
-  admin_health: Health
+  admin_health: Diagnosteg
+  admin_health_link: 'Tudalen ddiagnosteg'
+  admin_health_errors_one: '%d gwall'
+  admin_health_errors_other: '%d gwall'
+  admin_health_warnings_one: '%d rhybudd'
+  admin_health_warnings_other: '%d rhybudd'
+  admin_health_none: 'Dim problemau'
   site_helpers: Helpers
   site_engine: 'Connection type'
   site_engine_bundled: Database
@@ -1146,15 +1154,8 @@ w4os:
   admin_shortcode_grid_name_help: 'Enw’r grid'
   admin_shortcode_base_url_help: 'Cyfeiriad y safle'
   admin_shortcode_slogan_help: 'Slogan y safle'
-  admin_health_title: Diagnosteg
-  admin_health_link: 'Tudalen ddiagnosteg'
   admin_health_check: 'Gwirio eto'
   admin_health_checked: 'gwiriwyd %s'
-  admin_health_errors_one: '%d gwall'
-  admin_health_errors_other: '%d gwall'
-  admin_health_warnings_one: '%d rhybudd'
-  admin_health_warnings_other: '%d rhybudd'
-  admin_health_none: 'Dim problemau'
   admin_health_refresh_failed: 'Ni ellid gwirio eto (%s): mae’r adroddiad hwn o %s.'
   admin_health_not_checked: 'Heb ei wirio eto: %s'
   admin_health_expected: Disgwyliedig

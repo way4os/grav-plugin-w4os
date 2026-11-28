@@ -30,7 +30,7 @@ describe('the dashboard', function () {
     test('shows its cards in their order, in columns that leave a small card small, each the same: its title in its header, its link to its list in its footer', function () use ($api, $render) {
         $html = $render([
             ['kind' => 'block', 'block' => 'grid-info', 'title' => 'w4os.dashboard_grid_info', 'args' => []],
-            ['kind' => 'count', 'page' => 'regions', 'list' => $api->listOf('regions'), 'part' => 5, 'total' => 7, 'url' => '/regions', 'partUrl' => '/regions?status=online', 'error' => null],
+            ['kind' => 'count', 'page' => 'regions', 'title' => 'w4os.regions_title', 'list' => $api->listOf('regions'), 'part' => 5, 'total' => 7, 'url' => '/regions', 'partUrl' => '/regions?status=online', 'error' => null],
         ]);
 
         expect($html)->toContain('class="w4os-dashboard"', '<div class="w4os-dashboard-card">')
@@ -41,7 +41,7 @@ describe('the dashboard', function () {
     });
 
     test('says how many of a list are online of all it knows as n/n, its link to the list apart in its footer', function () use ($api, $render) {
-        $html = $render([['kind' => 'count', 'page' => 'regions', 'list' => $api->listOf('regions'), 'part' => 5, 'total' => 7, 'url' => '/regions', 'partUrl' => '/regions?status=online', 'error' => null]]);
+        $html = $render([['kind' => 'count', 'page' => 'regions', 'title' => 'w4os.regions_title', 'list' => $api->listOf('regions'), 'part' => 5, 'total' => 7, 'url' => '/regions', 'partUrl' => '/regions?status=online', 'error' => null]]);
 
         expect($html)->toContain('[w4os.regions_title]', '>5/7<', '<div class="card-footer text-end"><a class="w4os-more" href="/regions">[w4os.see_all]</a></div>')
             ->and($html)->not->toContain('regions_online');
@@ -50,7 +50,7 @@ describe('the dashboard', function () {
     test('puts the counts of a list in one card, its total first, each by the plain name of what it counts, leading to the list so filtered', function () use ($api, $render) {
         $counts = [['filter' => ['online' => 'online'], 'total' => 0, 'url' => '/avatars?online=online'], ['filter' => ['status' => 'pending'], 'total' => 1, 'url' => '/avatars?status=pending'],
             ['filter' => ['type' => 'model'], 'total' => 0, 'url' => '/avatars?type=model'], ['filter' => ['type' => 'service'], 'total' => 2, 'url' => '/avatars?type=service']];
-        $html = $render([['kind' => 'counts', 'page' => 'manage', 'list' => $api->listOf('avatars'), 'total' => 16, 'counts' => $counts, 'url' => '/avatars', 'error' => null]]);
+        $html = $render([['kind' => 'counts', 'page' => 'manage', 'title' => 'w4os.manage_title', 'list' => $api->listOf('avatars'), 'total' => 16, 'counts' => $counts, 'url' => '/avatars', 'error' => null]]);
 
         expect(substr_count($html, 'class="card w4os-stat"'))->toBe(1)
             ->and($html)->toContain('[w4os.manage_title]', '[w4os.total]', '>16<', 'href="&#x2F;avatars&#x3F;status&#x3D;pending"', '[w4os.status_pending]', '[w4os.avatar_type_service]', '>2<', '[w4os.see_all]')
@@ -73,9 +73,9 @@ describe('the dashboard', function () {
         expect($html)->toContain('<p class="empty-title">[w4os.no_avatars]</p>');
     });
 
-    test('says the problems the health of the grid found, as w4os-wp says them in its notices, leading to the Health page', function () {
+    test('says the problems the health of the grid found as a notice: how many, each on a line of a list with what it answered, a link named as the diagnostics page', function () {
         $health = ['level' => 'error', 'groups' => [
-            ['file' => 'Robust.HG.ini', 'rows' => [['label' => 'LoginURI', 'level' => 'ok'], ['label' => 'SRV_ProfileServerURI', 'level' => 'error']]],
+            ['file' => 'Robust.HG.ini', 'rows' => [['label' => 'LoginURI', 'level' => 'ok'], ['label' => 'SRV_ProfileServerURI', 'level' => 'error', 'status' => '404 Not Found']]],
             ['file' => 'PHP', 'rows' => [['label' => 'imagick JPEG 2000', 'level' => 'error'], ['label' => 'intl', 'level' => 'slow']]],
         ]];
         $problems = Site::healthProblems($health);
@@ -93,11 +93,16 @@ describe('the dashboard', function () {
         $twig->addFunction(new \Twig\TwigFunction('w4os_zone', fn () => \W4OS\Grav\Site::zoneTag(), ['is_safe' => ['html']]));
         $html = $twig->render('w4os/dashboard.html.twig', ['page' => ['header' => []]]);
 
-        expect($problems)->toMatchArray(['count' => 2, 'warnings' => 1, 'labels' => ['SRV_ProfileServerURI', 'imagick JPEG 2000'], 'statuses' => ['', '']])
+        expect($problems)->toMatchArray(['count' => 2, 'warnings' => 1, 'labels' => ['SRV_ProfileServerURI', 'imagick JPEG 2000'], 'statuses' => ['404 Not Found', '']])
             ->and(Site::healthProblems(['level' => 'ok', 'groups' => []]))->toMatchArray(['count' => 0, 'warnings' => 0])
             // Warnings only: their labels, orange
             ->and(Site::healthProblems(['groups' => [['rows' => [['label' => 'intl', 'level' => 'slow'], ['label' => 'gd', 'level' => 'warning']]]]]))->toMatchArray(['count' => 0, 'warnings' => 2, 'labels' => ['intl', 'gd']])
-            ->and($html)->toContain('alert-danger', '[w4os.admin_health_errors_other:2], [w4os.admin_health_warnings_one:1]', 'SRV_ProfileServerURI', 'href="&#x2F;w4os&#x2F;health"')
+            ->and($html)->toContain('alert-danger', '[w4os.admin_health_errors_other:2], [w4os.admin_health_warnings_one:1]', 'href="&#x2F;w4os&#x2F;health"')
+            // A list, a problem a line: its name, then what it answered when it answered something
+            ->and($html)->toMatch('~<ul[^>]*>\s*<li><code>SRV_ProfileServerURI</code>: 404 Not Found</li>\s*<li><code>imagick JPEG 2000</code></li>\s*</ul>~')
+            ->and($html)->toContain('>[w4os.admin_health_link]</a>')
+            // As many as the engine says for the notice, the rest said by a last line
+            ->and(Site::healthProblems($health, 1))->toMatchArray(['count' => 2, 'labels' => ['SRV_ProfileServerURI']])
             // None: said so
             ->and(Site::healthCounts(0, 0, fn (string $key, int $count) => $key))->toBe('w4os.admin_health_none');
     });

@@ -255,6 +255,8 @@ w4os:
   models_list: 'Modelle auswählen'
   models_list_placeholder: 'Wähle einen oder mehrere vorhandene Avatare aus'
   action_save_changes: 'Änderungen speichern'
+  action_show: Show
+  action_hide: Hide
   models_preview: 'Vorschau der Modelle'
   models_none: 'Keine Modelle gefunden.'
   models_help_choice: 'Wenn Avatar-Modelle definiert sind, bietet das Formular zur Avatar-Erstellung eine Auswahl an, die das Anfangsoutfit des neuen Avatars bestimmt.'
@@ -341,7 +343,13 @@ w4os:
   admin_connection: Connection
   admin_site: Site
   admin_shortcodes: Shortcodes
-  admin_health: Health
+  admin_health: Diagnose
+  admin_health_link: Diagnoseseite
+  admin_health_errors_one: '%d Fehler'
+  admin_health_errors_other: '%d Fehler'
+  admin_health_warnings_one: '%d Warnung'
+  admin_health_warnings_other: '%d Warnungen'
+  admin_health_none: 'Kein Problem'
   site_helpers: Helpers
   site_engine: 'Connection type'
   site_engine_bundled: Database
@@ -1146,15 +1154,8 @@ w4os:
   admin_shortcode_grid_name_help: 'Der Name des Grids'
   admin_shortcode_base_url_help: 'Die Adresse der Website'
   admin_shortcode_slogan_help: 'Der Slogan der Website'
-  admin_health_title: Diagnose
-  admin_health_link: Diagnoseseite
   admin_health_check: 'Erneut prüfen'
   admin_health_checked: 'geprüft %s'
-  admin_health_errors_one: '%d Fehler'
-  admin_health_errors_other: '%d Fehler'
-  admin_health_warnings_one: '%d Warnung'
-  admin_health_warnings_other: '%d Warnungen'
-  admin_health_none: 'Kein Problem'
   admin_health_refresh_failed: 'Die Prüfung konnte nicht erneut laufen (%s): dieser Bericht ist vom %s.'
   admin_health_not_checked: 'Nicht erneut geprüft: %s'
   admin_health_expected: Erwartet

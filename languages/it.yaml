@@ -255,6 +255,8 @@ w4os:
   models_list: 'Seleziona modelli'
   models_list_placeholder: 'Seleziona uno o più avatar esistenti'
   action_save_changes: 'Salva le modifiche'
+  action_show: Show
+  action_hide: Hide
   models_preview: 'Anteprima modelli'
   models_none: 'Nessun modello trovato.'
   models_help_choice: "Se sono definiti modelli di avatar, il modulo di creazione dell'avatar ne offre la scelta, che determina l'abbigliamento iniziale del nuovo avatar."
@@ -341,7 +343,13 @@ w4os:
   admin_connection: Connection
   admin_site: Site
   admin_shortcodes: Shortcodes
-  admin_health: Health
+  admin_health: Diagnostica
+  admin_health_link: 'Pagina di diagnostica'
+  admin_health_errors_one: '%d errore'
+  admin_health_errors_other: '%d errori'
+  admin_health_warnings_one: '%d avviso'
+  admin_health_warnings_other: '%d avvisi'
+  admin_health_none: 'Nessun problema'
   site_helpers: Helpers
   site_engine: 'Connection type'
   site_engine_bundled: Database
@@ -1146,15 +1154,8 @@ w4os:
   admin_shortcode_grid_name_help: 'Il nome della griglia'
   admin_shortcode_base_url_help: 'L’indirizzo del sito'
   admin_shortcode_slogan_help: 'Lo slogan del sito'
-  admin_health_title: Diagnostica
-  admin_health_link: 'Pagina di diagnostica'
   admin_health_check: 'Controlla di nuovo'
   admin_health_checked: 'controllato %s'
-  admin_health_errors_one: '%d errore'
-  admin_health_errors_other: '%d errori'
-  admin_health_warnings_one: '%d avviso'
-  admin_health_warnings_other: '%d avvisi'
-  admin_health_none: 'Nessun problema'
   admin_health_refresh_failed: 'Il controllo non è stato rifatto (%s): questo rapporto è del %s.'
   admin_health_not_checked: 'Non controllato di nuovo: %s'
   admin_health_expected: Atteso

@@ -1,11 +1,11 @@
-{# The managers' dashboard (Tabler): its cards in their order (w4os_cards of its page), in columns that leave a small card small:
+{# The managers' dashboard (Tabler): its cards in their order (the ones the engine says, w4os.php dashboard()), in columns that leave a small card small:
    a block of the helpers (the grid info and status, as the widgets of w4os-wp); how many of a list its filter keeps of all it knows
    (the regions online of the known ones), leading to both; the counts of a list in one card, each by the plain name of its value,
    leading to the list so filtered; the first rows of a list as it sorts them (the recent users), with a link to them all. #}
 {% import 'w4os/list-cells.html.twig' as cells %}
 {% set cards = w4os_dashboard() %}
-{# The problems the last health report of the grid found, as w4os-wp says them in its notices: how many errors and warnings (red
-   with an error, orange with warnings only), the first ones, leading to the diagnostics page #}
+{# The problems the last health report of the grid found, as a notice: how many errors and warnings (red with an error, orange
+   with warnings only), the first ones as a list (a problem a line: its name, what it answered), then a link to the diagnostics page #}
 {% set problems = w4os_health_problems() %}
 {% if problems.trouble ?? null %}
     {# The engine that cannot be asked at all (its key refused, its API that does not answer): why, and what to do #}
@@ -15,8 +15,13 @@
     </div>
 {% elseif (problems.count ?? 0) or (problems.warnings ?? 0) %}
     <div class="alert {{ problems.count ? 'alert-danger' : 'alert-warning' }}" role="alert">
-        {{ w4os_health_counts(problems.count, problems.warnings ?? 0) }} <span aria-hidden="true">·</span>
-        {% for label in problems.labels %}<code>{{ label }}</code>{% if problems.statuses[loop.index0] ?? '' %} ({{ problems.statuses[loop.index0] }}){% endif %}{{ loop.last ? '' : ', ' }}{% endfor %}{{ (problems.count ?: problems.warnings ?? 0) > problems.labels|length ? '…' : '' }}
+        <div>{{ w4os_health_counts(problems.count, problems.warnings ?? 0) }}</div>
+        <ul class="mb-1">
+        {% for label in problems.labels %}
+            <li><code>{{ label }}</code>{% if problems.statuses[loop.index0] ?? '' %}: {{ problems.statuses[loop.index0] }}{% endif %}</li>
+        {% endfor %}
+        {% if (problems.count ?: problems.warnings ?? 0) > problems.labels|length %}<li>…</li>{% endif %}
+        </ul>
         <a class="alert-link" href="{{ problems.url|e('html_attr') }}">{{ 'w4os.admin_health_link'|t }}</a>
     </div>
 {% endif %}
@@ -38,7 +43,7 @@
 <div class="w4os-dashboard">
     {% for card in cards %}
     {# Every card the same: its title in its header, its content, the link to its list in its footer, at the right #}
-    {% set title = card.kind == 'block' or card.kind == 'rows' ? card.title : 'w4os.' ~ card.page ~ '_title' %}
+    {% set title = card.title %}
     <div class="w4os-dashboard-card">
         <div class="card{{ card.kind in ['count', 'counts'] ? ' w4os-stat' }}">
             <div class="card-header"><h3 class="card-title">{{ title|t }}</h3>

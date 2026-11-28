@@ -1657,7 +1657,7 @@ final class Site
             'account' => 'w4os.edit_profile',
             'search' => 'w4os.search',
             'settings' => 'w4os.admin_site_settings',
-            'health' => 'w4os.admin_health_title',
+            'health' => 'w4os.admin_health',
             'models' => 'w4os.settings_models',
             'new' => 'w4os.action_new_avatar',
             'shortcodes' => 'w4os.shortcodes_title',
@@ -2166,7 +2166,7 @@ final class Site
         'settings_assets' => ['label' => 'w4os.settings_menu_assets', 'icon' => 'ti ti-photo', 'parent' => 'services'],
         'settings' => ['label' => 'w4os.admin_site_settings', 'icon' => 'ti ti-settings', 'parent' => 'site'],
         'shortcodes' => ['label' => 'w4os.admin_shortcodes_menu', 'icon' => 'ti ti-code', 'parent' => 'site'],
-        'health' => ['label' => 'w4os.admin_health_title', 'icon' => 'ti ti-heartbeat'],
+        'health' => ['label' => 'w4os.admin_health', 'icon' => 'ti ti-heartbeat'],
     ];
 
     /**
@@ -2266,6 +2266,37 @@ final class Site
         }
 
         return [$items, $sections];
+    }
+
+    /**
+     * The dashboard as the engine says it (the part `dashboard` of its page): its notices and its cards, in their order; none of
+     * either for an engine that says none.
+     *
+     * @param list<array<string,mixed>> $pages the pages of the engine (`x-admin`)
+     * @return array{kind: string, notices: list<array<string,mixed>>, cards: list<array<string,mixed>>}
+     */
+    public static function dashboardPart(array $pages): array
+    {
+        $place = (string) array_search('dashboard', self::ADMIN_PLACES, true);
+        $part = array_values(array_filter(\W4OS\Views\AdminMenu::at($pages, $place), fn ($part) => ($part['kind'] ?? '') === 'dashboard'))[0] ?? [];
+
+        return ['kind' => 'dashboard', 'notices' => array_values((array) ($part['notices'] ?? [])), 'cards' => array_values((array) ($part['cards'] ?? []))];
+    }
+
+    /** The page of the plugin that lists a type of the engine (avatars: manage), null when it has none. */
+    public static function listPage(string $type): ?string
+    {
+        $pages = array_keys(array_diff_key(self::ADMIN_TYPES, self::ADMIN_SECTIONS), $type, true);
+
+        return $pages[0] ?? null;
+    }
+
+    /** The page of one item of a list of the plugin (manage: edit), null when it has none. */
+    public static function itemPage(string $list): ?string
+    {
+        $page = array_search($list, array_intersect_key(self::ADMIN_SECTIONS, self::ADMIN_TYPES), true);
+
+        return $page === false ? null : $page;
     }
 
     /**
