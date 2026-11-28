@@ -214,7 +214,7 @@ final class Bundled
         if ($grid === null || \W4OS\Helpers\Block\Blocks::name($name) === null) {
             return null;
         }
-        $templates = \Composer\InstalledVersions::getInstallPath('w4os/w4os-helpers').'/templates';
+        $templates = \Composer\InstalledVersions::getInstallPath('way4os/w4os-helpers').'/templates';
         $view = new View($templates);
         $html = $view->block((string) \W4OS\Helpers\Block\Blocks::name($name), $grid, $args);
         $this->unavailable = method_exists($view, 'unavailable') && $view->unavailable();

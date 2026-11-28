@@ -3,7 +3,7 @@
  * window.__GRAV_PAGE_TAG): it leads at once to the settings of the site in the admin of the grid (the `url` of the page's definition,
  * onApiPluginPageInfo), its link shown meanwhile.
  *
- * @package    w4os/grav-plugin-w4os
+ * @package    way4os/grav-plugin-w4os
  * @license    AGPLv3
  */
 (() => {

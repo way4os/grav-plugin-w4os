@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "76d535b989bde41eb101bc036ea98e9f",
+    "content-hash": "39bb90e03fd479a90afc6803f86af584",
     "packages": [
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -953,55 +953,6 @@
                 }
             ],
             "time": "2026-10-10T21:55:35+00:00"
-        },
-        {
-            "name": "magicoli/opensim-rest-php",
-            "version": "dev-charm-dev",
-            "dist": {
-                "type": "path",
-                "url": "../opensim-rest-php",
-                "reference": "f803765924c183d71b9622c1769c4684d9f655ff"
-            },
-            "require": {
-                "ext-curl": "*",
-                "ext-libxml": "*",
-                "ext-simplexml": "*",
-                "php": ">=7.3"
-            },
-            "require-dev": {
-                "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
-                "magicoli/bash-tools": "^1.0.7",
-                "magicoli/build-tools": "^0.2.0",
-                "magicoli/pest-failure-summary": "^1.0",
-                "pestphp/pest": "^3.0",
-                "phpcompatibility/php-compatibility": "dev-develop",
-                "squizlabs/php_codesniffer": "^4.0"
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "class-rest.php"
-                ]
-            },
-            "scripts": {
-                "test": [
-                    "pest"
-                ]
-            },
-            "license": [
-                "AGPL-3.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "Gudule Lapointe",
-                    "email": "gudule@speculoos.world"
-                }
-            ],
-            "description": "OpenSimulator REST PHP library and command-line client",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         },
         {
             "name": "nesbot/carbon",
@@ -2538,12 +2489,64 @@
             "time": "2026-10-03T08:17:19+00:00"
         },
         {
-            "name": "w4os/w4os-engine",
+            "name": "way4os/opensim-rest-php",
+            "version": "dev-charm-dev",
+            "dist": {
+                "type": "path",
+                "url": "../opensim-rest-php",
+                "reference": "9b06d40f076bcabd606622140c124de6cf80e83c"
+            },
+            "require": {
+                "ext-curl": "*",
+                "ext-libxml": "*",
+                "ext-simplexml": "*",
+                "php": ">=7.3"
+            },
+            "replace": {
+                "magicoli/opensim-rest-php": "self.version"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+                "magicoli/bash-tools": "^1.0.7",
+                "magicoli/build-tools": "^0.2.0",
+                "magicoli/pest-failure-summary": "^1.0",
+                "pestphp/pest": "^3.0",
+                "phpcompatibility/php-compatibility": "dev-develop",
+                "squizlabs/php_codesniffer": "^4.0"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "class-rest.php"
+                ]
+            },
+            "scripts": {
+                "test": [
+                    "pest"
+                ]
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Gudule Lapointe",
+                    "email": "gudule@speculoos.world"
+                }
+            ],
+            "description": "OpenSimulator REST PHP library and command-line client",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "way4os/w4os-engine",
             "version": "dev-charm-dev",
             "dist": {
                 "type": "path",
                 "url": "../opensim-engine",
-                "reference": "3215a74287f1e10046fe2acd9949e8f7372fbd02"
+                "reference": "f352b62bc9030b6d9a502d2a7c30fb35aa9fb0ae"
             },
             "require": {
                 "egulias/email-validator": "^4.0",
@@ -2561,7 +2564,6 @@
                 "laminas/laminas-escaper": "^2.12@stable",
                 "magicoli/container-tools": "@dev",
                 "magicoli/kick-inside": "^0.1.0",
-                "magicoli/opensim-rest-php": "@dev",
                 "php": ">=8.2",
                 "phpxmlrpc/phpxmlrpc": "^4.11",
                 "platoniq/random-name-generator": "^1.0",
@@ -2569,7 +2571,11 @@
                 "psr/http-message": "^2.0",
                 "psr/http-server-handler": "^1.0",
                 "symfony/mime": "^7.4",
-                "symfony/yaml": "^7.4"
+                "symfony/yaml": "^7.4",
+                "way4os/opensim-rest-php": "@dev"
+            },
+            "replace": {
+                "magicoli/opensim-engine": "self.version"
             },
             "require-dev": {
                 "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
@@ -2628,12 +2634,12 @@
             }
         },
         {
-            "name": "w4os/w4os-helpers",
+            "name": "way4os/w4os-helpers",
             "version": "2.x-dev",
             "dist": {
                 "type": "path",
                 "url": "../opensim-helpers",
-                "reference": "41e394aabef16943a7c69827b4887af67b0a7f7e"
+                "reference": "0ef9e43e5ad585960608b4bf6ac64ebfca25c6a4"
             },
             "require": {
                 "ext-curl": "*",
@@ -2647,17 +2653,21 @@
                 "ext-simplexml": "*",
                 "gettext/gettext": "^5.7",
                 "gettext/translator": "^1.2",
-                "magicoli/opensim-rest-php": "@dev",
                 "nesbot/carbon": "3.15.1",
                 "npm-asset/leaflet": "1.9.4",
+                "npm-asset/tom-select": "2.7.0",
                 "php": ">=8.2",
                 "php-di/php-di": "^7",
                 "php-di/slim-bridge": "^3",
                 "slim/psr7": "^1",
                 "slim/slim": "^4",
                 "twig/twig": "^3.8",
-                "w4os/w4os-engine": "@dev",
-                "w4os/w4os-views": "@dev"
+                "way4os/opensim-rest-php": "@dev",
+                "way4os/w4os-engine": "@dev",
+                "way4os/w4os-views": "@dev"
+            },
+            "replace": {
+                "magicoli/opensim-helpers": "self.version"
             },
             "require-dev": {
                 "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
@@ -2688,7 +2698,7 @@
                     "pest"
                 ],
                 "logos": [
-                    "php -r 'if (getenv(\"COMPOSER_DEV_MODE\") === \"0\") { exit; } foreach (glob(\"vendor/w4os/w4os-engine/share/images/logos/*.png\") ?: [] as $logo) { copy($logo, \"assets/images/logos/\" . basename($logo)); }'"
+                    "php -r 'if (getenv(\"COMPOSER_DEV_MODE\") === \"0\") { exit; } foreach (glob(\"vendor/way4os/w4os-engine/share/images/logos/*.png\") ?: [] as $logo) { copy($logo, \"assets/images/logos/\" . basename($logo)); }'"
                 ],
                 "post-install-cmd": [
                     "@logos"
@@ -2713,12 +2723,12 @@
             }
         },
         {
-            "name": "w4os/w4os-views",
+            "name": "way4os/w4os-views",
             "version": "dev-charm-dev",
             "dist": {
                 "type": "path",
                 "url": "../w4os-views",
-                "reference": "7c26bc4f29569f01c4333d37cc6a305f76dd074b"
+                "reference": "b74e10779c40dbf0db8f56d5fb6081bf91892642"
             },
             "require": {
                 "ext-intl": "*",
@@ -2730,10 +2740,10 @@
             "require-dev": {
                 "magicoli/build-tools": "^0.1.2",
                 "pestphp/pest": "^3.8 || ^4.0",
-                "w4os/w4os-engine": "@dev"
+                "way4os/w4os-engine": "@dev"
             },
             "suggest": {
-                "w4os/w4os-engine": "the engine's own rules (Access, Catalog) when the bridge bundles it; without it, the same rules read from its contract"
+                "way4os/w4os-engine": "the engine's own rules (Access, Catalog) when the bridge bundles it; without it, the same rules read from its contract"
             },
             "type": "library",
             "autoload": {
@@ -6358,10 +6368,10 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "magicoli/opensim-rest-php": 20,
-        "w4os/w4os-engine": 20,
-        "w4os/w4os-helpers": 20,
-        "w4os/w4os-views": 20
+        "way4os/opensim-rest-php": 20,
+        "way4os/w4os-engine": 20,
+        "way4os/w4os-helpers": 20,
+        "way4os/w4os-views": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

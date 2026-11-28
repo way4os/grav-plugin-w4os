@@ -1,11 +1,11 @@
 {
-    "name": "w4os/grav-plugin-w4os",
+    "name": "way4os/grav-plugin-w4os",
     "description": "Grav plugin: the website of an OpenSimulator grid, through the OpenSim engine API of the grid or the engine and helpers it bundles",
     "type": "grav-plugin",
     "license": "AGPL-3.0-or-later",
     "repositories": [
         {
-            "name": "w4os/w4os-views",
+            "name": "way4os/w4os-views",
             "url": "../w4os-views/",
             "type": "path",
             "options": {
@@ -13,7 +13,7 @@
             }
         },
         {
-            "name": "w4os/w4os-engine",
+            "name": "way4os/w4os-engine",
             "url": "../opensim-engine/",
             "type": "path",
             "options": {
@@ -21,7 +21,7 @@
             }
         },
         {
-            "name": "w4os/w4os-helpers",
+            "name": "way4os/w4os-helpers",
             "url": "../opensim-helpers/",
             "type": "path",
             "options": {
@@ -29,7 +29,7 @@
             }
         },
         {
-            "name": "magicoli/opensim-rest-php",
+            "name": "way4os/opensim-rest-php",
             "url": "../opensim-rest-php/",
             "type": "path",
             "options": {
@@ -95,13 +95,13 @@
     ],
     "require": {
         "php": ">=8.2",
-        "w4os/w4os-engine": "@dev",
-        "w4os/w4os-helpers": "@dev",
-        "magicoli/opensim-rest-php": "@dev",
+        "way4os/w4os-engine": "@dev",
+        "way4os/w4os-helpers": "@dev",
+        "way4os/opensim-rest-php": "@dev",
         "npm-asset/tabler-core": "1.7.5",
         "npm-asset/tabler-icons-webfont": "3.52.0",
         "npm-asset/tom-select": "2.7.0",
-        "w4os/w4os-views": "@dev"
+        "way4os/w4os-views": "@dev"
     },
     "require-dev": {
         "pestphp/pest": "^3.8 || ^4.0",

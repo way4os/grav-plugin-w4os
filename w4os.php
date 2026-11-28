@@ -573,10 +573,10 @@ class W4osPlugin extends Plugin
             // The teleport links' own style and script (TeleportLink::ASSETS, from the views), on the pages of the site: a link in a
             // text kept in a cache needs them too
             foreach (\W4OS\Views\TeleportLink::ASSETS['css'] as $file) {
-                $this->config->get('plugins.w4os.built_in_css', true) && $this->grav['assets']->addCss('plugin://w4os/vendor/w4os/w4os-views/assets/'.$file);
+                $this->config->get('plugins.w4os.built_in_css', true) && $this->grav['assets']->addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file);
             }
             foreach (\W4OS\Views\TeleportLink::ASSETS['js'] as $file) {
-                $this->grav['assets']->addJs('plugin://w4os/vendor/w4os/w4os-views/assets/'.$file, ['group' => 'bottom', 'loading' => 'defer']);
+                $this->grav['assets']->addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file, ['group' => 'bottom', 'loading' => 'defer']);
             }
         }
         // The files of the blocks the text of a page shows (its shortcodes), before the theme writes its head
@@ -1534,7 +1534,7 @@ class W4osPlugin extends Plugin
         if (! class_exists(\W4OS\Helpers\View\View::class) || ! method_exists(\W4OS\Helpers\View\View::class, 'items')) {
             return '';
         }
-        $templates = \Composer\InstalledVersions::getInstallPath('w4os/w4os-helpers').'/templates';
+        $templates = \Composer\InstalledVersions::getInstallPath('way4os/w4os-helpers').'/templates';
         $language = (string) ($this->grav['language']->getActive() ?: 'en');
 
         return (new \W4OS\Helpers\View\View($templates))->items($kind, $this->avatarItems($uuid, $kind), $this->site()->assetsUrl(), $language);
@@ -1706,10 +1706,10 @@ class W4osPlugin extends Plugin
         // The results of a search: a list with the detail of the item it selects, drawn by the views (ListHtml), their style and script
         if (\W4OS\Grav\Blocks::name($name) === 'search' && class_exists(\W4OS\Views\ListDetailView::class)) {
             foreach (\W4OS\Views\ListDetailView::ASSETS['css'] as $file) {
-                $assets->addCss('plugin://w4os/vendor/w4os/w4os-views/assets/'.$file);
+                $assets->addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file);
             }
             foreach (\W4OS\Views\ListDetailView::ASSETS['js'] as $file) {
-                $assets->addJs('plugin://w4os/vendor/w4os/w4os-views/assets/'.$file, ['group' => 'bottom', 'loading' => 'defer']);
+                $assets->addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file, ['group' => 'bottom', 'loading' => 'defer']);
             }
         }
     }

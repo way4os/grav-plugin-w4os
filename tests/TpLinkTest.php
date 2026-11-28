@@ -22,16 +22,16 @@ describe('a teleport link of the site', function () {
         $php = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
         expect(array_column(Site::SHORTCODES, 'code'))->toContain('[tp-link]')
-            ->and($php)->toContain("\$handlers->add('tp-link'", "new \\Twig\\TwigFunction('w4os_tp_link'", "TeleportLink::ASSETS['js'] as \$file", "addJs('plugin://w4os/vendor/w4os/w4os-views/assets/'.\$file", "addCss('plugin://w4os/vendor/w4os/w4os-views/assets/'.\$file")
+            ->and($php)->toContain("\$handlers->add('tp-link'", "new \\Twig\\TwigFunction('w4os_tp_link'", "TeleportLink::ASSETS['js'] as \$file", "addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.\$file", "addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.\$file")
             // Its style and script the views' own (one source for every bridge), none left in the plugin
-            ->and(dirname(__DIR__).'/vendor/w4os/w4os-views/assets/'.\W4OS\Views\TeleportLink::ASSETS['js'][0])->toBeFile()
-            ->and(dirname(__DIR__).'/vendor/w4os/w4os-views/assets/'.\W4OS\Views\TeleportLink::ASSETS['css'][0])->toBeFile()
+            ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\TeleportLink::ASSETS['js'][0])->toBeFile()
+            ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\TeleportLink::ASSETS['css'][0])->toBeFile()
             ->and(dirname(__DIR__).'/js/tp-link.js')->not->toBeFile()
             ->and((string) file_get_contents(dirname(__DIR__).'/css/w4os.css'))->not->toContain('.w4os-tp')
             // The list with its detail of a search (ListDetailView), its style and script the views' own too
             ->and($php)->toContain("ListDetailView::ASSETS['js'] as \$file", "ListDetailView::ASSETS['css'] as \$file")
-            ->and(dirname(__DIR__).'/vendor/w4os/w4os-views/assets/'.\W4OS\Views\ListDetailView::ASSETS['js'][0])->toBeFile()
-            ->and(dirname(__DIR__).'/vendor/w4os/w4os-views/assets/'.\W4OS\Views\ListDetailView::ASSETS['css'][0])->toBeFile()
+            ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\ListDetailView::ASSETS['js'][0])->toBeFile()
+            ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\ListDetailView::ASSETS['css'][0])->toBeFile()
             ->and(Site::viewerPattern())->toContain('Firestorm')->not->toStartWith('/');
     });
 });

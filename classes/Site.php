@@ -583,7 +583,7 @@ final class Site
             }
         }
 
-        return 'plugin://w4os/vendor/w4os/w4os-helpers/assets/'.$file;
+        return 'plugin://w4os/vendor/way4os/w4os-helpers/assets/'.$file;
     }
 
     /** The address the pictures of the grid are under: the web assets the site provides, else where the engine says. */
@@ -900,7 +900,7 @@ final class Site
         if (! class_exists(\W4OS\Engine\Assets\Logos::class) || ! in_array($file, \W4OS\Engine\Assets\Logos::FILES, true)) {
             return null;
         }
-        $path = 'vendor/w4os/w4os-engine/'.\W4OS\Engine\Assets\Logos::FOLDER.'/'.$file;
+        $path = 'vendor/way4os/w4os-engine/'.\W4OS\Engine\Assets\Logos::FOLDER.'/'.$file;
 
         return is_file(dirname(__DIR__).'/'.$path) ? \Grav\Common\Utils::url("plugin://w4os/$path") : null;
     }
@@ -947,7 +947,7 @@ final class Site
         if (! class_exists(\W4OS\Engine\Assets\WebAssets::class)) {
             return null;
         }
-        $path = $this->grav['locator']->findResource('plugin://w4os/vendor/w4os/w4os-engine/'.\W4OS\Engine\Assets\WebAssets::PERSON_FILE, false);
+        $path = $this->grav['locator']->findResource('plugin://w4os/vendor/way4os/w4os-engine/'.\W4OS\Engine\Assets\WebAssets::PERSON_FILE, false);
 
         return is_string($path) && $path !== '' ? rtrim((string) $this->grav['base_url_relative'], '/').'/'.ltrim($path, '/') : null;
     }

@@ -3,7 +3,7 @@
  * to its left only where the window has no room on the right. Quark2's own method for its menus (its site.js): the panels measured
  * while hidden, up front, again when the window or its fonts change; the one that would cross the edge turned over (w4os-sub-left).
  *
- * @package    w4os/grav-plugin-w4os
+ * @package    way4os/grav-plugin-w4os
  * @license    AGPLv3
  */
 (() => {

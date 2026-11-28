@@ -42,7 +42,7 @@ describe('the map of the grid', function () {
             ->and($package['dist']['shasum'] ?? null)->toBe('23fae724e282fa25745aff82ca4d394748db7d8d')
             ->and(W4OS\Grav\Assets::KEEP['npm-asset/leaflet'])->toBe(['LICENSE', 'dist/leaflet.js', 'dist/leaflet.css', 'dist/images/*.png'])
             ->and(Site::helpersAsset('lib/leaflet/leaflet.js'))->toBe('plugin://w4os/vendor/npm-asset/leaflet/dist/leaflet.js')
-            ->and(Site::helpersAsset('css/map.css'))->toBe('plugin://w4os/vendor/w4os/w4os-helpers/assets/css/map.css')
+            ->and(Site::helpersAsset('css/map.css'))->toBe('plugin://w4os/vendor/way4os/w4os-helpers/assets/css/map.css')
             ->and(is_file(dirname(__DIR__).'/vendor/npm-asset/leaflet/dist/leaflet.js'))->toBeTrue()
             ->and(W4OS\Helpers\View\View::blockFiles('map', 'viewer')['js'])->toBe([]);
     });

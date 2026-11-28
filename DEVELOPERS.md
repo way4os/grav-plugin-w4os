@@ -15,7 +15,7 @@ The plugin and the site are two projects:
 
 ## The engine and the helpers in the plugin
 
-The plugin requires the projects of the OpenSim family it uses (`w4os/w4os-engine`, `w4os/w4os-helpers`, `magicoli/opensim-rest-php`): in development they are the folders next to this one (path repositories, `@dev`, linked), the way the other projects of the family do (`vendor/bin/build-tools switch dev|release`). The release zip carries them as files with the rest of `vendor`: a site needs nothing else. `vendor` is loaded only when the settings ask the bundled engine (`Site::bundled()`), after Grav's own autoloader (`prepend-autoloader: false`), and composer's platform check is off: an extension the engine needs (pdo_mysql, imagick) never stops a site that uses the API of its grid.
+The plugin requires the projects of the OpenSim family it uses (`way4os/w4os-engine`, `way4os/w4os-helpers`, `way4os/opensim-rest-php`): in development they are the folders next to this one (path repositories, `@dev`, linked), the way the other projects of the family do (`vendor/bin/build-tools switch dev|release`). The release zip carries them as files with the rest of `vendor`: a site needs nothing else. `vendor` is loaded only when the settings ask the bundled engine (`Site::bundled()`), after Grav's own autoloader (`prepend-autoloader: false`), and composer's platform check is off: an extension the engine needs (pdo_mysql, imagick) never stops a site that uses the API of its grid.
 
 ```bash
 composer install                       # with the family next to this folder (../opensim-engine...)

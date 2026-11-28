@@ -59,7 +59,7 @@ describe('themes', function () {
         $html = viewer_page(['title' => 'Bart Simpson', 'header' => ['w4os' => 'profile', 'w4os_block' => 'profile']]);
 
         expect($html)->toStartWith('<!doctype html>')
-            ->toContain('<body class="w4os-viewer viewer">', '<link href="plugin://w4os/vendor/w4os/w4os-helpers/assets/css/page.css">', '<link href="plugin://w4os/vendor/w4os/w4os-helpers/assets/css/page.viewer.css">',
+            ->toContain('<body class="w4os-viewer viewer">', '<link href="plugin://w4os/vendor/way4os/w4os-helpers/assets/css/page.css">', '<link href="plugin://w4os/vendor/way4os/w4os-helpers/assets/css/page.viewer.css">',
                 '<div class="w4os w4os-page w4os-profile">', '<section class="block block-profile">')
             // As the helpers' own pages in a viewer: the block is the page there, under its own title (the guide's panel has its
             // title in it), no other one around it
@@ -84,7 +84,7 @@ describe('themes', function () {
 
         // The column of the grid is main, which the helpers' page style lets shrink (min-width: 0)
         expect($html)->toContain('<div class="layout content-only"><main id="main">')
-            ->and((string) file_get_contents(dirname(__DIR__).'/vendor/w4os/w4os-helpers/assets/css/page.css'))->toContain('main { min-width: 0; }');
+            ->and((string) file_get_contents(dirname(__DIR__).'/vendor/way4os/w4os-helpers/assets/css/page.css'))->toContain('main { min-width: 0; }');
     });
 
     test('in a viewer, the compact style of the plugin comes before the styles of the blocks, which keep their own look there', function () {
@@ -93,7 +93,7 @@ describe('themes', function () {
 
         // Grav prints the higher priority first: the helpers' page styles (21, 20), then the plugin's and the blocks' (10, the default,
         // the plugin's first: added before the files of the blocks)
-        expect($template)->toContain("addCss('plugin://w4os/vendor/w4os/w4os-helpers/assets/css/page.css', {priority: 21})", "addCss('plugin://w4os/vendor/w4os/w4os-helpers/assets/css/page.' ~ w4os_layer() ~ '.css', {priority: 20})")
+        expect($template)->toContain("addCss('plugin://w4os/vendor/way4os/w4os-helpers/assets/css/page.css', {priority: 21})", "addCss('plugin://w4os/vendor/way4os/w4os-helpers/assets/css/page.' ~ w4os_layer() ~ '.css', {priority: 20})")
             ->and(strpos($php, "addCss('plugin://w4os/css/w4os.'.Site::layer("))->toBeLessThan((int) strpos($php, "\$this->blockFiles(\$block);"));
     });
 });
