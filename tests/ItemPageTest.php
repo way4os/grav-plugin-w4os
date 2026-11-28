@@ -14,6 +14,7 @@ function item_twig(array $page = []): Environment
 {
     $api = new OpenApi(Contract::document());
     $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+    $twig->addFilter(notice_filter());
     $twig->addFunction(new TwigFunction('w4os_item', fn () => $page));
     $twig->addFunction(new TwigFunction('w4os_list_view', fn (array $list, array $items, array $meta = [], array $query = [], array $links = [], array $fixed = []) => W4OS\Views\ListView::of($list, $items, $meta, $query, $links, fixed: $fixed)));
     $twig->addFunction(new TwigFunction('w4os_item_view', fn (array $page) => W4OS\Views\ItemView::of($api->listOf($page['type']) ?? ['columns' => []], $page['item'], $page['groups'] ?? [], W4OS\Views\Rows::actions($page['form'], $page['item']))));

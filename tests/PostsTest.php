@@ -38,6 +38,7 @@ describe('the posts of a profile', function () {
 
     test('have their actions in a small menu each (⋮), delete asked before, with the nonce of the form and the id of the post', function () use ($view) {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFilter(notice_filter());
         $twig->addFunction(new TwigFunction('nonce_field', fn (string $action) => "<input type=\"hidden\" name=\"nonce\" value=\"$action\">"));
         $twig->addFilter(new TwigFilter('t', fn ($key) => "[$key]"));
         $html = $twig->render('w4os/post-actions.html.twig', ['view' => $view, 'post' => 'p1']);

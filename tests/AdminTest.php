@@ -28,6 +28,7 @@ describe('admin', function () {
 
     test('is a layout of its own (Tabler), the site\'s identity in its sidebar, the sections the visitor opens', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFilter(notice_filter());
         $assets = new class {
             public array $css = [];
             public function addCss(string $url): void { $this->css[] = $url; }
@@ -121,6 +122,7 @@ describe('the menu of the admin', function () {
 
     test('shows the pages nested under their parent', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFilter(notice_filter());
         $twig->addFunction(new TwigFunction('w4os_brand', fn () => ['title' => 'Friendly Fowl', 'home' => '/']));
         $twig->addFunction(new TwigFunction('w4os_admin_menu', fn () => [
             ['label' => 'Avatars', 'url' => '/w4os/manage', 'icon' => 'ti ti-users', 'active' => true, 'children' => [
@@ -162,6 +164,7 @@ describe('the menu of the admin', function () {
 
     test('is the same in the top bar of the site: its entries, each with pages under it leading to the first, its pages beside it', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFilter(notice_filter());
         $twig->addFunction(new TwigFunction('w4os_admin_menu', fn () => [
             ['label' => 'Dashboard', 'url' => '/w4os', 'active' => false],
             ['label' => 'Site', 'url' => '/w4os/settings', 'group' => true, 'active' => false, 'children' => [
@@ -275,6 +278,7 @@ describe('the forms of the admin', function () {
 function render_admin(array $brand, array $menu): string
 {
     $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+    $twig->addFilter(notice_filter());
     $assets = new class {
         public function addCss(string $url): void {}
         public function addJs(string $url): void {}

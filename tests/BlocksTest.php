@@ -109,7 +109,7 @@ describe('blocks', function () {
     });
 
     test('that cannot be read say why: no address of the helpers, an error of the helpers, no answer', function () {
-        expect(fn () => Blocks::remote('', fn () => 'x')->html('grid-info'))->toThrow(BlockUnavailable::class, 'no address of the helpers is set (setting url)')
+        expect(fn () => Blocks::remote('', fn () => 'x')->html('grid-info'))->toThrow(BlockUnavailable::class, 'no address of the helpers is set: setting url')
             ->and(fn () => Blocks::remote('https://grid.example.org/helpers', fn () => throw new BlockUnavailable('Idle timeout reached'))->html('profile'))
             ->toThrow(BlockUnavailable::class, 'Idle timeout reached')
             ->and(fn () => Blocks::answer(502, '<p>x</p>', []))->toThrow(BlockUnavailable::class, 'HTTP 502')

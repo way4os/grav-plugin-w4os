@@ -59,7 +59,7 @@
     {% do assets.addJs('plugin://w4os/js/filters.js', {group: 'bottom', loading: 'defer'}) %}
 {% endif %}
 {% if error %}
-    <div class="alert alert-danger" role="alert">{{ error }}</div>
+    <div class="alert alert-danger" role="alert">{{ error|w4os_notice }}</div>
 {% else %}
     {% if view.rows is not empty or view.activeFilters %}
     {# The zone of its times, said once here rather than on each row #}

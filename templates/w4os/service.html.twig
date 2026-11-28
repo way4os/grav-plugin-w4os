@@ -4,7 +4,7 @@
    in its column #}
 {% set service = w4os_service() %}
 {% if service.error %}
-    <div class="alert alert-danger" role="alert">{{ service.error }}</div>
+    <div class="alert alert-danger" role="alert">{{ service.error|w4os_notice }}</div>
 {% elseif service.view %}
     <div class="row row-cards">
         <div class="{{ service.help or service.tasks ? 'col-lg-8' : 'col-12' }}">

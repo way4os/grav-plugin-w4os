@@ -6,12 +6,14 @@
    the report shown. #}
 {% set data = w4os_health() %}
 {% if data.error %}
-    <div class="alert alert-danger" role="alert">{{ data.error }}</div>
+    <div class="alert alert-danger" role="alert">{{ data.error|w4os_notice }}</div>
 {% endif %}
 {% if data.health %}
     {% set checked = data.health.checkedAt ?? null %}
     {% if data.refreshError %}
-        <div class="alert alert-warning" role="alert">{{ 'w4os.admin_health_refresh_failed'|t(data.refreshError|e, checked ? w4os_time(checked, 'list', true) : '?')|raw }}</div>
+        {# Its first line in the sentence; what to do, when it says so, under it #}
+        {% set lines = data.refreshError|split("\n") %}
+        <div class="alert alert-warning" role="alert">{{ 'w4os.admin_health_refresh_failed'|t(lines|first|e, checked ? w4os_time(checked, 'list', true) : '?')|raw }}{% if lines|length > 1 %}<br>{{ lines|slice(1)|join("\n")|w4os_notice(true) }}{% endif %}</div>
     {% endif %}
     {# The level of the report and its time; the script checks the lines again one by one and says it here (js/health.js) #}
     {# How many errors and warnings: red with an error, orange with warnings only, green without a problem; the script counts them

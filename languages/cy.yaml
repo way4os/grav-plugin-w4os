@@ -22,7 +22,7 @@ w4os:
   terms_agree: "Rwy'n cytuno i'r telerau ar dudalen %s."
   registered: 'Afatar %s wedi’i greu. Mewngofnoda gyda’i enw neu dy ebost.'
   registered_confirm: 'Bron yno: clicia’r ddolen yn yr ebost a anfonwyd i’th gyfeiriad i greu %s.'
-  registered_not_sent: 'Bron yno, ond doedd dim modd anfon yr ebost cadarnhau. Gofynna am un newydd isod i greu %s, neu cysyllta â rheolwyr y grid.'
+  registered_not_sent: "The confirmation mail could not be sent.\nAsk for a new one below to create %s\nOr contact the managers of the grid"
   registered_test: 'Bron yno. Safle prawf, dim ebost: crea %1$s gyda’r ddolen hon: %2$s'
   confirm_title: 'Cadarnha dy ebost'
   confirm_text: 'Caiff dy afatar ei greu cyn gynted ag y byddi di’n clicio’r ddolen yn yr ebost a anfonwyd atat. Dim byd ar ôl ychydig funudau? Edrych yn y ffolder sbam.'
@@ -678,10 +678,10 @@ w4os:
   setting_podex_url: 'URL teleportio i’r gyfnewidfa'
   setting_assets_url: 'URL y gweinydd asedau gwe'
   setting_assets_url_help: "Gweinydd asedau gwe'r grid pan nad yw'n un yr helpers: mae'n trosi lluniau'r byd (JPEG 2000) ar gyfer y we."
-  offline_module_v1: 'V1, cedwir gan yr helpers (anghymeradwy)'
-  offline_module_help_v1: "V1 (anghymeradwy): mae'r helpers yn cadw'r negeseuon ac yn eu hanfon drwy e-bost pan fydd yr afatar yn gofyn yn y viewer."
-  offline_module_v2: 'V2, cedwir gan Robust'
-  offline_module_help_v2: "V2: modiwl y craidd, mae Robust yn cadw'r negeseuon."
+  offline_module_v1: 'OfflineMessageModule (craidd v1) + helper'
+  offline_module_help_v1: 'v1: yn caniatáu anfon ymlaen drwy e-bost pan fydd yr avatar yn ei alluogi, yn weithredol ar lefel yr efelychydd (yng nghyfluniad OpenSim)'
+  offline_module_v2: 'Offline Message Module V2 (craidd)'
+  offline_module_help_v2: 'v2 craidd: negeseuon all-lein yn cael eu cadw yn unig, dim anfon ymlaen drwy e-bost, yn weithredol ar draws y Grid cyfan (yng nghyfluniad Robust)'
   offline_database: "Cronfa ddata'r negeseuon all-lein"
   db_host: 'Enw gwesteiwr'
   db_port: Porth
@@ -868,6 +868,7 @@ w4os:
   flux_search: 'Chwilio am negeseuon Flux'
   flux_empty: 'Dim negeseuon Flux wedi’u canfod.'
   list_empty: 'Dim eitemau wedi’u canfod.'
+  detail_up: 'Back to the list'
   posts_count: '%d neges'
   flux_post: 'Neges Flux'
   kind_iar: 'Rhestr eiddo (IAR)'
@@ -950,7 +951,7 @@ w4os:
   error_account_disabled: 'Mae’r afatar hwn wedi’i analluogi. Cysyllta â rheolwyr y grid.'
   error_account_banned: "Mae'r afatar hwn wedi'i wahardd."
   error_post_invalid: 'Mae gan bostiad 1 i 1000 nod.'
-  error_email_unconfirmed: 'Nid yw’r afatar hwn yn weithredol eto: cadarnha dy ebost gyda’r ddolen a anfonwyd atat.'
+  error_email_unconfirmed: "This avatar is not active yet.\nConfirm your email with the link of the mail we sent you"
   error_name_invalid: 'Mae’r enw cyntaf a’r cyfenw wedi’u gwneud o lythrennau, digidau a chysylltnodau, heb acenion.'
   error_name_reserved: 'Mae’r enw hwn wedi’i gadw, dewisa un arall.'
   error_name_taken: 'Mae gan afatar yr enw hwn yn barod, dewisa un arall.'
@@ -967,55 +968,55 @@ w4os:
   error_owner_unknown: "Nid yw'r afatar hwn yn bodoli."
   error_config_not_writable: "Ni ellir newid hyn o'r fan hon: mae ffeiliau'r grid yn perthyn i'w weinydd."
   error_instance_user_required: "Ni ellir gwneud hyn o'r fan hon: mae'r efelychwyr yn cael eu cychwyn a'u hatal ar eu gweinydd."
-  error_page_set_elsewhere: 'Mae gan y dudalen hon gyfeiriad a roddwyd mewn man arall (y grid gwreiddiol, rheolwr): nid yw’r wefan yn ei ddisodli.'
+  error_page_set_elsewhere: 'This page has its address from elsewhere, the grid it came from or a manager: the site does not replace it.'
   error_restore_conflict: "Mae'r copi wrth gefn hwn yn dal yr hyn sydd gan y gweinydd hwn eisoes: ni ddisodlwyd dim."
-  error_source_not_readable: "Ni all y gweinydd ddarllen rhai o ffeiliau'r hen osodiad: rho fynediad darllen iddo atynt yn gyntaf."
-  error_estate_shared: 'Perchennog y rhanbarth hwn yw perchennog ei ystâd, sydd â rhanbarthau eraill: newidia berchennog yr ystâd.'
+  error_source_not_readable: "The server cannot read some files of the older install.\nGive it read access to them first"
+  error_estate_shared: "The owner of this region is the owner of its estate, which has other regions.\nChange the owner of the estate"
   error_filter_unknown: "Ni ellir hidlo'r rhestr hon fel hyn."
   error_filter_value_unknown: "Ni ellir hidlo'r rhestr hon fel hyn."
   error_sort_unknown: "Ni ellir trefnu'r rhestr hon fel hyn."
   error_role_unknown: 'Nid yw’r rôl hon yn bodoli.'
   error_role_level_conflict: 'Nid yw’r lefel yn cyfateb i’r rôl.'
-  error_token_refused: 'Nid yw’r ddolen hon yn gweithio: mae wedi dod i ben neu wedi’i defnyddio eisoes. Gofynna am un newydd.'
+  error_token_refused: "This link does not work: it has expired or it was already used.\nAsk for a new one"
   error_no_confirmation_pending: 'Nid yw’r afatar hwn yn aros am gadarnhad ei ebost.'
   error_mail_failed: 'Doedd dim modd anfon yr ebost. Rho gynnig arall arni nes ymlaen.'
-  notice_map_package: 'Mae angen y pecyn {package} ar y map 3D: hebddo, ni all yr efelychwyr ysgrifennu ei deils.'
+  notice_map_package: "The 3D map needs the package {package}: without it, the simulators cannot write its tiles.\nsudo apt install {package}"
   notice_map_core: "Mae angen OpenSimulator mwy newydd ar y map 3D: ni all hwn ysgrifennu ei deils lle mae'n rhedeg."
   notice_map_folder: 'Mae angen i {account} allu ysgrifennu yn {folder} ar gyfer y map 3D.'
-  notice_robust_restart_roles: "Mae Robust yn darllen {key} pan fydd yn cychwyn: ailgychwynna Robust ({restart}) fel ei fod yn rhoi'r rolau hyn i'r rhanbarth pan fydd yn cofrestru eto."
-  notice_robust_config_line: 'Ni all y broses hon ysgrifennu {file}: gosoda {line} yn ei [{section}], yna ailgychwynna Robust ({restart}).'
-  notice_robust_config_remove: "Ni all y broses hon ysgrifennu {file}: tynna {key} o'i [{section}], yna ailgychwynna Robust ({restart})."
-  notice_robust_config_elsewhere: 'Nid yw ffurfweddiad Robust ar y peiriant hwn: gosoda {line} yn ei [{section}], fel bod y rhanbarth yn cadw ei rolau pan fydd yn cofrestru eto.'
-  notice_start_simulator: 'Cychwynna’r efelychydd {slug}: {command}'
-  notice_start_simulator_regions: "Mae'r efelychydd {slug} yn llwytho ei ranbarthau newydd pan fydd yn cychwyn: {command}"
-  notice_region_roles_later: "Mae Robust yn rhoi ei rolau ({roles}) i {region} o'i ffurfweddiad, a ddarllenir pan fydd yn cychwyn: ailgychwynna Robust ({restart}) cyn cychwyn {slug}, neu unwaith y bydd y rhanbarth yn rhedeg: {command}"
-  notice_plan_reserves_nothing: "Nid yw cynllun yn cadw dim: y lleoedd a'r pyrth y mae'n eu cynnig yw'r rhai rhydd nawr, wedi'u dewis eto pan gaiff ei gymhwyso. Cymhwysa gynllun cyn cynllunio'r nesaf, neu rho’r rhanbarthau mewn un ffeil."
-  notice_import_read_access: "Ni all y defnyddiwr sy'n rhedeg y mewnforio ddarllen {paths}: rho fynediad darllen iddo atynt (setfacl -R -m u:<user>:rX ar etc, var/data a var/cache yr hen osodiad) cyn cymhwyso, ni ysgrifennir dim tan hynny."
+  notice_robust_restart_roles: "Robust reads {key} when it starts: the region gets these roles when it registers again.\n{restart}"
+  notice_robust_config_line: "{file} cannot be written by this process.\nSet {line} in its [{section}]\n{restart}"
+  notice_robust_config_remove: "{file} cannot be written by this process.\nRemove {key} from its [{section}]\n{restart}"
+  notice_robust_config_elsewhere: "The config of Robust is not on this machine.\nSet {line} in its [{section}], so the region keeps its roles when it registers again"
+  notice_start_simulator: "The simulator {slug} is not started.\n{command}"
+  notice_start_simulator_regions: "The simulator {slug} loads its new regions when it starts.\n{command}"
+  notice_region_roles_later: "Robust gives {region} its roles, {roles}, from its config, read when it starts. Restart Robust before starting {slug}, or set them once the region runs.\n{restart}\n{command}"
+  notice_plan_reserves_nothing: "A plan reserves nothing: the places and the ports it proposes are the free ones now, chosen again when it is applied.\nApply a plan before planning the next one\nOr give the regions in one file"
+  notice_import_read_access: "The user that runs the import cannot read {paths}: nothing is written until it can.\nGive it read access to the etc, var/data and var/cache of the older install\nsetfacl -R -m u:<user>:rX <folder>"
   notice_import_stop_source: "Mae'r efelychydd sy'n rhedeg {regions} nawr yn dal i redeg nes iddo gael ei atal: atal ef a’i gadw rhag cychwyn eto (ei cron, ei screen) cyn i'r un hwn gychwyn, yr un gronfa ddata ydyw."
-  notice_import_no_region: "Ni chafwyd hyd i ranbarth ar gyfer {simulator} yn {folder}, y ffolder y mae ei ffurfweddiad yn ei enwi: gwiria mai dyna'r un y mae'n ei ddarllen cyn cymhwyso, ni fyddai dim o'i ranbarthau yn cael ei gopïo."
-  notice_import_module_package: "Nid yw'r modiwl {module} ({key} o [{section}]) wedi'i osod ar gyfer y craidd hwn: ni fyddai'r efelychydd yn ei lwytho. Gosoda ei becyn (apt install {package}) ac ychwanega {name} at EnabledModules yn w4os.conf, neu gad y gosodiad allan."
-  notice_import_module_missing: "Nid yw'r modiwl {module} ({key} o [{section}]) yn y craidd nac ym modiwlau'r gosodiad hwn: ni fyddai'r efelychydd yn ei lwytho. Rho fersiwn ohono wedi'i hadeiladu ar gyfer y craidd hwn yn {folder} ac ychwanega {name} at EnabledModules yn w4os.conf, neu gad y gosodiad allan."
-  notice_import_module_found: "Nid yw'r modiwl {module} ({key} o [{section}]) yn y craidd nac ym modiwlau'r gosodiad hwn, mae gan yr hen osodiad ef yn {file}: ni fyddai'r efelychydd yn ei lwytho. Rho fersiwn ohono wedi'i hadeiladu ar gyfer y craidd hwn yn {folder} (mae modiwl wedi'i adeiladu ar gyfer fersiwn o OpenSimulator: y ffeil honno dim ond os yw'r ddau graidd yr un fersiwn) ac ychwanega {name} at EnabledModules yn w4os.conf, neu gad y gosodiad allan."
-  notice_import_enable_start: 'Yna: {enable}, {start}.'
-  notice_restart_grid: 'Mae angen ailgychwyn y grid: {restart}.'
-  notice_restart_simulators: 'Mae angen ailgychwyn yr efelychydd(ion): {restart}.'
+  notice_import_no_region: "No region was found for {simulator} in {folder}, the folder its config names: nothing of its regions would be copied.\nCheck that it is the folder it reads before applying"
+  notice_import_module_package: "The module {module} ({key} of [{section}]) is not installed for this core: the simulator would not load it.\nsudo apt install {package}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_module_missing: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_module_found: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it. The older install has it in {file}: a module is built for a version of OpenSimulator, so that file only if both cores are the same version.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_enable_start: "Then:\n{enable}\n{start}"
+  notice_restart_grid: "Grid restart is required.\n{restart}"
+  notice_restart_simulators: "Simulator(s) restart is required.\n{restart}"
   notice_import_stop_grid: "Mae hen Robust {grid} yn dal i redeg nes iddo gael ei atal: atal ef a’i rwystro rhag cychwyn eto (ei wasanaeth, ei cron, ei screen); ei byrth {ports} yw rhai'r grid yma, a'r un yw ei gronfa ddata."
-  notice_in_place_enable: "Mae'r grid wedi'i gofrestru yn ei le, wedi'i analluogi. Atala ei gychwyn ei hun yn gyntaf (mae kickstart.sh --in-place yn ei wneud), neu â llaw: ei cron neu ei wasanaeth wedi'i roi o'r neilltu, ei enghreifftiau sy'n rhedeg wedi'u hatal (kill -TERM: does gan Robust gyda chonsol o bell ddim screen). Yna {enable}, yna {start}."
+  notice_in_place_enable: "The grid is registered in place, disabled. Stop its own start and its running instances first: kickstart.sh --in-place does it; by hand, set its cron or its service aside and stop its instances with kill -TERM.\n{enable}\n{start}"
   notice_in_place_unwritable: "Mae ei achosion yn rhedeg fel y cyfrif {account}, sy'n methu ysgrifennu yn {folders} (ffolderi {owner}). Mae'r gosodiad yn aros fel y mae: allan nhw ddim rhedeg nes bod {account} yn gallu ysgrifennu yno."
-  notice_region_removed: "Mae {region} allan o {simulator}: ei ffeil rhanbarth yw {file} nawr (wedi'i hailenwi'n ôl, mae'r rhanbarth yn ôl). Mae'r hyn sydd ynddi'n aros yng nghronfa ddata {simulator}. Rhowch hi i efelychydd arall gyda: {command}"
-  notice_install_account: "Mae'r achosion yn rhedeg fel {account}, perchennog y gosodiad, ac mae ei wefan yn cael ei gweini fel {web}: SystemUser, WebUser a WebGroup yn {conf}. Mae'r gwasanaeth yn cymryd y cyfrif gyda: {command}"
-  notice_import_switch: "Yna newidia: {command} (y grid a'i efelychwyr wedi'u galluogi a'u cychwyn yma)."
-  notice_restore_estate_missing: "Nid oes gan y rhanbarthau {regions} ystâd yn {database}, cronfa ddata'r grid yma, a gedwir fel y mae: byddent yn cychwyn heb un. Adfera eu hystâd yno, neu cysyllta nhw ag un (estate link region) cyn cychwyn."
-  notice_restore_estate_unchecked: "Ni ellid gwirio ystadau'r rhanbarthau yn {database}, cronfa ddata'r grid yma, a gedwir fel y mae: gwiria eu bod yno cyn cychwyn."
-  notice_restore_start: 'Cychwynna {instance} unwaith y caiff ei adfer: {command}'
+  notice_region_removed: "{region} is out of {simulator}: its region file is {file} now; named back, the region is back. What it holds stays in the database of {simulator}. To give it to another simulator:\n{command}"
+  notice_install_account: "The instances run as {account}, the owner of the install, and its site is served as {web}: SystemUser, WebUser and WebGroup of {conf}. The service takes the account with:\n{command}"
+  notice_import_switch: "Then switch: the grid and its simulators are enabled and started here.\n{command}"
+  notice_restore_estate_missing: "The regions {regions} have no estate in {database}, the database of the grid here, which is kept as it is: they would start with none. Restore their estate there, or link them to one in the console before starting.\nestate link region"
+  notice_restore_estate_unchecked: "The estates of the regions could not be checked in {database}, the database of the grid here, which is kept as it is.\nCheck that they are there before starting"
+  notice_restore_start: "{instance} is restored, not started.\n{command}"
   notice_mail_sent_if_known: "Pan fydd gan afatar yr enw hwn neu'r ebost hwn, anfonwyd neges ato."
   notice_mail_sent: 'Anfonwyd neges at yr afatar.'
   notice_registered: "Mae'r afatar {name} yn barod: mewngofnoda gyda'i enw a'i gyfrinair."
   notice_registered_confirm: 'Anfonwyd neges at {email}: caiff y cyfrif ei wneud unwaith y dilynir y ddolen sydd ynddi.'
-  notice_registered_mail_failed: "Mae'r cofrestriad wedi'i gadw, ond ni ellid anfon y neges at {email}: gofynna amdani eto yn nes ymlaen."
-  notice_setting_file_unwritable: "Ni all y gweinydd hwn ysgrifennu {file}, lle mae'r grid yn ei ddarllen: gosoda ef yno â llaw."
-  notice_setting_file_unwritable_unkept: "Ni all y gweinydd hwn ysgrifennu {file}, ac nid yw'r rhaglen yn cadw gosodiadau ar gyfer y grid: gosoda ef yno â llaw."
-  notice_setting_no_files: "Nid oes gan y grid ffeiliau ar y peiriant hwn: mae'n darllen y gosodiad hwn yn ei ffeiliau, gosoda ef yno â llaw."
+  notice_registered_mail_failed: "The registration is kept, but the mail to {email} could not be sent.\nAsk for it again later"
+  notice_setting_file_unwritable: "This server cannot write {file}, where the grid reads it.\nSet it there by hand"
+  notice_setting_file_unwritable_unkept: "This server cannot write {file}, and the application keeps no settings for the grid.\nSet it there by hand"
+  notice_setting_no_files: "The grid has no files on this machine: it reads this setting in its files.\nSet it there by hand"
   notice_setting_no_files_unkept: "Nid oes gan y grid ffeiliau ar y peiriant hwn, ac nid yw'r rhaglen yn cadw gosodiadau ar ei gyfer."
   notice_options_no_files: 'Nid oes gan y grid ffeiliau ar y peiriant hwn: caiff ei opsiynau eu trwsio lle cedwir ei ffurfweddiad.'
   notice_database_unsaid: "Nid yw ffurfweddiad y grid yn dweud ble mae'r gronfa ddata hon."

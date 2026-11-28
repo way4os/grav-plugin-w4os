@@ -5,7 +5,7 @@
 {% import 'w4os/item-parts.html.twig' as parts %}
 {% set page_item = w4os_item() %}
 {% if page_item.item is empty %}
-    <div class="alert alert-danger" role="alert">{{ page_item.error ?? 'w4os.error_not_found'|t }}</div>
+    <div class="alert alert-danger" role="alert">{{ (page_item.error ?? 'w4os.error_not_found'|t)|w4os_notice }}</div>
 {% else %}
     {% set id = page_item.item.uuid ?? page_item.item.id ?? '' %}
     <div class="card w4os-item">

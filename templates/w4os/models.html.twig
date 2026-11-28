@@ -4,7 +4,7 @@
    (js/models-preview.js), its help (the points of its description) beside them #}
 {% set rule = w4os_models_rule() %}
 {% if rule.error %}
-    <div class="alert alert-danger" role="alert">{{ rule.error }}</div>
+    <div class="alert alert-danger" role="alert">{{ rule.error|w4os_notice }}</div>
 {% endif %}
 {% set preview %}
     <div class="card">

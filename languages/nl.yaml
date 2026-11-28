@@ -22,7 +22,7 @@ w4os:
   terms_agree: 'Ik ga akkoord met de voorwaarden op pagina %s.'
   registered: 'Avatar %s aangemaakt. Log in met zijn naam of je e-mail.'
   registered_confirm: 'Bijna klaar: klik op de link in de mail naar je adres om %s aan te maken.'
-  registered_not_sent: 'Bijna klaar, maar de bevestigingsmail kon niet worden verstuurd. Vraag hieronder een nieuwe aan om %s aan te maken, of neem contact op met de beheerders van het grid.'
+  registered_not_sent: "The confirmation mail could not be sent.\nAsk for a new one below to create %s\nOr contact the managers of the grid"
   registered_test: 'Bijna klaar. Testsite, geen mail: maak %1$s aan met deze link: %2$s'
   confirm_title: 'Bevestig je e-mail'
   confirm_text: 'Je avatar wordt aangemaakt zodra je op de link klikt in de mail die we je stuurden. Na een paar minuten niets? Kijk in de spammap.'
@@ -678,10 +678,10 @@ w4os:
   setting_podex_url: 'Teleport-URL van het wisselkantoor'
   setting_assets_url: 'URL van de webassets-server'
   setting_assets_url_help: 'De webassetserver van het grid wanneer het niet die van de helpers is: hij zet de afbeeldingen van de wereld (JPEG 2000) om voor het web.'
-  offline_module_v1: 'V1, bewaard door de helpers (verouderd)'
-  offline_module_help_v1: 'V1 (verouderd): de helpers bewaren de berichten en sturen ze per e-mail door als de avatar daarom vraagt in de viewer.'
-  offline_module_v2: 'V2, bewaard door Robust'
-  offline_module_help_v2: 'V2: de module van de kern, Robust bewaart de berichten.'
+  offline_module_v1: 'OfflineMessageModule (kern v1) + helper'
+  offline_module_help_v1: 'v1: maakt doorsturen per e-mail mogelijk wanneer de avatar het inschakelt, actief op simulatorniveau (in de OpenSim-configuratie)'
+  offline_module_v2: 'Offline Message Module V2 (kern)'
+  offline_module_help_v2: 'v2 kern: offline berichten worden alleen bewaard, geen doorsturen per e-mail, actief voor het hele grid (in de Robust-configuratie)'
   offline_database: 'Database van de offline berichten'
   db_host: Hostnaam
   db_port: Poort
@@ -868,6 +868,7 @@ w4os:
   flux_search: 'Zoek Flux Berichten'
   flux_empty: 'Geen Flux Berichten gevonden'
   list_empty: 'Geen items gevonden.'
+  detail_up: 'Back to the list'
   posts_count: '%d berichten'
   flux_post: Flux-bericht
   kind_iar: 'Inventaris (IAR)'
@@ -950,7 +951,7 @@ w4os:
   error_account_disabled: 'Deze avatar is gedeactiveerd. Neem contact op met de beheerders van het grid.'
   error_account_banned: 'Deze avatar is verbannen.'
   error_post_invalid: 'Een bericht heeft 1 tot 1000 tekens.'
-  error_email_unconfirmed: 'Deze avatar is nog niet actief: bevestig je e-mail met de link die we je stuurden.'
+  error_email_unconfirmed: "This avatar is not active yet.\nConfirm your email with the link of the mail we sent you"
   error_name_invalid: 'De voor- en achternaam bestaan uit letters, cijfers en koppeltekens, zonder accenten.'
   error_name_reserved: 'Deze naam is gereserveerd, kies een andere.'
   error_name_taken: 'Een avatar heeft deze naam al, kies een andere.'
@@ -967,55 +968,55 @@ w4os:
   error_owner_unknown: 'Deze avatar bestaat niet.'
   error_config_not_writable: 'Dit kan hier niet worden gewijzigd: de bestanden van het grid horen bij zijn server.'
   error_instance_user_required: 'Dit kan hier niet: de simulators worden op hun server gestart en gestopt.'
-  error_page_set_elsewhere: 'Deze pagina heeft een adres dat elders is gegeven (het oorspronkelijke grid, een beheerder): de site vervangt het niet.'
+  error_page_set_elsewhere: 'This page has its address from elsewhere, the grid it came from or a manager: the site does not replace it.'
   error_restore_conflict: 'Deze back-up bevat wat deze server al heeft: er is niets vervangen.'
-  error_source_not_readable: 'Sommige bestanden van de oude installatie kan de server niet lezen: geef hem eerst leestoegang.'
-  error_estate_shared: "De eigenaar van deze regio is die van haar landgoed, dat andere regio's heeft: wijzig de eigenaar van het landgoed."
+  error_source_not_readable: "The server cannot read some files of the older install.\nGive it read access to them first"
+  error_estate_shared: "The owner of this region is the owner of its estate, which has other regions.\nChange the owner of the estate"
   error_filter_unknown: 'Deze lijst kan niet zo gefilterd worden.'
   error_filter_value_unknown: 'Deze lijst kan niet zo gefilterd worden.'
   error_sort_unknown: 'Deze lijst kan niet zo gesorteerd worden.'
   error_role_unknown: 'Deze rol bestaat niet.'
   error_role_level_conflict: 'Het niveau past niet bij de rol.'
-  error_token_refused: 'Deze link werkt niet: hij is verlopen of al gebruikt. Vraag een nieuwe aan.'
+  error_token_refused: "This link does not work: it has expired or it was already used.\nAsk for a new one"
   error_no_confirmation_pending: 'Deze avatar wacht niet op de bevestiging van zijn e-mail.'
   error_mail_failed: 'De mail kon niet worden verstuurd. Probeer het later opnieuw.'
-  notice_map_package: 'De 3D-kaart heeft het pakket {package} nodig: zonder kunnen de simulators de tegels niet schrijven.'
+  notice_map_package: "The 3D map needs the package {package}: without it, the simulators cannot write its tiles.\nsudo apt install {package}"
   notice_map_core: 'De 3D-kaart heeft een nieuwere OpenSimulator nodig: deze kan de tegels niet schrijven waar hij draait.'
   notice_map_folder: 'De 3D-kaart heeft {folder} nodig, schrijfbaar voor {account}.'
-  notice_robust_restart_roles: 'Robust leest {key} bij het starten: herstart Robust ({restart}) zodat het de regio deze rollen geeft wanneer ze zich opnieuw aanmeldt.'
-  notice_robust_config_line: '{file} kan niet door dit proces worden geschreven: zet {line} in [{section}] en herstart dan Robust ({restart}).'
-  notice_robust_config_remove: '{file} kan niet door dit proces worden geschreven: verwijder {key} uit [{section}] en herstart dan Robust ({restart}).'
-  notice_robust_config_elsewhere: 'De configuratie van Robust staat niet op deze machine: zet {line} in [{section}], zodat de regio haar rollen houdt wanneer ze zich opnieuw aanmeldt.'
-  notice_start_simulator: 'Start de simulator {slug}: {command}'
-  notice_start_simulator_regions: "De simulator {slug} laadt zijn nieuwe regio's bij het starten: {command}"
-  notice_region_roles_later: 'Robust geeft {region} haar rollen ({roles}) uit zijn configuratie, gelezen bij het starten: herstart Robust ({restart}) voordat je {slug} start, of zodra de regio draait: {command}'
-  notice_plan_reserves_nothing: "Een plan reserveert niets: de plaatsen en poorten die het voorstelt zijn de nu vrije, opnieuw gekozen wanneer het wordt toegepast. Pas een plan toe voordat je het volgende plant, of geef de regio's in één bestand."
-  notice_import_read_access: 'De gebruiker die de import uitvoert kan {paths} niet lezen: geef hem leestoegang (setfacl -R -m u:<user>:rX op etc, var/data en var/cache van de oude installatie) voordat je toepast, tot dan wordt niets geschreven.'
+  notice_robust_restart_roles: "Robust reads {key} when it starts: the region gets these roles when it registers again.\n{restart}"
+  notice_robust_config_line: "{file} cannot be written by this process.\nSet {line} in its [{section}]\n{restart}"
+  notice_robust_config_remove: "{file} cannot be written by this process.\nRemove {key} from its [{section}]\n{restart}"
+  notice_robust_config_elsewhere: "The config of Robust is not on this machine.\nSet {line} in its [{section}], so the region keeps its roles when it registers again"
+  notice_start_simulator: "The simulator {slug} is not started.\n{command}"
+  notice_start_simulator_regions: "The simulator {slug} loads its new regions when it starts.\n{command}"
+  notice_region_roles_later: "Robust gives {region} its roles, {roles}, from its config, read when it starts. Restart Robust before starting {slug}, or set them once the region runs.\n{restart}\n{command}"
+  notice_plan_reserves_nothing: "A plan reserves nothing: the places and the ports it proposes are the free ones now, chosen again when it is applied.\nApply a plan before planning the next one\nOr give the regions in one file"
+  notice_import_read_access: "The user that runs the import cannot read {paths}: nothing is written until it can.\nGive it read access to the etc, var/data and var/cache of the older install\nsetfacl -R -m u:<user>:rX <folder>"
   notice_import_stop_source: 'De simulator die nu {regions} draait, blijft draaien tot hij wordt gestopt: stop hem en voorkom dat hij opnieuw start (cron, screen) voordat deze start, de database is dezelfde.'
-  notice_import_no_region: "Er is geen regio gevonden voor {simulator} in {folder}, de map die zijn configuratie noemt: controleer vóór het toepassen dat hij die leest, anders wordt geen van zijn regio's gekopieerd."
-  notice_import_module_package: 'De module {module} ({key} van [{section}]) is niet geïnstalleerd voor deze core: de simulator zou hem niet laden. Installeer zijn pakket (apt install {package}) en voeg {name} toe aan EnabledModules in w4os.conf, of laat de instelling weg.'
-  notice_import_module_missing: 'De module {module} ({key} van [{section}]) staat niet in de core en niet in de modules van deze installatie: de simulator zou hem niet laden. Zet een build ervan voor deze core in {folder} en voeg {name} toe aan EnabledModules in w4os.conf, of laat de instelling weg.'
-  notice_import_module_found: 'De module {module} ({key} van [{section}]) staat niet in de core en niet in de modules van deze installatie, de oudere installatie heeft hem in {file}: de simulator zou hem niet laden. Zet een build ervan voor deze core in {folder} (een module wordt gebouwd voor een versie van OpenSimulator: dat bestand alleen als beide cores dezelfde versie hebben) en voeg {name} toe aan EnabledModules in w4os.conf, of laat de instelling weg.'
-  notice_import_enable_start: 'Daarna: {enable}, {start}.'
-  notice_restart_grid: 'Het grid moet opnieuw starten: {restart}.'
-  notice_restart_simulators: 'De simulator(s) moeten opnieuw starten: {restart}.'
+  notice_import_no_region: "No region was found for {simulator} in {folder}, the folder its config names: nothing of its regions would be copied.\nCheck that it is the folder it reads before applying"
+  notice_import_module_package: "The module {module} ({key} of [{section}]) is not installed for this core: the simulator would not load it.\nsudo apt install {package}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_module_missing: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_module_found: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it. The older install has it in {file}: a module is built for a version of OpenSimulator, so that file only if both cores are the same version.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_enable_start: "Then:\n{enable}\n{start}"
+  notice_restart_grid: "Grid restart is required.\n{restart}"
+  notice_restart_simulators: "Simulator(s) restart is required.\n{restart}"
   notice_import_stop_grid: 'De oude Robust van {grid} blijft draaien tot hij gestopt wordt: stop hem en voorkom dat hij opnieuw start (zijn service, zijn cron, zijn screen); zijn poorten {ports} zijn die van het grid hier, zijn database dezelfde.'
-  notice_in_place_enable: 'Het grid is ter plaatse geregistreerd, uitgeschakeld. Stop eerst zijn eigen start (kickstart.sh --in-place doet het), of met de hand: zijn cron of service opzij gezet, zijn draaiende instanties gestopt (kill -TERM: een Robust met een externe console heeft geen screen). Daarna {enable}, daarna {start}.'
+  notice_in_place_enable: "The grid is registered in place, disabled. Stop its own start and its running instances first: kickstart.sh --in-place does it; by hand, set its cron or its service aside and stop its instances with kill -TERM.\n{enable}\n{start}"
   notice_in_place_unwritable: 'De instanties draaien als het account {account}, dat niet kan schrijven in {folders} (mappen van {owner}). De installatie blijft zoals ze is: ze kunnen pas draaien als {account} daar kan schrijven.'
-  notice_region_removed: '{region} is uit {simulator} gehaald: het regiobestand is nu {file} (terug hernoemd is de regio er weer). Wat erin staat blijft in de database van {simulator}. Geef haar aan een andere simulator met: {command}'
-  notice_install_account: 'De instanties draaien als {account}, de eigenaar van de installatie, en de site wordt geserveerd als {web}: SystemUser, WebUser en WebGroup in {conf}. De service neemt het account over met: {command}'
-  notice_import_switch: 'Schakel dan over: {command} (het grid en zijn simulators hier ingeschakeld en gestart).'
-  notice_restore_estate_missing: "De regio's {regions} hebben geen landgoed in {database}, de database van het grid hier, die blijft zoals ze is: ze zouden zonder starten. Herstel daar hun landgoed, of koppel ze aan een (estate link region) voordat je start."
-  notice_restore_estate_unchecked: "De landgoederen van de regio's konden niet worden gecontroleerd in {database}, de database van het grid hier, die blijft zoals ze is: controleer vóór het starten dat ze er zijn."
-  notice_restore_start: 'Start {instance} zodra het is hersteld: {command}'
+  notice_region_removed: "{region} is out of {simulator}: its region file is {file} now; named back, the region is back. What it holds stays in the database of {simulator}. To give it to another simulator:\n{command}"
+  notice_install_account: "The instances run as {account}, the owner of the install, and its site is served as {web}: SystemUser, WebUser and WebGroup of {conf}. The service takes the account with:\n{command}"
+  notice_import_switch: "Then switch: the grid and its simulators are enabled and started here.\n{command}"
+  notice_restore_estate_missing: "The regions {regions} have no estate in {database}, the database of the grid here, which is kept as it is: they would start with none. Restore their estate there, or link them to one in the console before starting.\nestate link region"
+  notice_restore_estate_unchecked: "The estates of the regions could not be checked in {database}, the database of the grid here, which is kept as it is.\nCheck that they are there before starting"
+  notice_restore_start: "{instance} is restored, not started.\n{command}"
   notice_mail_sent_if_known: 'Als een avatar deze naam of dit e-mailadres heeft, is er een mail naar gestuurd.'
   notice_mail_sent: 'Er is een mail naar de avatar gestuurd.'
   notice_registered: 'De avatar {name} is klaar: log in met zijn naam en zijn wachtwoord.'
   notice_registered_confirm: 'Er is een mail naar {email} gestuurd: het account wordt aangemaakt zodra de link erin wordt gevolgd.'
-  notice_registered_mail_failed: 'De registratie blijft bewaard, maar de mail naar {email} kon niet worden verzonden: vraag hem later opnieuw aan.'
-  notice_setting_file_unwritable: 'Deze server kan {file} niet schrijven, waar het grid het leest: stel het daar met de hand in.'
-  notice_setting_file_unwritable_unkept: 'Deze server kan {file} niet schrijven, en de toepassing bewaart geen instellingen voor het grid: stel het daar met de hand in.'
-  notice_setting_no_files: 'Het grid heeft geen bestanden op deze machine: het leest deze instelling in zijn bestanden, stel het daar met de hand in.'
+  notice_registered_mail_failed: "The registration is kept, but the mail to {email} could not be sent.\nAsk for it again later"
+  notice_setting_file_unwritable: "This server cannot write {file}, where the grid reads it.\nSet it there by hand"
+  notice_setting_file_unwritable_unkept: "This server cannot write {file}, and the application keeps no settings for the grid.\nSet it there by hand"
+  notice_setting_no_files: "The grid has no files on this machine: it reads this setting in its files.\nSet it there by hand"
   notice_setting_no_files_unkept: 'Het grid heeft geen bestanden op deze machine, en de toepassing bewaart er geen instellingen voor.'
   notice_options_no_files: 'Het grid heeft geen bestanden op deze machine: zijn opties worden hersteld waar zijn configuratie wordt bewaard.'
   notice_database_unsaid: 'De configuratie van het grid zegt niet waar deze database is.'

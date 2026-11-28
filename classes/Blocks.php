@@ -45,7 +45,7 @@ final class Blocks
     /** What a block says without the address of the helpers. */
     public static function noUrl(): BlockUnavailable
     {
-        return new BlockUnavailable('no address of the helpers is set (setting url)', key: 'admin_blocks_no_url');
+        return new BlockUnavailable('no address of the helpers is set: setting url', key: 'admin_blocks_no_url');
     }
 
     /**

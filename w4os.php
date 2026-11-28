@@ -233,11 +233,11 @@ class W4osPlugin extends Plugin
             $event->setMessage(sprintf(
                 '<strong>%s</strong><br>%s',
                 htmlspecialchars($this->site()->translate('w4os.sign_in_failed')),
-                htmlspecialchars($trouble === null ? $this->errorText($e) : Failure::line(Failure::of($e), 'engine')),
+                \W4OS\Views\Notice::html($trouble === null ? $this->errorText($e) : Failure::line(Failure::of($e), 'engine')),
             ), 'error');
             $trouble === null
                 ? $this->grav['log']->info('w4os: sign-in of '.$login.': '.$e->getMessage())
-                : $this->grav['log']->error('w4os: sign-in of '.$login.' impossible: '.$trouble.' ('.$e->getMessage().')');
+                : $this->grav['log']->error('w4os: sign-in of '.$login.' impossible: '.str_replace("\n", ' — ', $trouble).' ('.$e->getMessage().')');
             // The avatar exists and is refused: no other account signs in with its name
             if (in_array($e->key, Site::REFUSED, true)) {
                 $event->setStatus(UserLoginEvent::AUTHENTICATION_FAILURE);
@@ -333,7 +333,7 @@ class W4osPlugin extends Plugin
         $vars = [$this->site()->engine()->address()];
         $text = $english ? (string) $this->grav['language']->translate(array_merge([$key], $vars), ['en']) : $this->site()->translate($key, $vars);
 
-        return Failure::line(Failure::of($e), 'engine').' — '.$text;
+        return Failure::line(Failure::of($e), 'engine')."\n".$text;
     }
 
     /**
@@ -386,7 +386,7 @@ class W4osPlugin extends Plugin
         $object->undef('bundled.database.password');
         // A remote engine is reached at its own address only
         if ($object->get('engine', 'remote') !== 'bundled' && Site::apiUrl((array) $object->toArray()) === '') {
-            $text = $this->site()->translate('w4os.admin_api_url_missing');
+            $text = \W4OS\Views\Notice::html($this->site()->translate('w4os.admin_api_url_missing'));
             isset($this->grav['admin']) ? $this->grav['admin']->setMessage($text, 'warning') : $this->grav['messages']->add($text, 'warning');
         }
     }
@@ -444,6 +444,8 @@ class W4osPlugin extends Plugin
         // The visit of the grid from another one (w4os/hypergrid-visit.html.twig), null when it is not reachable by hypergrid
         $twig->addFunction(new \Twig\TwigFunction('w4os_hypergrid', fn () => $this->site()->hypergrid()));
         // A text a site gives a block (Markdown, inline HTML), as the text of a page, its links in the language of the visitor
+        // A text of the engine with its lines (an error, a notice): each on its own, a command as code (w4os-views' Notice)
+        $twig->addFilter(new \Twig\TwigFilter('w4os_notice', fn (?string $text, bool $continued = false) => \W4OS\Views\Notice::html((string) $text, $continued), ['is_safe' => ['html']]));
         $twig->addFilter(new \Twig\TwigFilter('w4os_text', fn (?string $text, bool $more = false) => $this->site()->text($text, $more), ['is_safe' => ['html']]));
         // The grid added to a viewer (w4os/add-grid.html.twig) and the Connect block (w4os/getting-started.html.twig)
         $twig->addFunction(new \Twig\TwigFunction('w4os_add_grid', fn () => $this->site()->addGrid()));
@@ -1068,7 +1070,7 @@ class W4osPlugin extends Plugin
             $again = $e->key === 'w4os.error_name_taken' && isset($this->site()->routes()['register'])
                 ? ' <a href="'.htmlspecialchars($this->site()->url('register')).'">'.htmlspecialchars($this->site()->translate('w4os.register_title')).'</a>'
                 : '';
-            $this->grav['messages']->add($this->errorText($e, 'confirm').$again, 'error');
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->errorText($e, 'confirm')).$again, 'error');
 
             return;
         }
@@ -1236,7 +1238,7 @@ class W4osPlugin extends Plugin
             $task = $this->site()->engine()->runTask($id);
             $this->grav['messages']->add($this->site()->translate('w4os.admin_task_ran', [(string) ($tasks[$id]['label'] ?? $id), (string) ($task['message'] ?? '')]), ($task['status'] ?? '') === 'failed' ? 'error' : 'info');
         } catch (EngineException $e) {
-            $this->grav['messages']->add($this->failureText($e, "tasks: $id"), 'error');
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->failureText($e, "tasks: $id")), 'error');
         }
         $this->grav->redirectLangSafe($path, 303);
     }
@@ -1397,9 +1399,9 @@ class W4osPlugin extends Plugin
             $this->site()->forgetProfile((string) $this->site()->avatar()['name']);
             $this->done('w4os.'.\W4OS\Views\Done::key($name), $this->site()->profilePage());
         } catch (EngineException $e) {
-            $this->grav['messages']->add($this->failureText($e, "posts: $name"), 'error');
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->failureText($e, "posts: $name")), 'error');
         } catch (FormError $e) {
-            $this->grav['messages']->add($this->errorText($e), 'error');
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->errorText($e)), 'error');
         }
     }
 
@@ -1435,9 +1437,9 @@ class W4osPlugin extends Plugin
                 : http_build_query(Lists::query(Lists::showing($described, isset($options['filters']) ? (array) $options['filters'] : null), $_GET, 1)['page'] + array_intersect_key($_GET, ['page' => 1]));
             $this->done('w4os.'.\W4OS\Views\Done::key($name), $route.($query === '' ? '' : "?$query"), [(string) ($row['name'] ?? '')]);
         } catch (EngineException $e) {
-            $this->grav['messages']->add($this->failureText($e, "$type: $name"), 'error');
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->failureText($e, "$type: $name")), 'error');
         } catch (FormError $e) {
-            $this->grav['messages']->add($this->errorText($e), 'error');
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->errorText($e)), 'error');
         }
     }
 
@@ -1457,9 +1459,9 @@ class W4osPlugin extends Plugin
      */
     private function done(string $key, string $route, array $vars = [], array $notes = [], ?string $text = null): never
     {
-        $this->grav['messages']->add($text === null ? $this->site()->translate($key, $vars) : htmlspecialchars($text), 'info');
+        $this->grav['messages']->add($text === null ? $this->site()->translate($key, $vars) : \W4OS\Views\Notice::html($text), 'info');
         foreach ($notes as $note) {
-            $this->grav['messages']->add(htmlspecialchars($this->site()->notice(is_array($note) ? $note : (string) $note)), 'warning');
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->site()->notice(is_array($note) ? $note : (string) $note)), 'warning');
         }
         $this->grav->redirectLangSafe($route, 303);
         exit;
@@ -1474,7 +1476,7 @@ class W4osPlugin extends Plugin
         if ($engine instanceof EngineException && ! $engine->answered()) {
             $line = Failure::line(Failure::of($engine), $asked === '' ? 'engine' : "engine: $asked");
 
-            return $engine->trouble() === 'key' ? $line.' — '.$this->site()->translate('w4os.admin_engine_key_refused') : $line;
+            return $engine->trouble() === 'key' ? $line."\n".$this->site()->translate('w4os.admin_engine_key_refused') : $line;
         }
 
         return $this->site()->translate($e->key, $e->vars);

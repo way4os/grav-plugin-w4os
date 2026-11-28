@@ -3143,6 +3143,17 @@ final class Site
     }
 
     /**
+     * A notice as the page shows it (w4os-views' Notice): its lines, each on its own, a command as code; everything escaped.
+     *
+     * @param string|array{code?: string, params?: array<string,scalar>, detail?: string} $notice
+     * @param \Closure(string $key): string $translate the text of a key, the key itself when there is none
+     */
+    public static function noticeHtml(string|array $notice, \Closure $translate): string
+    {
+        return \W4OS\Views\Notice::html(self::noticeText($notice, $translate));
+    }
+
+    /**
      * The text of a notice (Site::notice()), with the translation of a key of the language files given.
      *
      * @param string|array{code?: string, params?: array<string,scalar>, detail?: string} $notice
@@ -3228,7 +3239,7 @@ final class Site
         }
         foreach ((array) ($block['notices'] ?? []) as $notice) {
             $level = in_array($notice['level'] ?? '', ['info', 'warning', 'error'], true) ? $notice['level'] : 'info';
-            $this->grav['messages']->add(htmlspecialchars((string) ($notice['text'] ?? '')), $level);
+            $this->grav['messages']->add(\W4OS\Views\Notice::html((string) ($notice['text'] ?? '')), $level);
         }
 
         return (string) ($block['html'] ?? '');

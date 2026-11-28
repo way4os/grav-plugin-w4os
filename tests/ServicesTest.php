@@ -79,6 +79,7 @@ describe('the settings pages of the services of the grid', function () {
 
     $render = function (array $service) {
         $twig = new Twig\Environment(new Twig\Loader\ChainLoader([new Twig\Loader\ArrayLoader(['w4os/admin-form.html.twig' => '<form id="{{ form.name }}"></form>']), new Twig\Loader\FilesystemLoader(dirname(__DIR__).'/templates')]));
+        $twig->addFilter(notice_filter());
         $twig->addFunction(new Twig\TwigFunction('w4os_service', fn () => $service + ['view' => null, 'error' => null, 'help' => []]));
         $twig->addFunction(new Twig\TwigFunction('forms', fn (string $name) => ['name' => $name]));
         $twig->addFunction(new Twig\TwigFunction('nonce_field', fn () => '<input type="hidden" name="nonce" value="n">', ['is_safe' => ['html']]));
@@ -175,7 +176,8 @@ describe('the settings pages of the services of the grid', function () {
     test('says why a setting cannot be changed in the language of the page, from the notice the engine gives', function () {
         $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('guide');
         $fixed = ['path' => ['reason' => ['code' => 'setting-file-unwritable', 'params' => ['file' => 'Robust.HG.ini']], 'file' => 'Robust.HG.ini', 'text' => "[LoginService]\n    DestinationGuide = http://grid.example.org/guide"]];
-        $french = W4OS\Engine\I18n\Catalog::messages('fr_FR');
+        // As the language files have them: a text not translated yet is the English one; this one given a translation of the test
+        $french = array_merge(W4OS\Engine\I18n\Catalog::messages('en'), W4OS\Engine\I18n\Catalog::messages('fr_FR'), ['notice_setting_file_unwritable' => "Ce serveur ne peut pas écrire {file}.\nÉcris-le à la main"]);
         $translate = fn (string $key) => $french[substr($key, 5)] ?? $key;
         $fields = Items::fields(FormView::of($form, ['provide' => true, 'path' => '/guide'], null, true, 250), shown: true, translate: $translate, fixed: $fixed);
 

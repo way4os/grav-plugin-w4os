@@ -19,6 +19,7 @@ describe('the avatar models page of the admin', function () {
 
     $render = function (array $models, array $rule) {
         $twig = new Environment(new ChainLoader([new ArrayLoader(['w4os/admin-form.html.twig' => '<form id="{{ form.name }}"></form>']), new FilesystemLoader(dirname(__DIR__).'/templates')]));
+        $twig->addFilter(notice_filter());
         $twig->addFunction(new TwigFunction('w4os_models', fn () => $models));
         $twig->addFunction(new TwigFunction('w4os_models_rule', fn () => $rule + ['changeable' => true, 'values' => ['match' => 'any', 'pattern' => 'Default'], 'error' => null, 'help' => [], 'preview' => null]));
         $twig->addFunction(new TwigFunction('forms', fn (string $name) => ['name' => $name]));

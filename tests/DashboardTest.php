@@ -12,6 +12,7 @@ describe('the dashboard', function () {
     $api = new OpenApi(Contract::document());
     $render = function (array $cards) {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFilter(notice_filter());
         $twig->addFunction(picture_tag_function());
         $twig->addFunction(link_function());
         $twig->addFunction(new TwigFunction('w4os_dashboard', fn () => $cards));
@@ -79,6 +80,7 @@ describe('the dashboard', function () {
         ]];
         $problems = Site::healthProblems($health);
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFilter(notice_filter());
         $twig->addFunction(picture_tag_function());
         $twig->addFunction(link_function());
         $twig->addFunction(new TwigFunction('w4os_dashboard', fn () => []));

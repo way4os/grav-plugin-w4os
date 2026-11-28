@@ -417,7 +417,7 @@ final class Engine
     public function call(string $method, string $path, ?array $data = null, array $query = [], bool $grid = true): array
     {
         if (! $this->ready()) {
-            throw new EngineException(503, 'The site is not connected to the engine (bundled, or an API address and key).', connected: false);
+            throw new EngineException(503, 'The site is not connected to the engine: it needs the bundled one, or an API address and a key.', connected: false);
         }
         $url = $this->url.($grid ? $this->path($path) : $path).($query === [] ? '' : '?'.http_build_query($query));
         $headers = ['Accept' => 'application/vnd.api+json, application/problem+json'] + ($this->key === '' ? [] : ['Authorization' => 'Bearer '.$this->key]);

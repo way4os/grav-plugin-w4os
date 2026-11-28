@@ -22,7 +22,7 @@ w4os:
   terms_agree: 'Accetto i termini nella pagina %s.'
   registered: 'Avatar %s creato. Accedi con il suo nome o la tua email.'
   registered_confirm: 'Ci siamo quasi: clicca sul link dell’email inviata al tuo indirizzo per creare %s.'
-  registered_not_sent: 'Ci siamo quasi, ma l’email di conferma non è potuta partire. Chiedine una nuova qui sotto per creare %s, o contatta i gestori della griglia.'
+  registered_not_sent: "The confirmation mail could not be sent.\nAsk for a new one below to create %s\nOr contact the managers of the grid"
   registered_test: 'Ci siamo quasi. Sito di prova, nessuna email: crea %1$s con questo link: %2$s'
   confirm_title: 'Conferma la tua email'
   confirm_text: 'Il tuo avatar viene creato appena clicchi sul link dell’email che ti abbiamo inviato. Niente dopo qualche minuto? Guarda nella cartella spam.'
@@ -678,10 +678,10 @@ w4os:
   setting_podex_url: 'URL di teletrasporto per il cambio'
   setting_assets_url: 'URL del server delle risorse web'
   setting_assets_url_help: 'Il server di risorse web della griglia quando non è quello degli helpers: converte le immagini del mondo (JPEG 2000) per il web.'
-  offline_module_v1: 'V1, conservati dagli helpers (obsoleto)'
-  offline_module_help_v1: "V1 (obsoleto): gli helpers conservano i messaggi e li inoltrano per e-mail quando l'avatar lo chiede nel viewer."
-  offline_module_v2: 'V2, conservati da Robust'
-  offline_module_help_v2: 'V2: il modulo del core, Robust conserva i messaggi.'
+  offline_module_v1: 'OfflineMessageModule (core v1) + helper'
+  offline_module_help_v1: "v1: consente l'inoltro via e-mail quando l'avatar lo attiva, attivo a livello di simulatore (nella configurazione di OpenSim)"
+  offline_module_v2: 'Offline Message Module V2 (core)'
+  offline_module_help_v2: 'v2 core: messaggi offline soltanto salvati, nessun inoltro via e-mail, attivo su tutta la griglia (nella configurazione di Robust)'
   offline_database: 'Database dei messaggi offline'
   db_host: 'Nome host'
   db_port: Porta
@@ -868,6 +868,7 @@ w4os:
   flux_search: 'Cerca Post di Flux'
   flux_empty: 'Nessun post di Flux trovato'
   list_empty: 'Nessun elemento trovato.'
+  detail_up: 'Back to the list'
   posts_count: '%d post'
   flux_post: 'Post di Flux'
   kind_iar: 'Inventario (IAR)'
@@ -950,7 +951,7 @@ w4os:
   error_account_disabled: 'Questo avatar è disattivato. Contatta i gestori della griglia.'
   error_account_banned: 'Questo avatar è bannato.'
   error_post_invalid: 'Un post ha da 1 a 1000 caratteri.'
-  error_email_unconfirmed: 'Questo avatar non è ancora attivo: conferma la tua email con il link che ti abbiamo inviato.'
+  error_email_unconfirmed: "This avatar is not active yet.\nConfirm your email with the link of the mail we sent you"
   error_name_invalid: 'Nome e cognome sono fatti di lettere, cifre e trattini, senza accenti.'
   error_name_reserved: 'Questo nome è riservato, scegline un altro.'
   error_name_taken: 'Un avatar ha già questo nome, scegline un altro.'
@@ -967,55 +968,55 @@ w4os:
   error_owner_unknown: 'Questo avatar non esiste.'
   error_config_not_writable: 'Questo non si può cambiare da qui: i file della griglia appartengono al suo server.'
   error_instance_user_required: 'Questo non si può fare da qui: i simulatori si avviano e si fermano sul loro server.'
-  error_page_set_elsewhere: 'Questa pagina ha un indirizzo dato altrove (la griglia d’origine, un gestore): il sito non lo sostituisce.'
+  error_page_set_elsewhere: 'This page has its address from elsewhere, the grid it came from or a manager: the site does not replace it.'
   error_restore_conflict: 'Questo backup contiene ciò che questo server ha già: non è stato sostituito nulla.'
-  error_source_not_readable: "Alcuni file della vecchia installazione non possono essere letti dal server: dagli prima l'accesso in lettura."
-  error_estate_shared: 'Il proprietario di questa regione è quello della sua proprietà, che ha altre regioni: cambia il proprietario della proprietà.'
+  error_source_not_readable: "The server cannot read some files of the older install.\nGive it read access to them first"
+  error_estate_shared: "The owner of this region is the owner of its estate, which has other regions.\nChange the owner of the estate"
   error_filter_unknown: 'Questo elenco non può essere filtrato così.'
   error_filter_value_unknown: 'Questo elenco non può essere filtrato così.'
   error_sort_unknown: 'Questo elenco non può essere ordinato così.'
   error_role_unknown: 'Questo ruolo non esiste.'
   error_role_level_conflict: 'Il livello non corrisponde al ruolo.'
-  error_token_refused: 'Questo link non funziona: è scaduto o è già stato usato. Chiedine uno nuovo.'
+  error_token_refused: "This link does not work: it has expired or it was already used.\nAsk for a new one"
   error_no_confirmation_pending: 'Questo avatar non attende la conferma della sua email.'
   error_mail_failed: 'L’email non è potuta partire. Riprova più tardi.'
-  notice_map_package: 'La mappa 3D richiede il pacchetto {package}: senza di esso, i simulatori non possono scrivere le sue tessere.'
+  notice_map_package: "The 3D map needs the package {package}: without it, the simulators cannot write its tiles.\nsudo apt install {package}"
   notice_map_core: 'La mappa 3D richiede un OpenSimulator più recente: questo non può scrivere le sue tessere dove gira.'
   notice_map_folder: 'La mappa 3D richiede {folder} scrivibile da {account}.'
-  notice_robust_restart_roles: "Robust legge {key} all'avvio: riavvia Robust ({restart}) perché dia questi ruoli alla regione quando si registra di nuovo."
-  notice_robust_config_line: '{file} non può essere scritto da questo processo: imposta {line} in [{section}], poi riavvia Robust ({restart}).'
-  notice_robust_config_remove: '{file} non può essere scritto da questo processo: rimuovi {key} da [{section}], poi riavvia Robust ({restart}).'
-  notice_robust_config_elsewhere: 'La configurazione di Robust non è su questa macchina: imposta {line} in [{section}], perché la regione mantenga i suoi ruoli quando si registra di nuovo.'
-  notice_start_simulator: 'Avvia il simulatore {slug}: {command}'
-  notice_start_simulator_regions: "Il simulatore {slug} carica le sue nuove regioni all'avvio: {command}"
-  notice_region_roles_later: "Robust dà a {region} i suoi ruoli ({roles}) dalla sua configurazione, letta all'avvio: riavvia Robust ({restart}) prima di avviare {slug}, o quando la regione è attiva: {command}"
-  notice_plan_reserves_nothing: 'Un piano non riserva nulla: i posti e le porte che propone sono quelli liberi ora, scelti di nuovo quando viene applicato. Applica un piano prima di pianificare il successivo, o indica le regioni in un solo file.'
-  notice_import_read_access: "L'utente che esegue l'importazione non può leggere {paths}: dagli l'accesso in lettura (setfacl -R -m u:<user>:rX su etc, var/data e var/cache della vecchia installazione) prima di applicare, nulla viene scritto fino ad allora."
+  notice_robust_restart_roles: "Robust reads {key} when it starts: the region gets these roles when it registers again.\n{restart}"
+  notice_robust_config_line: "{file} cannot be written by this process.\nSet {line} in its [{section}]\n{restart}"
+  notice_robust_config_remove: "{file} cannot be written by this process.\nRemove {key} from its [{section}]\n{restart}"
+  notice_robust_config_elsewhere: "The config of Robust is not on this machine.\nSet {line} in its [{section}], so the region keeps its roles when it registers again"
+  notice_start_simulator: "The simulator {slug} is not started.\n{command}"
+  notice_start_simulator_regions: "The simulator {slug} loads its new regions when it starts.\n{command}"
+  notice_region_roles_later: "Robust gives {region} its roles, {roles}, from its config, read when it starts. Restart Robust before starting {slug}, or set them once the region runs.\n{restart}\n{command}"
+  notice_plan_reserves_nothing: "A plan reserves nothing: the places and the ports it proposes are the free ones now, chosen again when it is applied.\nApply a plan before planning the next one\nOr give the regions in one file"
+  notice_import_read_access: "The user that runs the import cannot read {paths}: nothing is written until it can.\nGive it read access to the etc, var/data and var/cache of the older install\nsetfacl -R -m u:<user>:rX <folder>"
   notice_import_stop_source: 'Il simulatore che ora esegue {regions} continua finché non viene fermato: fermalo e impediscigli di ripartire (cron, screen) prima di avviare questo, il database è lo stesso.'
-  notice_import_no_region: 'Nessuna regione trovata per {simulator} in {folder}, la cartella che la sua configurazione indica: verifica che sia quella che legge prima di applicare, nessuna delle sue regioni verrebbe copiata.'
-  notice_import_module_package: "Il modulo {module} ({key} di [{section}]) non è installato per questo core: il simulatore non lo caricherebbe. Installa il suo pacchetto (apt install {package}) e aggiungi {name} a EnabledModules in w4os.conf, oppure lascia fuori l'impostazione."
-  notice_import_module_missing: "Il modulo {module} ({key} di [{section}]) non è né nel core né nei moduli di questa installazione: il simulatore non lo caricherebbe. Metti una build per questo core in {folder} e aggiungi {name} a EnabledModules in w4os.conf, oppure lascia fuori l'impostazione."
-  notice_import_module_found: "Il modulo {module} ({key} di [{section}]) non è né nel core né nei moduli di questa installazione, la vecchia installazione lo ha in {file}: il simulatore non lo caricherebbe. Metti una build per questo core in {folder} (un modulo è compilato per una versione di OpenSimulator: quel file solo se i due core sono della stessa versione) e aggiungi {name} a EnabledModules in w4os.conf, oppure lascia fuori l'impostazione."
-  notice_import_enable_start: 'Poi: {enable}, {start}.'
-  notice_restart_grid: 'È necessario riavviare la griglia: {restart}.'
-  notice_restart_simulators: 'È necessario riavviare il simulatore o i simulatori: {restart}.'
+  notice_import_no_region: "No region was found for {simulator} in {folder}, the folder its config names: nothing of its regions would be copied.\nCheck that it is the folder it reads before applying"
+  notice_import_module_package: "The module {module} ({key} of [{section}]) is not installed for this core: the simulator would not load it.\nsudo apt install {package}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_module_missing: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_module_found: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it. The older install has it in {file}: a module is built for a version of OpenSimulator, so that file only if both cores are the same version.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
+  notice_import_enable_start: "Then:\n{enable}\n{start}"
+  notice_restart_grid: "Grid restart is required.\n{restart}"
+  notice_restart_simulators: "Simulator(s) restart is required.\n{restart}"
   notice_import_stop_grid: 'Il vecchio Robust di {grid} continua a funzionare finché non viene fermato: fermalo e impediscigli di ripartire (il suo servizio, il suo cron, il suo screen); le sue porte {ports} sono quelle della griglia qui, il suo database lo stesso.'
-  notice_in_place_enable: 'La griglia è registrata sul posto, disattivata. Ferma prima il suo avvio (kickstart.sh --in-place lo fa), o a mano: il suo cron o il suo servizio messo da parte, le sue istanze in esecuzione fermate (kill -TERM: un Robust con console remota non ha screen). Poi {enable}, poi {start}.'
+  notice_in_place_enable: "The grid is registered in place, disabled. Stop its own start and its running instances first: kickstart.sh --in-place does it; by hand, set its cron or its service aside and stop its instances with kill -TERM.\n{enable}\n{start}"
   notice_in_place_unwritable: "Le sue istanze girano con l'account {account}, che non può scrivere in {folders} (cartelle di {owner}). L'installazione resta com'è: non potranno girare finché {account} non potrà scriverci."
-  notice_region_removed: "{region} è fuori da {simulator}: il suo file di regione ora è {file} (rinominato com'era, la regione torna). Quello che contiene resta nel database di {simulator}. Per darla a un altro simulatore: {command}"
-  notice_install_account: "Le istanze girano come {account}, il proprietario dell'installazione, e il suo sito è servito come {web}: SystemUser, WebUser e WebGroup di {conf}. Il servizio prende l'account con: {command}"
-  notice_import_switch: 'Poi passa: {command} (la griglia e i suoi simulatori attivati e avviati qui).'
-  notice_restore_estate_missing: "Le regioni {regions} non hanno una proprietà in {database}, il database della griglia qui, mantenuto così com'è: partirebbero senza. Ripristina lì la loro proprietà, o collegale a una (estate link region) prima di avviare."
-  notice_restore_estate_unchecked: "Le proprietà delle regioni non si sono potute verificare in {database}, il database della griglia qui, mantenuto così com'è: verifica che ci siano prima di avviare."
-  notice_restore_start: 'Avvia {instance} una volta ripristinato: {command}'
+  notice_region_removed: "{region} is out of {simulator}: its region file is {file} now; named back, the region is back. What it holds stays in the database of {simulator}. To give it to another simulator:\n{command}"
+  notice_install_account: "The instances run as {account}, the owner of the install, and its site is served as {web}: SystemUser, WebUser and WebGroup of {conf}. The service takes the account with:\n{command}"
+  notice_import_switch: "Then switch: the grid and its simulators are enabled and started here.\n{command}"
+  notice_restore_estate_missing: "The regions {regions} have no estate in {database}, the database of the grid here, which is kept as it is: they would start with none. Restore their estate there, or link them to one in the console before starting.\nestate link region"
+  notice_restore_estate_unchecked: "The estates of the regions could not be checked in {database}, the database of the grid here, which is kept as it is.\nCheck that they are there before starting"
+  notice_restore_start: "{instance} is restored, not started.\n{command}"
   notice_mail_sent_if_known: "Se un avatar ha questo nome o questa email, gli è stata inviata un'email."
   notice_mail_sent: "È stata inviata un'email all'avatar."
   notice_registered: "L'avatar {name} è pronto: accedi con il suo nome e la sua password."
   notice_registered_confirm: "È stata inviata un'email a {email}: l'account viene creato non appena si segue il link che contiene."
-  notice_registered_mail_failed: "La registrazione è conservata, ma l'email a {email} non è stata inviata: richiedila più tardi."
-  notice_setting_file_unwritable: 'Questo server non può scrivere {file}, dove la griglia lo legge: impostalo lì a mano.'
-  notice_setting_file_unwritable_unkept: "Questo server non può scrivere {file}, e l'applicazione non conserva impostazioni per la griglia: impostalo lì a mano."
-  notice_setting_no_files: 'La griglia non ha file su questa macchina: legge questa impostazione nei suoi file, impostala lì a mano.'
+  notice_registered_mail_failed: "The registration is kept, but the mail to {email} could not be sent.\nAsk for it again later"
+  notice_setting_file_unwritable: "This server cannot write {file}, where the grid reads it.\nSet it there by hand"
+  notice_setting_file_unwritable_unkept: "This server cannot write {file}, and the application keeps no settings for the grid.\nSet it there by hand"
+  notice_setting_no_files: "The grid has no files on this machine: it reads this setting in its files.\nSet it there by hand"
   notice_setting_no_files_unkept: "La griglia non ha file su questa macchina, e l'applicazione non conserva impostazioni per essa."
   notice_options_no_files: 'La griglia non ha file su questa macchina: le sue opzioni si riparano dove è conservata la sua configurazione.'
   notice_database_unsaid: 'La configurazione della griglia non dice dove si trova questo database.'

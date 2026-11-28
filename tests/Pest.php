@@ -32,6 +32,12 @@ function tp_link_function(): Twig\TwigFunction
     }, ['is_safe' => ['html']]);
 }
 
+/** The w4os_notice filter of the plugin's Twig: a text of the engine with its lines, a command as code. */
+function notice_filter(): Twig\TwigFilter
+{
+    return new Twig\TwigFilter('w4os_notice', fn (?string $text, bool $continued = false) => W4OS\Views\Notice::html((string) $text, $continued), ['is_safe' => ['html']]);
+}
+
 /** The w4os_picture_tag() of the plugin's Twig, its picture at /pictures/<uuid>.jpg (a person without one: /pictures/none-person.jpg). */
 function picture_tag_function(): Twig\TwigFunction
 {

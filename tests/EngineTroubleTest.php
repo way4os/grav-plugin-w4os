@@ -61,8 +61,8 @@ describe('an engine the site cannot work with', function () {
     test('is said to the visitor signing in as the grid unreachable, its reason in the log', function () {
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
-        expect($plugin)->toContain("htmlspecialchars(\$trouble === null ? \$this->errorText(\$e) : Failure::line(Failure::of(\$e), 'engine')),", "), 'error');")
-            ->and($plugin)->toContain("\$this->grav['log']->error('w4os: sign-in of '.\$login.' impossible: '.\$trouble.' ('.\$e->getMessage().')')")
+        expect($plugin)->toContain("\\W4OS\\Views\\Notice::html(\$trouble === null ? \$this->errorText(\$e) : Failure::line(Failure::of(\$e), 'engine')),", "), 'error');")
+            ->and($plugin)->toContain("\$this->grav['log']->error('w4os: sign-in of '.\$login.' impossible: '.str_replace(\"\\n\", ' — ', \$trouble).' ('.\$e->getMessage().')')")
             ->and($plugin)->toContain("\$this->grav['language']->translate(array_merge([\$key], \$vars), ['en'])");
     });
 });

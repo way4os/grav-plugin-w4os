@@ -10,7 +10,7 @@
 {% if problems.trouble ?? null %}
     {# The engine that cannot be asked at all (its key refused, its API that does not answer): why, and what to do #}
     <div class="alert alert-danger" role="alert">
-        {{ problems.trouble }} <span aria-hidden="true">·</span>
+        {{ problems.trouble|w4os_notice }} <span aria-hidden="true">·</span>
         <a class="alert-link" href="{{ problems.url|e('html_attr') }}">{{ 'w4os.admin_health_link'|t }}</a>
     </div>
 {% elseif (problems.count ?? 0) or (problems.warnings ?? 0) %}
@@ -53,7 +53,7 @@
             {% elseif card.kind == 'count' %}
                 {# How many of all: online of the known ones, more to come beside it later #}
                 <div class="card-body"><div class="h1 mb-0">{{ card.total is null ? '—' : card.part ~ '/' ~ card.total }}</div>
-                {% if card.error %}<div class="text-danger small mt-1">{{ card.error }}</div>{% endif %}</div>
+                {% if card.error %}<div class="text-danger small mt-1">{{ card.error|w4os_notice }}</div>{% endif %}</div>
             {% elseif card.kind == 'counts' %}
                 <div class="list-group list-group-flush">
                     <a class="list-group-item list-group-item-action d-flex align-items-center" href="{{ card.url|e('html_attr') }}">
@@ -70,7 +70,7 @@
                     </a>
                 {% endfor %}
                 </div>
-                {% if card.error %}<div class="card-body text-danger small">{{ card.error }}</div>{% endif %}
+                {% if card.error %}<div class="card-body text-danger small">{{ card.error|w4os_notice }}</div>{% endif %}
             {% elseif card.kind == 'rows' %}
                 {# The first rows of a list: its first column (the name, leading to the page of the row), and the column it is sorted by #}
                 {% set first = card.list.columns|first %}
