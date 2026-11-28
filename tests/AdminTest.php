@@ -83,6 +83,61 @@ describe('the dashboard of the admin', function () {
     });
 });
 
+describe('the admin the engine says', function () {
+    test('is the menu of the plugin: its pages in the order of the contract, each on the page that shows it, a tab under the page of the first one', function () {
+        $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
+        [$items, $headings] = Site::adminItems($pages);
+        $parents = array_column(array_filter($items, fn (array $item) => isset($item['parent'])), 'parent', 'type');
+
+        expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'manage', 'models', 'settings_avatars', 'flux', 'regions', 'settings_map', 'simulators',
+            'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'shortcodes', 'health'])
+            // Settings right after the dashboard, the health last
+            ->and($parents)->toBe(['models' => 'manage', 'settings_avatars' => 'manage', 'flux' => 'manage', 'settings_map' => 'regions',
+                'settings_search' => 'services', 'settings_guide' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services'])
+            // A page with tabs: its entry named as the page, its first tab by its own name under it; the others by theirs
+            ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title', 'tab' => 'admin_tab_list'])
+            ->and(array_column($items, null, 'type')['settings_grid'])->toBe(['type' => 'settings_grid', 'label' => 'admin_settings', 'tab' => 'settings_menu_grid'])
+            ->and(array_column($items, null, 'type')['settings_avatars']['label'])->toBe('settings_avatars')
+            ->and($headings)->toBe(['services' => ['label' => 'group_services', 'heading' => true]])
+            // Every page of the plugin a place names has its icon
+            ->and(array_diff(array_column($items, 'type'), array_keys(Site::ADMIN_PAGES)))->toBe([]);
+    });
+
+    test('is the menu of whoever looks: no settings for whom may not see them, a heading without a page gone', function () {
+        $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
+        $seen = W4OS\Views\AdminMenu::of($pages, fn (array $part) => in_array($part['kind'], ['dashboard', 'list', 'health'], true));
+        [$items, $headings] = Site::adminItems($seen);
+
+        expect(array_column($items, 'type'))->toBe(['dashboard', 'manage', 'flux', 'regions', 'simulators', 'health'])
+            ->and($headings)->toBe([]);
+    });
+
+    test('names the first page under a parent by its tab', function () {
+        $menu = Site::menuTree([
+            ['type' => 'manage', 'label' => 'Avatars', 'tab' => 'List', 'url' => '/w4os/avatars', 'active' => false],
+            ['type' => 'models', 'label' => 'Avatar Models', 'url' => '/w4os/models', 'active' => false, 'parent' => 'manage'],
+            ['type' => 'settings_grid', 'label' => 'Settings', 'tab' => 'Grid', 'url' => '/w4os/grid', 'active' => false],
+        ]);
+
+        expect(array_column($menu[0]['children'], 'label'))->toBe(['List', 'Avatar Models'])
+            ->and($menu[0]['label'])->toBe('Avatars')
+            // A page alone under its name: no tab to name
+            ->and($menu[1])->not->toHaveKey('children');
+    });
+
+    test('says the title of a group of the health report in the language of the page, its values put in', function () {
+        $texts = ['w4os.health_group_grid_info' => 'Infos de la grille', 'w4os.health_group_settings' => 'Réglages {section}, {file}', 'w4os.health_group_other' => '{name}'];
+        $translate = fn (string $key) => $texts[$key] ?? $key;
+
+        expect(Site::healthTitle(['file' => 'get_grid_info', 'title' => '', 'label' => 'health_group_grid_info', 'params' => []], $translate))->toBe('Infos de la grille')
+            ->and(Site::healthTitle(['file' => 'Robust.HG.ini', 'title' => '[LoginService]', 'label' => 'health_group_settings', 'params' => ['file' => 'Robust.HG.ini', 'section' => 'LoginService']], $translate))
+            ->toBe('Réglages LoginService, Robust.HG.ini')
+            // An engine of before, without titles: what the group had
+            ->and(Site::healthTitle(['file' => 'pages', 'title' => ''], $translate))->toBe('pages')
+            ->and(Site::healthTitle(['file' => 'Robust.ini', 'title' => '[Const]'], $translate))->toBe('Robust.ini [Const]');
+    });
+});
+
 describe('the menu of the admin', function () {
     test('nests a page under the one it belongs to, its list first named List (not the name of the parent), open on the page shown', function () {
         $items = [

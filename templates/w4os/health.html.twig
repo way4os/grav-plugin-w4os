@@ -41,7 +41,7 @@
         <div class="card mb-3 w4os-health-group">
             {# The instance the file is of (Robust, a simulator, the money server: the context of its lines), the file, the section #}
             {% set instance = (group.rows|first).context.instance ?? null %}
-            <div class="card-header"><h3 class="card-title">{% if instance %}<span class="badge bg-secondary-lt">{{ instance }}</span> {% endif %}<code>{{ group.file }}</code>{% if group.title %} <span class="text-secondary">{{ group.title }}</span>{% endif %}</h3></div>
+            <div class="card-header"><h3 class="card-title">{% if instance %}<span class="badge bg-secondary-lt">{{ instance }}</span> {% endif %}{% if group.heading ?? false %}{{ group.heading }}{% else %}<code>{{ group.file }}</code>{% if group.title %} <span class="text-secondary">{{ group.title }}</span>{% endif %}{% endif %}</h3></div>
             {# One table for each kind of line of the group, in the order they come #}
             {% set kinds = [] %}
             {% for row in group.rows %}{% set kind = row.kind ?? (row.text is defined ? 'value' : 'address') %}{% if kind not in kinds %}{% set kinds = kinds|merge([kind]) %}{% endif %}{% endfor %}

@@ -2219,6 +2219,93 @@ final class Site
         ['code' => '[site-slogan]', 'help' => 'admin_shortcode_slogan_help', 'options' => []],
     ];
 
+    /**
+     * The page of the plugin each place of the admin of the engine is shown on (`x-admin` of its contract: a page, or a page and
+     * one of its tabs). The engine says the pages, their order and what each shows; the plugin has the routes and the icons. A
+     * place it has no page for is not in its menu.
+     */
+    public const ADMIN_PLACES = [
+        'dashboard' => 'dashboard',
+        'settings/grid' => 'settings_grid',
+        'avatars/list' => 'manage', 'avatars/models' => 'models', 'avatars/settings' => 'settings_avatars', 'avatars/posts' => 'flux',
+        'regions/list' => 'regions', 'regions/map' => 'settings_map',
+        'simulators' => 'simulators',
+        'search' => 'settings_search', 'guide' => 'settings_guide', 'economy' => 'settings_economy', 'offline' => 'settings_offline', 'assets' => 'settings_assets',
+        'shortcodes' => 'shortcodes',
+        'health' => 'health',
+    ];
+
+    /**
+     * The entries of the admin menu as the engine says them (its pages for the visitor: AdminMenu::of()), each on the page of the
+     * plugin that shows it (ADMIN_PLACES). A page with tabs is the page of its first tab, named as the page, that tab named under
+     * it (`tab`); its other tabs are under it (`parent`), each by its own name. A heading over pages is their `parent`, a section
+     * of the menu (the second value: its label, `heading`). The labels are keys of the catalog.
+     *
+     * @param list<array<string,mixed>> $pages
+     * @return array{0: list<array{type: string, label: string, parent?: string, tab?: string}>, 1: array<string, array{label: string, heading: bool}>}
+     */
+    public static function adminItems(array $pages): array
+    {
+        $items = [];
+        $headings = [];
+        foreach ($pages as $page) {
+            if (isset($page['tabs'])) {
+                $first = null;
+                foreach ((array) $page['tabs'] as $tab) {
+                    if (($type = self::ADMIN_PLACES["{$page['name']}/{$tab['name']}"] ?? null) === null) {
+                        continue;
+                    }
+                    $items[] = $first === null
+                        ? ['type' => $type, 'label' => (string) $page['label'], 'tab' => (string) $tab['label']]
+                        : ['type' => $type, 'label' => (string) $tab['label'], 'parent' => $first];
+                    $first ??= $type;
+                }
+            } elseif (isset($page['pages'])) {
+                [$under] = self::adminItems((array) $page['pages']);
+                foreach ($under as $item) {
+                    $items[] = $item + ['parent' => (string) $page['name']];
+                }
+                $under === [] || $headings[(string) $page['name']] = ['label' => (string) $page['label'], 'heading' => true];
+            } elseif (($type = self::ADMIN_PLACES[(string) $page['name']] ?? null) !== null) {
+                $items[] = ['type' => $type, 'label' => (string) $page['label']];
+            }
+        }
+
+        return [$items, $headings];
+    }
+
+    /** Whether the visitor sees a part of the admin: by what it shows, as the contract lets (x-access, x-site). */
+    private function sees(array $part): bool
+    {
+        return match ((string) ($part['kind'] ?? '')) {
+            'dashboard', 'shortcodes' => true,
+            'list' => $this->can((string) ($part['type'] ?? ''), 'read'),
+            'settings' => $this->canOperation(($part['group'] ?? '') === 'models' ? 'models' : 'settings_'.($part['group'] ?? '')),
+            'site' => $this->canSettings(),
+            'health' => $this->canOperation('health'),
+            default => false,
+        };
+    }
+
+    /**
+     * The title of a group of the health report in the language of the page: the text of its key (`label`, its `params` put in);
+     * for a report without titles (an engine of before), its file and its section as they are.
+     *
+     * @param array<string,mixed> $group
+     * @param \Closure(string $key): string $translate the text of a key, the key itself when there is none
+     */
+    public static function healthTitle(array $group, \Closure $translate): string
+    {
+        $key = 'w4os.'.($group['label'] ?? '');
+        $text = isset($group['label']) ? $translate($key) : $key;
+        if ($text === $key || $text === '') {
+            return trim(($group['file'] ?? '').' '.($group['title'] ?? ''));
+        }
+        $params = (array) ($group['params'] ?? []);
+
+        return strtr($text, array_combine(array_map(fn ($name) => '{'.$name.'}', array_keys($params)), array_map('strval', array_values($params))) ?: []);
+    }
+
     /** The admin pages that show an operation of the engine, not a list: they open to whom the contract lets do it (x-access). */
     public const ADMIN_OPERATIONS = ['health' => ['get', '/grids/{grid}/health'], 'models' => ['get', '/grids/{grid}/settings/models'], 'new' => ['post', '/grids/{grid}/avatars'],
         'settings_economy' => ['get', '/grids/{grid}/settings/economy'], 'settings_search' => ['get', '/grids/{grid}/settings/search'],
@@ -2251,23 +2338,34 @@ final class Site
         }
         [$current] = $this->pageAt($this->grav['uri']->path());
         $section = self::ADMIN_SECTIONS[$current] ?? $current;
+        // The pages the engine says, in its order, for what the visitor may see; each on the page of the plugin that shows it
+        [$entries, $headings] = self::adminItems(\W4OS\Views\AdminMenu::of($this->openApi()->adminOf()['pages'], fn (array $part) => $this->sees($part)));
         $items = [];
-        foreach (self::ADMIN_PAGES as $type => $page) {
-            isset($this->routes()[$type]) && (! isset(self::ADMIN_TYPES[$type]) || $this->can(self::ADMIN_TYPES[$type], 'read'))
-                && (! isset(self::ADMIN_OPERATIONS[$type]) || $this->canOperation($type))
-                && ($type !== 'settings' || $this->canSettings())
-                && $items[] = ['type' => $type, 'label' => $this->translate($page['label']), 'url' => $this->path($type, true), 'icon' => $page['icon'], 'active' => $type === $section]
-                    + (isset($page['parent']) ? ['parent' => $page['parent']] : []);
+        foreach ($entries as $entry) {
+            $type = $entry['type'];
+            isset($this->routes()[$type]) && $items[] = ['type' => $type, 'label' => $this->translate('w4os.'.$entry['label']), 'url' => $this->path($type, true),
+                'icon' => self::ADMIN_PAGES[$type]['icon'] ?? '', 'active' => $type === $section]
+                + (isset($entry['parent']) ? ['parent' => $entry['parent']] : [])
+                + (isset($entry['tab']) ? ['tab' => $this->translate('w4os.'.$entry['tab'])] : []);
         }
+        // The settings of the site that are the plugin's alone (its appearance, its routes), a section of its own
+        $own = [];
+        isset($this->routes()['settings']) && $this->canSettings()
+            && $own[] = ['type' => 'settings', 'label' => $this->translate(self::ADMIN_PAGES['settings']['label']), 'url' => $this->path('settings', true),
+                'icon' => self::ADMIN_PAGES['settings']['icon'], 'active' => $section === 'settings', 'parent' => 'site'];
         // The pages of the site, in Grav's admin (named so), for whom has its rights (the admins of the grid, gravAdmin())
         $route = self::gravAdminRoute((array) $this->grav['config']->get('plugins', []));
         $user = $this->grav['user'] ?? null;
         $route !== null && $user && ($user->authorize('api.super') || $user->authorize('admin.super'))
-            && $items[] = ['type' => 'grav_pages', 'label' => $this->translate('w4os.admin_grav_pages'), 'url' => rtrim($this->grav['uri']->rootUrl(false), '/').$route.'/pages', 'icon' => 'ti ti-files', 'active' => false, 'parent' => 'site'];
+            && $own[] = ['type' => 'grav_pages', 'label' => $this->translate('w4os.admin_grav_pages'), 'url' => rtrim($this->grav['uri']->rootUrl(false), '/').$route.'/pages', 'icon' => 'ti ti-files', 'active' => false, 'parent' => 'site'];
+        // Before the health, which stays last
+        $last = array_search('health', array_column($items, 'type'), true);
+        array_splice($items, $last === false ? count($items) : $last, 0, $own);
         $event = new \RocketTheme\Toolbox\Event\Event(['items' => $items]);
         $this->grav->fireEvent('onW4osAdminMenu', $event);
 
-        $groups = array_map(fn (array $group) => ['label' => $this->translate($group['label'])] + $group, self::ADMIN_GROUPS);
+        $groups = array_map(fn (array $group) => ['label' => $this->translate($group['label'])] + $group, self::ADMIN_GROUPS)
+            + array_map(fn (array $heading) => ['label' => $this->translate('w4os.'.$heading['label'])] + $heading, $headings);
 
         return self::menuTree(array_values((array) $event['items']), $this->translate('w4os.admin_menu_list'), $groups);
     }
@@ -2317,7 +2415,7 @@ final class Site
                 continue;
             }
             if (isset($children[$item['type'] ?? null])) {
-                $item['children'] = [['label' => $list ?? $item['label']] + $item, ...$children[$item['type']]];
+                $item['children'] = [['label' => $item['tab'] ?? $list ?? $item['label']] + $item, ...$children[$item['type']]];
                 $item['active'] = $active($item['children']);
             }
             $menu[] = $item;

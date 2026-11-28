@@ -1359,6 +1359,11 @@ class W4osPlugin extends Plugin
             $addresses = null;
         }
 
+        // Each group its title, as the engine names it, in the language of the page
+        foreach ((array) ($report['health']['groups'] ?? []) as $g => $group) {
+            $report['health']['groups'][$g]['heading'] = Site::healthTitle((array) $group, fn (string $key) => $this->site()->translate($key));
+        }
+
         return $report + ['addresses' => Site::addressesByPlace($addresses), 'problems' => Site::healthProblems((array) ($report['health'] ?? []))];
     }
 
