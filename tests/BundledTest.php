@@ -116,6 +116,18 @@ describe('bundled engine', function () {
         exec('rm -rf '.escapeshellarg($root));
     });
 
+    test('never take a page of the admin: none of its routes is the prefix of the helpers nor under it, the page Helpers of the services among them', function () {
+        $routes = W4OS\Grav\Site::adminRoutes(['admin' => W4OS\Grav\Site::ADMIN_ROUTE], []);
+        $configured = ['https://example.org/helpers/query.php', 'https://example.org/helpers/currency.php'];
+        $taken = array_filter($routes, fn (string $route) => $route === '/helpers' || str_starts_with($route, '/helpers/') || Bundled::answers($route, 'https://example.org/helpers', $configured));
+
+        expect($taken)->toBe([])
+            ->and(array_keys($routes))->toContain('settings_helpers', 'settings_connection', 'settings_grid')
+            ->and($routes['settings_helpers'])->toBe('/w4os/helpers')
+            // The helpers do answer what is theirs, beside it
+            ->and(Bundled::answers('/helpers/query.php', 'https://example.org/helpers', $configured))->toBeTrue();
+    });
+
     test('answer only under the prefix of the helpers the site is set with, when the grid sets a helper there; never another route', function () {
         $configured = ['http://site.example.org/helpers/currency.php', 'http://site.example.org/search'];
 
