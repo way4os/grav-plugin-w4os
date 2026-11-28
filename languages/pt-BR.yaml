@@ -1077,7 +1077,7 @@ w4os:
   admin_url: 'Endereço dos helpers'
   admin_url_help: 'O endereço dos helpers do grid, onde estão os seus blocos'
   admin_api_url: 'Endereço da API do engine'
-  admin_api_url_help: 'Obrigatório com um engine remoto: https://grid.example.org/api, ou na máquina do grid o endereço que opensim web GRID api dá'
+  admin_api_url_help: 'Obrigatório com um engine remoto: https://yourgrid.org/api, ou na máquina do grid o endereço que opensim web GRID api dá'
   admin_api_url_missing: 'O engine é remoto mas não tem endereço de API: indique o endereço da API do engine, sem ele o site não alcança o grid'
   admin_engine_key_refused: 'crie uma chave na máquina do grid (opensim api-key create <nome>) e dê ao site (w4os-site setup --key)'
   admin_engine_down: 'A API do engine não responde em %s: verifique na máquina do grid se o servidor web e o serviço PHP estão rodando (opensim web GRID api dá a configuração deles), e se este endereço está certo'

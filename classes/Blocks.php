@@ -31,7 +31,7 @@ final class Blocks
     }
 
     /**
-     * The blocks the helpers of a grid serve at their address (`https://grid.example.org/helpers`).
+     * The blocks the helpers of a grid serve at their address (`https://yourgrid.org/helpers`).
      *
      * @param \Closure(string $url): ?string $get the body at an address, null when it cannot be read
      */
@@ -186,7 +186,7 @@ final class Blocks
         return [$name, array_filter(array_intersect_key($args, array_flip($taken)), fn ($v, $k) => $v !== null && $v !== [] && ($v !== '' || $k === 'title'), ARRAY_FILTER_USE_BOTH)];
     }
 
-    /** The address of a block at the helpers of a grid (`https://grid.example.org/helpers`). */
+    /** The address of a block at the helpers of a grid (`https://yourgrid.org/helpers`). */
     public static function url(string $helpers, string $name, array $query): string
     {
         return rtrim($helpers, '/')."/blocks/$name".($query === [] ? '' : '?'.http_build_query($query));

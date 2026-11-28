@@ -8,9 +8,9 @@ engine: remote
 # ask (welcome, search, profiles, economy, offline messages, guide...) at the addresses the config of the grid gives, which must be
 # the ones of this site (its WebURL, /helpers). Off: the grid keeps its own helpers, at the address below.
 serve_helpers: false
-# The address of the helpers of the grid, where its blocks are (https://grid.example.org/helpers)
+# The address of the helpers of the grid, where its blocks are (https://yourgrid.org/helpers)
 url: ''
-# The address of the engine API (engine: remote), required: https://grid.example.org/api, or for a site on the machine of the grid
+# The address of the engine API (engine: remote), required: https://yourgrid.org/api, or for a site on the machine of the grid
 # the one opensim web GRID api serves, on a port of the grid
 api_url: ''
 # The nick of the grid, when the API serves several grids (its addresses are then /grids/{grid}/...); empty for the API of one grid.
@@ -19,7 +19,7 @@ grid: ''
 # The grid of the bundled engine (engine: bundled): an OpenSim install of this server, or a grid described by its login address
 # and the database of its Robust.
 bundled:
-  # The login address of the grid (http://grid.example.org:8002): its name and its addresses come from it (get_grid_info).
+  # The login address of the grid (http://yourgrid.org:8002): its name and its addresses come from it (get_grid_info).
   # Empty: the grid of the OpenSim install of this server (its w4os.conf, found or given below).
   login: ''
   # The database of its Robust. The password typed on the settings page is kept in user-data://w4os/database.json (never in this

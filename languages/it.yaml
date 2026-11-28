@@ -1077,7 +1077,7 @@ w4os:
   admin_url: 'Indirizzo degli helpers'
   admin_url_help: 'L’indirizzo degli helpers della griglia, dove sono i suoi blocchi'
   admin_api_url: 'Indirizzo dell’API dell’engine'
-  admin_api_url_help: "Obbligatorio con un engine remoto: https://grid.example.org/api, oppure sulla macchina della griglia l'indirizzo che dà opensim web GRID api"
+  admin_api_url_help: "Obbligatorio con un engine remoto: https://yourgrid.org/api, oppure sulla macchina della griglia l'indirizzo che dà opensim web GRID api"
   admin_api_url_missing: 'L’engine è remoto ma non ha un indirizzo API: indica l’indirizzo dell’API dell’engine, senza di esso il sito non raggiunge la griglia'
   admin_engine_key_refused: 'crea una chiave sulla macchina della griglia (opensim api-key create <nome>) e dalla al sito (w4os-site setup --key)'
   admin_engine_down: 'L’API dell’engine non risponde a %s: controlla sulla macchina della griglia che il suo server web e il suo servizio PHP siano attivi (opensim web GRID api dà la loro configurazione), e che questo indirizzo sia giusto'
