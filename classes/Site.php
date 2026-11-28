@@ -219,11 +219,27 @@ final class Site
             return $this->engine;
         }
         if (self::engineChannel($this->config(), $this->apiKey() !== '') === 'bundled' && ($bundled = $this->bundled())) {
-            return $this->engine = new Engine('', '', $bundled->nick(), fn ($method, $url, $headers, $body) => array_slice($bundled->route($method, $url, $body), 0, 2), true, $this->path('assets'));
+            // Its version is known at once: it is the plugin's own copy
+            return $this->engine = new Engine('', '', $bundled->nick(), fn ($method, $url, $headers, $body) => $bundled->route($method, $url, $body), true, $this->path('assets'),
+                class_exists(\W4OS\Engine\Support\Versions::class) ? \W4OS\Engine\Support\Versions::engine() : null);
         }
         $config = $this->config();
+        // The version its last answer said, kept from a page to the next: what is kept for a version (its contract) follows it
+        $cache = $this->grav['cache'];
+        $id = self::cacheId(self::ENGINE_VERSION, '', $config);
+        $kept = $cache->fetch($id);
 
-        return $this->engine = new Engine(self::apiUrl($config), $this->apiKey(), trim((string) ($config['grid'] ?? '')), $this->send(...), assets: self::picturesUrl($config));
+        return $this->engine = new Engine(self::apiUrl($config), $this->apiKey(), trim((string) ($config['grid'] ?? '')), $this->send(...), assets: self::picturesUrl($config),
+            version: is_string($kept) && $kept !== '' ? $kept : null, saw: fn (string $version) => $cache->save($id, $version, 30 * 86400));
+    }
+
+    /** The key of the cache of the version of the engine, as its answers say it. */
+    private const ENGINE_VERSION = 'engine-version';
+
+    /** What the contract of the engine is kept under: for its version when it says one, so that another version is read again. */
+    public static function contractKey(?string $version): string
+    {
+        return trim('openapi '.(string) $version);
     }
 
     /**
@@ -3557,7 +3573,7 @@ final class Site
     /** The contract of the engine (its OpenAPI document), read: kept an hour. */
     public function openApi(): Contract
     {
-        return new Contract((array) ($this->cached('openapi', function () {
+        return new Contract((array) ($this->cached(self::contractKey($this->engine()->version()), function () {
             try {
                 return $this->engine()->openapi() ?: null;
             } catch (EngineException) {

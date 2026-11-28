@@ -18,9 +18,12 @@ final class Engine
      * @param string $url the address of the API
      * @param string $key the API key of the site (`opensim api-key create`)
      * @param string $grid the nick of the grid, when the API serves several
-     * @param \Closure(string $method, string $url, array<string,string> $headers, ?string $body): array{int, string} $send
+     * @param \Closure(string $method, string $url, array<string,string> $headers, ?string $body): array{0: int, 1: string, 2?: array<string,mixed>} $send
+     *        the status, the body, and the headers of the answer when it has them
      * @param bool $local the engine the plugin bundles, called as a library: no address, no key
      * @param string $assets the public address of the pictures of the grid, when it is not the one of the API
+     * @param ?string $version the version of the engine as it was last known
+     * @param ?\Closure(string $version): void $saw told the version an answer says when it is not the one known
      */
     public function __construct(
         private string $url,
@@ -29,8 +32,38 @@ final class Engine
         private \Closure $send,
         private bool $local = false,
         private string $assets = '',
+        private ?string $version = null,
+        private ?\Closure $saw = null,
     ) {
         $this->url = rtrim($url, '/');
+    }
+
+    /** The header of every answer of the engine that says its version, the one of its contract (`info.version`). */
+    public const VERSION_HEADER = 'X-Engine-Version';
+
+    /** The version of the engine: the one its last answer said, else the one last known; null for an engine that says none. */
+    public function version(): ?string
+    {
+        return $this->version;
+    }
+
+    /**
+     * Keep the version an answer says, and tell it when it changed.
+     *
+     * @param array<string,mixed> $headers the headers of an answer, a value or a list of values each
+     */
+    private function note(array $headers): void
+    {
+        foreach ($headers as $name => $value) {
+            if (strcasecmp((string) $name, self::VERSION_HEADER) !== 0) {
+                continue;
+            }
+            $said = trim((string) (is_array($value) ? ($value[0] ?? '') : $value));
+            if ($said !== '' && $said !== $this->version) {
+                $this->version = $said;
+                $this->saw === null || ($this->saw)($said);
+            }
+        }
     }
 
     /** The address of its API, empty for the bundled engine. */
@@ -427,10 +460,11 @@ final class Engine
             $body = (string) json_encode(['data' => $data], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         }
         try {
-            [$status, $answer] = ($this->send)($method, $url, $headers, $body);
+            [$status, $answer, $said] = ($this->send)($method, $url, $headers, $body) + [2 => []];
         } catch (\Throwable $e) {
             throw new EngineException(503, 'The engine API cannot be reached: '.$e->getMessage(), previous: $e);
         }
+        $this->note((array) $said);
         $document = $answer === '' ? [] : json_decode($answer, true);
         if (! is_array($document)) {
             throw new EngineException($status >= 400 ? $status : 502, "The engine API answered $status with no JSON document.");

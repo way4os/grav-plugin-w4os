@@ -130,3 +130,48 @@ describe('the address of a remote engine', function () {
             ->and(W4OS\Grav\Site::timeout('patch'))->toBe(W4OS\Grav\Site::timeout('POST'));
     });
 });
+
+describe('the version of the engine', function () {
+    $engine = function (array $answers, ?string $kept, array &$saw): W4OS\Grav\Engine {
+        return new W4OS\Grav\Engine('https://yourgrid.org/api/', 'osk_test', '', function () use (&$answers) {
+            return array_shift($answers);
+        }, version: $kept, saw: function (string $version) use (&$saw) {
+            $saw[] = $version;
+        });
+    };
+
+    test('is the one its answers say (X-Engine-Version), whatever the case of the header, told once when it changes', function () use ($engine) {
+        $saw = [];
+        $api = $engine([
+            [200, '{"data":[]}', ['x-engine-version' => ['3.0.0~beta.15+53.g0f8693d']]],
+            [200, '{"data":[]}', ['X-Engine-Version' => '3.0.0~beta.15+53.g0f8693d']],
+            [404, '{"title":"Not found"}', ['x-engine-version' => ['3.0.0~beta.15+54.g1a2b3c4']]],
+        ], '3.0.0~beta.15+52.gaa4ab71', $saw);
+        $before = $api->version();
+        $api->call('GET', '/grids', grid: false);
+        $api->call('GET', '/grids', grid: false);
+        try {
+            $api->call('GET', '/nothing', grid: false);
+        } catch (W4OS\Grav\EngineException) {
+        }
+
+        expect($before)->toBe('3.0.0~beta.15+52.gaa4ab71')
+            ->and($api->version())->toBe('3.0.0~beta.15+54.g1a2b3c4')
+            // The one it knew is not told again; a refusal says the version too
+            ->and($saw)->toBe(['3.0.0~beta.15+53.g0f8693d', '3.0.0~beta.15+54.g1a2b3c4']);
+    });
+
+    test('stays unknown for an engine that says none: nothing told, the contract kept for its time', function () use ($engine) {
+        $saw = [];
+        $api = $engine([[200, '{"data":[]}'], [200, '{"data":[]}', []]], null, $saw);
+        $api->call('GET', '/grids', grid: false);
+        $api->call('GET', '/grids', grid: false);
+
+        expect($api->version())->toBeNull()
+            ->and($saw)->toBe([])
+            ->and(W4OS\Grav\Site::contractKey(null))->toBe('openapi')
+            // The contract is kept for a version: another version is another copy
+            ->and(W4OS\Grav\Site::contractKey('3.0.0~beta.15+53.g0f8693d'))->toBe('openapi 3.0.0~beta.15+53.g0f8693d')
+            ->and(W4OS\Grav\Site::contractKey(''))->toBe('openapi');
+    });
+});
