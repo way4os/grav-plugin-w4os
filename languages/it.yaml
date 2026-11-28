@@ -118,7 +118,7 @@ w4os:
   setting_allow_multiple_avatars: 'Consenti più avatar'
   setting_allow_multiple_avatars_help: 'Consenti più di un avatar per un singolo indirizzo email.'
   setting_reserved_names: 'Nomi vietati'
-  setting_reserved_names_help: 'Nessun nuovo avatar può avere uno di questi come nome o cognome, né il nome della griglia.'
+  setting_reserved_names_help: 'No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid.'
   settings_economy: 'Impostazioni economiche'
   settings_search: 'Impostazioni del motore di ricerca'
   settings_guide: 'Impostazioni della Guida delle Destinazioni'
@@ -339,7 +339,7 @@ w4os:
   dashboard_title: Bacheca
   admin_settings: Settings
   admin_connection: Connection
-  admin_tab_list: List
+  admin_site: Site
   admin_shortcodes: Shortcodes
   admin_health: Health
   site_helpers: Helpers
@@ -1193,7 +1193,6 @@ w4os:
   admin_task_never: 'Mai eseguita'
   admin_task_ran: '%s: %s'
   admin_sidebar_pin: 'Fissa la barra laterale'
-  admin_menu_site: Sito
   admin_grav_pages: 'Pagine di Grav'
   admin_admin2_menu: 'Impostazioni w4os'
   admin_shortcode_option_add_grid: 'Con il pulsante che aggiunge la griglia al viewer, e l’URI di accesso da copiare'

@@ -1,6 +1,6 @@
 ---
 template: w4os-admin
-w4os: settings_services
+w4os: settings_helpers
 cache_enable: false
 visible: false
 # The address of the helpers of the site, and the services of the grid: the parts the engine says for this page (x-admin), their fields set

@@ -118,7 +118,7 @@ w4os:
   setting_allow_multiple_avatars: 'Erlaube mehrere Avatare'
   setting_allow_multiple_avatars_help: 'Erlaube mehr als einen Avatar für eine einzige E-Mail-Adresse.'
   setting_reserved_names: 'Verbotene Namen'
-  setting_reserved_names_help: 'Kein neuer Avatar darf einen davon als Vor- oder Nachnamen haben, ebenso wenig den Namen des Grids.'
+  setting_reserved_names_help: 'No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid.'
   settings_economy: Wirtschaftseinstellungen
   settings_search: Suchmaschineneinstellungen
   settings_guide: 'Einstellungen für den Reiseführer der Ziele'
@@ -339,7 +339,7 @@ w4os:
   dashboard_title: Dashboard
   admin_settings: Settings
   admin_connection: Connection
-  admin_tab_list: List
+  admin_site: Site
   admin_shortcodes: Shortcodes
   admin_health: Health
   site_helpers: Helpers
@@ -1193,7 +1193,6 @@ w4os:
   admin_task_never: 'Nie ausgeführt'
   admin_task_ran: '%s: %s'
   admin_sidebar_pin: 'Seitenleiste anheften'
-  admin_menu_site: Website
   admin_grav_pages: Grav-Seiten
   admin_admin2_menu: w4os-Einstellungen
   admin_shortcode_option_add_grid: 'Mit dem Knopf, der das Grid zum Viewer hinzufügt, und der Login-URI zum Kopieren'

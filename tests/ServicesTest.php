@@ -18,7 +18,11 @@ describe('the settings pages of the services of the grid', function () {
         }
         $pages = array_keys(Site::ADMIN_PAGES);
 
-        expect(array_slice($pages, array_search('settings_avatars', $pages, true) + 1, 5))->toBe(array_keys($services))
+        // After the avatars: the helpers and the services of the grid first, then each service
+        expect(array_slice($pages, array_search('settings_avatars', $pages, true) + 1, 6))->toBe(['settings_helpers', ...array_keys($services)])
+            ->and(Site::ADMIN_PAGES['settings_helpers']['parent'])->toBe('services')
+            ->and($routes['settings_helpers'])->toBe('/w4os/helpers')
+            ->and($routes['settings_connection'])->toBe('/w4os/connection')
             ->and(array_unique(array_column(array_intersect_key(Site::ADMIN_PAGES, $services), 'parent')))->toBe(['services'])
             ->and(Site::serviceGroup('models'))->toBeNull();
     });

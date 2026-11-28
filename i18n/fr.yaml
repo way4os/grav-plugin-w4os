@@ -137,7 +137,6 @@ w4os:
   admin_task_never: 'Jamais lancée'
   admin_task_ran: '%s : %s'
   admin_sidebar_pin: 'Épingler la barre latérale'
-  admin_menu_site: 'Site'
   admin_grav_pages: 'Pages de Grav'
   admin_admin2_menu: 'Réglages w4os'
   admin_shortcode_option_add_grid: 'Avec le bouton qui ajoute la grille au viewer, et l’URI de connexion à copier'

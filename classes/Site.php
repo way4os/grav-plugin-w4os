@@ -1276,7 +1276,7 @@ final class Site
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_offline' => '/offline',
-        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_services' => '/grid/services', 'settings_avatars' => '/avatars/settings', 'settings_map' => '/regions/map',
+        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/connection', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_map' => '/regions/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -1663,7 +1663,7 @@ final class Site
             'shortcodes' => 'w4os.shortcodes_title',
             'register_closed' => 'w4os.site_register_closed_title',
             'settings_connection' => 'w4os.admin_connection',
-            'settings_services' => 'w4os.group_services',
+            'settings_helpers' => 'w4os.site_helpers',
             default => self::serviceGroup($type) !== null ? 'w4os.'.$type : 'w4os.'.$type.'_title',
         };
     }
@@ -2150,8 +2150,7 @@ final class Site
     public const ADMIN_PAGES = [
         'dashboard' => ['label' => 'w4os.dashboard_title', 'icon' => 'ti ti-layout-dashboard'],
         'settings_grid' => ['label' => 'w4os.settings_menu_grid', 'icon' => 'ti ti-world-cog'],
-        'settings_connection' => ['label' => 'w4os.admin_connection', 'icon' => 'ti ti-plug-connected', 'parent' => 'settings_grid'],
-        'settings_services' => ['label' => 'w4os.group_services', 'icon' => 'ti ti-apps', 'parent' => 'settings_grid'],
+        'settings_connection' => ['label' => 'w4os.admin_connection', 'icon' => 'ti ti-plug-connected'],
         'simulators' => ['label' => 'w4os.simulators_title', 'icon' => 'ti ti-server'],
         'regions' => ['label' => 'w4os.regions_title', 'icon' => 'ti ti-map'],
         'settings_map' => ['label' => 'w4os.settings_menu_map', 'icon' => 'ti ti-map-2', 'parent' => 'regions'],
@@ -2159,6 +2158,7 @@ final class Site
         'models' => ['label' => 'w4os.settings_models', 'icon' => 'ti ti-shirt', 'parent' => 'manage'],
         'flux' => ['label' => 'w4os.flux_menu', 'icon' => 'ti ti-message-circle', 'parent' => 'manage'],
         'settings_avatars' => ['label' => 'w4os.settings_avatars', 'icon' => 'ti ti-user-cog', 'parent' => 'manage'],
+        'settings_helpers' => ['label' => 'w4os.site_helpers', 'icon' => 'ti ti-apps', 'parent' => 'services'],
         'settings_search' => ['label' => 'w4os.settings_menu_search', 'icon' => 'ti ti-search', 'parent' => 'services'],
         'settings_guide' => ['label' => 'w4os.settings_menu_guide', 'icon' => 'ti ti-map-pin', 'parent' => 'services'],
         'settings_economy' => ['label' => 'w4os.settings_menu_economy', 'icon' => 'ti ti-coin', 'parent' => 'services'],
@@ -2170,12 +2170,13 @@ final class Site
     ];
 
     /**
-     * The sections of the admin menu that are no page: an entry of the menu leading to the first of the pages whose `parent` they
-     * are (Site: its pages belong together), or a heading above them (`heading`: Services, pages with nothing in common).
+     * How the sections of the admin menu that are no page show: an entry of the menu leading to the first of the pages whose
+     * `parent` they are (Site: its pages belong together), or a heading above them (`heading`: Services, pages with nothing in
+     * common). Their label is the engine's; the one here is for a section the engine does not say.
      */
     public const ADMIN_GROUPS = [
         'services' => ['label' => 'w4os.group_services', 'heading' => true],
-        'site' => ['label' => 'w4os.admin_menu_site', 'icon' => 'ti ti-world-www'],
+        'site' => ['label' => 'w4os.admin_site', 'icon' => 'ti ti-world-www'],
     ];
 
     /**
@@ -2224,58 +2225,47 @@ final class Site
     ];
 
     /**
-     * The page of the plugin each place of the admin of the engine is shown on (`x-admin` of its contract: a page, or a page and
-     * one of its tabs). The engine says the pages, their order and what each shows; the plugin has the routes and the icons. A
-     * place it has no page for is not in its menu.
+     * The page of the plugin each page of the admin of the engine is shown on (`x-admin` of its contract), by its path there. The
+     * engine says the pages, their order, their children and what each shows; the plugin has the routes and the icons. A page it
+     * has none for is not in its menu.
      */
     public const ADMIN_PLACES = [
         'dashboard' => 'dashboard',
-        'settings/grid' => 'settings_grid', 'settings/connection' => 'settings_connection', 'settings/services' => 'settings_services',
-        'avatars/list' => 'manage', 'avatars/models' => 'models', 'avatars/settings' => 'settings_avatars', 'avatars/posts' => 'flux',
-        'regions/list' => 'regions', 'regions/map' => 'settings_map',
+        'grid' => 'settings_grid', 'connection' => 'settings_connection',
         'simulators' => 'simulators',
-        'search' => 'settings_search', 'guide' => 'settings_guide', 'economy' => 'settings_economy', 'offline' => 'settings_offline', 'assets' => 'settings_assets',
-        'shortcodes' => 'shortcodes',
+        'regions' => 'regions', 'regions/map' => 'settings_map',
+        'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',
+        'services/helpers' => 'settings_helpers', 'services/search' => 'settings_search', 'services/guide' => 'settings_guide',
+        'services/economy' => 'settings_economy', 'services/offline' => 'settings_offline', 'services/assets' => 'settings_assets',
+        'site/shortcodes' => 'shortcodes',
         'health' => 'health',
     ];
 
     /**
      * The entries of the admin menu as the engine says them (its pages for the visitor: AdminMenu::of()), each on the page of the
-     * plugin that shows it (ADMIN_PLACES). A page with tabs is the page of its first tab, named as the page, that tab named under
-     * it (`tab`); its other tabs are under it (`parent`), each by its own name. A heading over pages is their `parent`, a section
-     * of the menu (the second value: its label, `heading`). The labels are keys of the catalog.
+     * plugin that shows it (ADMIN_PLACES). The children of a page are under it (`parent`, its type); the ones of a page that shows
+     * nothing itself are under a section of the menu named as it (the second value: its label). The labels are keys of the catalog.
      *
      * @param list<array<string,mixed>> $pages
-     * @return array{0: list<array{type: string, label: string, parent?: string, tab?: string}>, 1: array<string, array{label: string, heading: bool}>}
+     * @return array{0: list<array{type: string, label: string, parent?: string}>, 1: array<string, array{label: string}>}
      */
-    public static function adminItems(array $pages): array
+    public static function adminItems(array $pages, string $path = '', ?string $parent = null): array
     {
         $items = [];
-        $headings = [];
+        $sections = [];
         foreach ($pages as $page) {
-            if (isset($page['tabs'])) {
-                $first = null;
-                foreach ((array) $page['tabs'] as $tab) {
-                    if (($type = self::ADMIN_PLACES["{$page['name']}/{$tab['name']}"] ?? null) === null) {
-                        continue;
-                    }
-                    $items[] = $first === null
-                        ? ['type' => $type, 'label' => (string) $page['label'], 'tab' => (string) $tab['label']]
-                        : ['type' => $type, 'label' => (string) $tab['label'], 'parent' => $first];
-                    $first ??= $type;
-                }
-            } elseif (isset($page['pages'])) {
-                [$under] = self::adminItems((array) $page['pages']);
-                foreach ($under as $item) {
-                    $items[] = $item + ['parent' => (string) $page['name']];
-                }
-                $under === [] || $headings[(string) $page['name']] = ['label' => (string) $page['label'], 'heading' => true];
-            } elseif (($type = self::ADMIN_PLACES[(string) $page['name']] ?? null) !== null) {
-                $items[] = ['type' => $type, 'label' => (string) $page['label']];
+            $place = ltrim($path.'/'.$page['name'], '/');
+            $type = ($page['parts'] ?? []) !== [] ? self::ADMIN_PLACES[$place] ?? null : null;
+            $type === null || $items[] = ['type' => $type, 'label' => (string) $page['label']] + ($parent === null ? [] : ['parent' => $parent]);
+            if (($page['children'] ?? []) === []) {
+                continue;
             }
+            [$under, $more] = self::adminItems((array) $page['children'], $place, $type ?? (string) $page['name']);
+            $items = [...$items, ...$under];
+            $sections += $more + ($type === null && $under !== [] ? [(string) $page['name'] => ['label' => (string) $page['label']]] : []);
         }
 
-        return [$items, $headings];
+        return [$items, $sections];
     }
 
     /**
@@ -2288,32 +2278,11 @@ final class Site
     public static function partsAt(array $pages, string $type): array
     {
         $place = array_search($type, self::ADMIN_PLACES, true);
-        if ($place === false) {
-            return [];
-        }
-        [$name, $tab] = explode('/', $place, 2) + [1 => null];
-        foreach ($pages as $page) {
-            if (isset($page['pages']) && ($under = self::partsAtPlace((array) $page['pages'], $name, $tab)) !== null) {
-                return $under;
-            }
-        }
 
-        return self::partsAtPlace($pages, $name, $tab) ?? [];
-    }
-
-    /** The parts of settings and of the site of a page by its name, or of one of its tabs; null when these pages have none of it. */
-    private static function partsAtPlace(array $pages, string $name, ?string $tab): ?array
-    {
-        foreach ($pages as $page) {
-            if (($page['name'] ?? null) !== $name) {
-                continue;
-            }
-            $parts = $tab === null ? (array) ($page['parts'] ?? []) : (array) (array_column((array) ($page['tabs'] ?? []), 'parts', 'name')[$tab] ?? []);
-
-            return array_values(array_filter($parts, fn ($part) => in_array($part['kind'] ?? '', ['settings', 'site'], true)));
-        }
-
-        return null;
+        return $place === false ? [] : array_values(array_filter(
+            \W4OS\Views\AdminMenu::at($pages, $place),
+            fn ($part) => in_array($part['kind'] ?? '', ['settings', 'site'], true)
+        ));
     }
 
     /**
@@ -2503,35 +2472,60 @@ final class Site
         [$current] = $this->pageAt($this->grav['uri']->path());
         $section = self::ADMIN_SECTIONS[$current] ?? $current;
         // The pages the engine says, in its order, for what the visitor may see; each on the page of the plugin that shows it
-        [$entries, $headings] = self::adminItems(\W4OS\Views\AdminMenu::of($this->openApi()->adminOf()['pages'], fn (array $part) => $this->sees($part)));
+        [$entries, $sections] = self::adminItems(\W4OS\Views\AdminMenu::of($this->openApi()->adminOf()['pages'], fn (array $part) => $this->sees($part)));
         $items = [];
         foreach ($entries as $entry) {
             $type = $entry['type'];
             isset($this->routes()[$type]) && $items[] = ['type' => $type, 'label' => $this->translate('w4os.'.$entry['label']), 'url' => $this->path($type, true),
                 'icon' => self::ADMIN_PAGES[$type]['icon'] ?? '', 'active' => $type === $section]
-                + (isset($entry['parent']) ? ['parent' => $entry['parent']] : [])
-                + (isset($entry['tab']) ? ['tab' => $this->translate('w4os.'.$entry['tab'])] : []);
+                + (isset($entry['parent']) ? ['parent' => $entry['parent']] : []);
         }
-        // The settings of the site that are the plugin's alone (its appearance, its routes), a section of its own
-        $own = [];
-        isset($this->routes()['settings']) && $this->canSettings()
-            && $own[] = ['type' => 'settings', 'label' => $this->translate(self::ADMIN_PAGES['settings']['label']), 'url' => $this->path('settings', true),
-                'icon' => self::ADMIN_PAGES['settings']['icon'], 'active' => $section === 'settings', 'parent' => 'site'];
-        // The pages of the site, in Grav's admin (named so), for whom has its rights (the admins of the grid, gravAdmin())
+        // The settings of the site that are the plugin's alone (its appearance, its routes): the first page of the site
+        $settings = isset($this->routes()['settings']) && $this->canSettings()
+            ? [['type' => 'settings', 'label' => $this->translate(self::ADMIN_PAGES['settings']['label']), 'url' => $this->path('settings', true),
+                'icon' => self::ADMIN_PAGES['settings']['icon'], 'active' => $section === 'settings', 'parent' => 'site']]
+            : [];
+        // The pages of the site, in Grav's admin (named so), for whom has its rights (the admins of the grid, gravAdmin()): its last
         $route = self::gravAdminRoute((array) $this->grav['config']->get('plugins', []));
         $user = $this->grav['user'] ?? null;
-        $route !== null && $user && ($user->authorize('api.super') || $user->authorize('admin.super'))
-            && $own[] = ['type' => 'grav_pages', 'label' => $this->translate('w4os.admin_grav_pages'), 'url' => rtrim($this->grav['uri']->rootUrl(false), '/').$route.'/pages', 'icon' => 'ti ti-files', 'active' => false, 'parent' => 'site'];
-        // Before the health, which stays last
-        $last = array_search('health', array_column($items, 'type'), true);
-        array_splice($items, $last === false ? count($items) : $last, 0, $own);
+        $pages = $route !== null && $user && ($user->authorize('api.super') || $user->authorize('admin.super'))
+            ? [['type' => 'grav_pages', 'label' => $this->translate('w4os.admin_grav_pages'), 'url' => rtrim($this->grav['uri']->rootUrl(false), '/').$route.'/pages', 'icon' => 'ti ti-files', 'active' => false, 'parent' => 'site']]
+            : [];
+        $items = self::aroundSection($items, 'site', $settings, $pages);
         $event = new \RocketTheme\Toolbox\Event\Event(['items' => $items]);
         $this->grav->fireEvent('onW4osAdminMenu', $event);
 
-        $groups = array_map(fn (array $group) => ['label' => $this->translate($group['label'])] + $group, self::ADMIN_GROUPS)
-            + array_map(fn (array $heading) => ['label' => $this->translate('w4os.'.$heading['label'])] + $heading, $headings);
+        // The sections the engine says, under its labels, shown as the plugin shows each
+        $groups = array_map(fn (array $group) => ['label' => $this->translate($group['label'])] + $group, self::ADMIN_GROUPS);
+        foreach ($sections as $name => $said) {
+            $groups[$name] = ['label' => $this->translate('w4os.'.$said['label'])] + ($groups[$name] ?? []);
+        }
 
         return self::menuTree(array_values((array) $event['items']), $this->translate('w4os.admin_menu_list'), $groups);
+    }
+
+    /**
+     * The entries of a menu with others put around the ones of a section (`parent`): some before its first, some after its last.
+     * A menu with no entry of that section: all of them before the health, which stays last.
+     *
+     * @param list<array<string,mixed>> $items
+     * @param list<array<string,mixed>> $before
+     * @param list<array<string,mixed>> $after
+     * @return list<array<string,mixed>>
+     */
+    public static function aroundSection(array $items, string $section, array $before, array $after): array
+    {
+        $at = array_keys(array_filter($items, fn (array $item) => ($item['parent'] ?? null) === $section));
+        if ($at === []) {
+            $health = array_search('health', array_column($items, 'type'), true);
+            array_splice($items, $health === false ? count($items) : $health, 0, [...$before, ...$after]);
+
+            return $items;
+        }
+        array_splice($items, end($at) + 1, 0, $after);
+        array_splice($items, $at[0], 0, $before);
+
+        return $items;
     }
 
     /**
@@ -2579,7 +2573,7 @@ final class Site
                 continue;
             }
             if (isset($children[$item['type'] ?? null])) {
-                $item['children'] = [['label' => $item['tab'] ?? $list ?? $item['label']] + $item, ...$children[$item['type']]];
+                $item['children'] = [['label' => $list ?? $item['label']] + $item, ...$children[$item['type']]];
                 $item['active'] = $active($item['children']);
             }
             $menu[] = $item;

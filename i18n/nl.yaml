@@ -137,7 +137,6 @@ w4os:
   admin_task_never: 'Nooit uitgevoerd'
   admin_task_ran: '%s: %s'
   admin_sidebar_pin: 'Zijbalk vastzetten'
-  admin_menu_site: 'Site'
   admin_grav_pages: 'Grav-pagina''s'
   admin_admin2_menu: 'w4os-instellingen'
   admin_shortcode_option_add_grid: 'Met de knop die het grid aan de viewer toevoegt, en de login-URI om te kopiëren'

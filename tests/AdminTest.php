@@ -15,7 +15,7 @@ describe('admin', function () {
     });
 
     test('has its sections in their order, the grid first, each with its icon of Tabler', function () {
-        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'settings_services', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'shortcodes', 'health'])
+        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_helpers', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'shortcodes', 'health'])
             ->and(array_column(Site::ADMIN_PAGES, 'icon'))->each->toStartWith('ti ti-')
             ->and(array_keys(Site::ADMIN_GROUPS))->toBe(['services', 'site'])
             // Services a heading (services with nothing in common), the site an entry: its settings, its shortcodes, then the pages of
@@ -84,45 +84,51 @@ describe('the dashboard of the admin', function () {
 });
 
 describe('the admin the engine says', function () {
-    test('is the menu of the plugin: its pages in the order of the contract, each on the page that shows it, a tab under the page of the first one', function () {
+    test('is the menu of the plugin: its pages in the order of the contract, each on the page that shows it, the children of a page under it', function () {
         $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
-        [$items, $headings] = Site::adminItems($pages);
+        [$items, $sections] = Site::adminItems($pages);
         $parents = array_column(array_filter($items, fn (array $item) => isset($item['parent'])), 'parent', 'type');
 
-        expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'settings_services', 'manage', 'models', 'settings_avatars', 'flux', 'regions', 'settings_map', 'simulators',
-            'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'shortcodes', 'health'])
-            // Settings right after the dashboard, the health last
-            ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_services' => 'settings_grid', 'models' => 'manage', 'settings_avatars' => 'manage', 'flux' => 'manage', 'settings_map' => 'regions',
-                'settings_search' => 'services', 'settings_guide' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services'])
-            // A page with tabs: its entry named as the page, its first tab by its own name under it; the others by theirs
-            ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title', 'tab' => 'admin_tab_list'])
-            ->and(array_column($items, null, 'type')['settings_grid'])->toBe(['type' => 'settings_grid', 'label' => 'admin_settings', 'tab' => 'settings_menu_grid'])
-            ->and(array_column($items, null, 'type')['settings_avatars']['label'])->toBe('settings_avatars')
-            ->and($headings)->toBe(['services' => ['label' => 'group_services', 'heading' => true]])
-            // Every page of the plugin a place names has its icon
-            ->and(array_diff(array_column($items, 'type'), array_keys(Site::ADMIN_PAGES)))->toBe([]);
+        expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars',
+            'settings_helpers', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'shortcodes', 'health'])
+            // The order and the parents of the pages are the engine's: the table of the plugin (its icons, the menu of the site) says the same
+            ->and(array_values(array_diff(array_keys(Site::ADMIN_PAGES), ['settings'])))->toBe(array_column($items, 'type'))
+            ->and($parents)->toBe(array_filter(array_map(fn (array $page) => $page['parent'] ?? null, array_diff_key(Site::ADMIN_PAGES, ['settings' => 1]))))
+            ->and($parents)->toBe(['settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
+                'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
+                'shortcodes' => 'site'])
+            // An entry is named as its page; how the first one under a parent is named is the menu's own (menuTree())
+            ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title'])
+            ->and(array_column($items, null, 'type')['settings_grid'])->toBe(['type' => 'settings_grid', 'label' => 'settings_menu_grid'])
+            ->and(array_column($items, null, 'type')['settings_helpers'])->toBe(['type' => 'settings_helpers', 'label' => 'site_helpers', 'parent' => 'services'])
+            // A page that shows nothing itself is a section of the menu, under the label the engine has for it
+            ->and($sections)->toBe(['services' => ['label' => 'group_services'], 'site' => ['label' => 'admin_site']])
+            ->and(array_keys($sections))->toBe(array_keys(Site::ADMIN_GROUPS));
     });
 
-    test('is the menu of whoever looks: no settings for whom may not see them, a heading without a page gone', function () {
+    test('is the menu of whoever looks: no settings for whom may not see them, a section without a page gone, a page left with its children alone a section', function () {
         $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
         $seen = W4OS\Views\AdminMenu::of($pages, fn (array $part) => in_array($part['kind'], ['dashboard', 'list', 'health'], true));
-        [$items, $headings] = Site::adminItems($seen);
+        [$items, $sections] = Site::adminItems($seen);
+        // The settings alone: the map with no list of the regions over it
+        [$settings, $over] = Site::adminItems(W4OS\Views\AdminMenu::of($pages, fn (array $part) => $part['kind'] === 'settings'));
 
-        expect(array_column($items, 'type'))->toBe(['dashboard', 'manage', 'flux', 'regions', 'simulators', 'health'])
-            ->and($headings)->toBe([]);
+        expect(array_column($items, 'type'))->toBe(['dashboard', 'simulators', 'regions', 'manage', 'flux', 'health'])
+            ->and($sections)->toBe([])
+            ->and(array_column($settings, 'parent', 'type')['settings_map'])->toBe('regions')
+            ->and($over['regions'])->toBe(['label' => 'regions_title'])
+            ->and(array_keys($over))->toBe(['regions', 'avatars', 'services']);
     });
 
-    test('names the first page under a parent by its tab', function () {
-        $menu = Site::menuTree([
-            ['type' => 'manage', 'label' => 'Avatars', 'tab' => 'List', 'url' => '/w4os/avatars', 'active' => false],
-            ['type' => 'models', 'label' => 'Avatar Models', 'url' => '/w4os/models', 'active' => false, 'parent' => 'manage'],
-            ['type' => 'settings_grid', 'label' => 'Settings', 'tab' => 'Grid', 'url' => '/w4os/grid', 'active' => false],
-        ]);
+    test('puts the pages of the plugin alone around the ones the engine says for the site, before the health when it says none', function () {
+        $items = [['type' => 'manage'], ['type' => 'settings_search', 'parent' => 'services'], ['type' => 'shortcodes', 'parent' => 'site'], ['type' => 'health']];
+        $settings = [['type' => 'settings', 'parent' => 'site']];
+        $grav = [['type' => 'grav_pages', 'parent' => 'site']];
 
-        expect(array_column($menu[0]['children'], 'label'))->toBe(['List', 'Avatar Models'])
-            ->and($menu[0]['label'])->toBe('Avatars')
-            // A page alone under its name: no tab to name
-            ->and($menu[1])->not->toHaveKey('children');
+        expect(array_column(Site::aroundSection($items, 'site', $settings, $grav), 'type'))->toBe(['manage', 'settings_search', 'settings', 'shortcodes', 'grav_pages', 'health'])
+            ->and(array_column(Site::aroundSection([$items[0], $items[3]], 'site', $settings, $grav), 'type'))->toBe(['manage', 'settings', 'grav_pages', 'health'])
+            ->and(array_column(Site::aroundSection([$items[0]], 'site', $settings, []), 'type'))->toBe(['manage', 'settings'])
+            ->and(Site::aroundSection($items, 'site', [], []))->toBe($items);
     });
 
     test('says the title of a group of the health report in the language of the page, its values put in', function () {
@@ -146,13 +152,13 @@ describe('a page of the admin that shows several parts', function () {
 
         expect(Site::partsAt($pages, 'settings_grid'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]])
             ->and(Site::partsAt($pages, 'settings_connection'))->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
-            ->and(Site::partsAt($pages, 'settings_services'))->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
+            ->and(Site::partsAt($pages, 'settings_helpers'))->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
             ->and(array_column(Site::partsAt($pages, 'settings_avatars'), 'kind'))->toBe(['settings', 'settings', 'site'])
             ->and(Site::partsAt($pages, 'settings_search'))->toBe([['kind' => 'settings', 'group' => 'search']])
             ->and(Site::partsAt($pages, 'manage'))->toBe([])
             ->and(Site::partsAt($pages, 'nothing'))->toBe([])
-            // Every tab of forms the engine says has its page in the plugin
-            ->and(array_keys(Site::ADMIN_PLACES))->toContain('settings/connection', 'settings/services');
+            // Every page of forms the engine says has its page in the plugin
+            ->and(array_keys(Site::ADMIN_PLACES))->toContain('connection', 'services/helpers', 'avatars/settings');
     });
 
     test('is one form: the fields of the site named apart from the ones of the grid, each section kept, a condition following its field', function () use ($contract) {
@@ -176,7 +182,7 @@ describe('a page of the admin that shows several parts', function () {
     test('is drawn as any form of the plugin, for each tab the engine says: its fields, the conditions of the connection, what was typed read back', function () use ($contract) {
         $pages = $contract()->adminOf()['pages'];
         $translate = fn (string $key) => $key;
-        foreach (['settings_grid', 'settings_connection', 'settings_services', 'settings_avatars'] as $type) {
+        foreach (['settings_grid', 'settings_connection', 'settings_helpers', 'settings_avatars'] as $type) {
             $read = [];
             foreach (Site::partsAt($pages, $type) as $part) {
                 $read[] = $part['kind'] === 'site'

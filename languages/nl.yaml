@@ -118,7 +118,7 @@ w4os:
   setting_allow_multiple_avatars: 'Meerdere avatars toestaan'
   setting_allow_multiple_avatars_help: 'Sta meer dan één avatar toe voor een enkel e-mailadres.'
   setting_reserved_names: 'Verboden namen'
-  setting_reserved_names_help: 'Geen nieuwe avatar mag een van deze als voor- of achternaam hebben, noch de naam van het grid.'
+  setting_reserved_names_help: 'No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid.'
   settings_economy: Economie-instellingen
   settings_search: 'Zoekmachine instellingen'
   settings_guide: 'Instellingen voor de Gids van Bestemmingen'
@@ -339,7 +339,7 @@ w4os:
   dashboard_title: Dashboard
   admin_settings: Settings
   admin_connection: Connection
-  admin_tab_list: List
+  admin_site: Site
   admin_shortcodes: Shortcodes
   admin_health: Health
   site_helpers: Helpers
@@ -1193,7 +1193,6 @@ w4os:
   admin_task_never: 'Nooit uitgevoerd'
   admin_task_ran: '%s: %s'
   admin_sidebar_pin: 'Zijbalk vastzetten'
-  admin_menu_site: Site
   admin_grav_pages: "Grav-pagina's"
   admin_admin2_menu: w4os-instellingen
   admin_shortcode_option_add_grid: 'Met de knop die het grid aan de viewer toevoegt, en de login-URI om te kopiëren'
