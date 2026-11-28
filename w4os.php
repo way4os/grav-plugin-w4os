@@ -969,16 +969,27 @@ class W4osPlugin extends Plugin
                     $service = $this->service();
                     $service['changeable'] || throw new FormError('w4os.error_forbidden');
                     $changes = Items::unfixed($service['view']->changes($data), (array) ($service['meta']['fixed'] ?? []));
-                    if ($changes !== []) {
+                    // Each change back where its field came from: a group of settings of the engine, the settings of the site
+                    $split = Site::splitChanges($changes, (array) $service['origins']);
+                    if ($split['site'] !== []) {
+                        $site->canSettings() || throw new FormError('w4os.error_forbidden');
+                        $stored = Site::siteSettings($split['site']);
+                        foreach ($stored['config'] as $setting => $value) {
+                            $site->saveSetting('plugins/w4os', $setting, $value);
+                        }
+                        isset($stored['secrets']['api_key']) && $site->saveApiKey($stored['secrets']['api_key']);
+                        isset($stored['secrets']['database_password']) && $site->saveDatabasePassword($stored['secrets']['database_password']);
+                    }
+                    foreach ($split['settings'] as $group => $changed) {
                         try {
-                            $site->engine()->updateSettings((string) $service['group'], $changes);
-                            $service['group'] === 'assets' && $site->forgetAssetsRoute();
-                    $service['group'] === 'avatars' && $site->forgetRegistration();
+                            $site->engine()->updateSettings((string) $group, $changed);
+                            $group === 'assets' && $site->forgetAssetsRoute();
+                            $group === 'avatars' && $site->forgetRegistration();
                         } catch (EngineException $e) {
                             throw $forms->error($e);
                         }
                     }
-                    $this->done('w4os.'.$service['saved'], $this->grav['uri']->path(), notes: $this->servicePageNotes((string) $service['group']));
+                    $this->done('w4os.'.$service['saved'], $this->grav['uri']->path(), notes: $service['group'] === 'parts' ? [] : $this->servicePageNotes((string) $service['group']));
                     // no break
                 case 'settings':
                     $site->canSettings() || throw new FormError('w4os.error_forbidden');
@@ -1178,22 +1189,68 @@ class W4osPlugin extends Plugin
      */
     private function service(): array
     {
+        static $made = [];
         $type = (string) $this->site()->pageAt($this->grav['uri']->path())[0];
-        $group = Site::serviceGroup($type);
-
-        if ($group === null) {
-            return ['group' => null, 'view' => null, 'changeable' => false, 'values' => [], 'error' => null, 'help' => [], 'preview' => null, 'submit' => 'action_save', 'tasks' => [], 'run' => false];
+        if (isset($made[$type])) {
+            return $made[$type];
         }
-        $tasks = [];
-        if (isset(Site::SERVICE_TASKS[$group])) {
+        $site = $this->site();
+        $none = ['group' => null, 'view' => null, 'changeable' => false, 'values' => [], 'error' => null, 'warnings' => [], 'help' => [], 'preview' => null, 'submit' => 'action_save',
+            'saved' => 'settings_saved', 'tasks' => [], 'run' => false, 'origins' => [], 'meta' => []];
+        // What the page shows, as the engine says for its place: forms of settings of the grid and of the site, for the visitor
+        $parts = str_starts_with($type, 'settings_')
+            ? array_values(array_filter(Site::partsAt($site->openApi()->adminOf()['pages'], $type), fn (array $part) => $site->sees($part)))
+            : [];
+        if ($parts === []) {
+            return $made[$type] = $none;
+        }
+        // A page of one group of settings is the page of that service: its help, its preview, its tasks
+        $single = count($parts) === 1 && $parts[0]['kind'] === 'settings' ? (string) $parts[0]['group'] : null;
+        $read = [];
+        $metas = [];
+        $failed = [];
+        foreach ($parts as $part) {
             try {
-                $tasks = Site::serviceTasks($this->site()->engine()->tasks(), $this->site()->engine()->gridNick(), $group);
+                if ($part['kind'] === 'site') {
+                    ($described = $site->openApi()->siteFormOf()) === null
+                        || $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::sections($described, [(string) $part['section']]), 'values' => Site::siteValues($site->config())];
+                    continue;
+                }
+                $group = (string) $part['group'];
+                if (($described = $site->openApi()->settingsOf($group)) === null) {
+                    continue;
+                }
+                ['values' => $values, 'meta' => $metas[$group]] = $site->engine()->settingsPage($group);
+                $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::sections($described, array_map('strval', (array) ($part['sections'] ?? []))), 'values' => $values];
+            } catch (\Throwable $e) {
+                // A part that cannot be read never hides the others (the connection of the site, when the engine does not answer)
+                $failed[] = $this->failureText($e, 'settings: '.($part['group'] ?? $type));
+            }
+        }
+        if ($read === []) {
+            return $made[$type] = ['group' => $single ?? 'parts', 'error' => $failed[0] ?? null] + $none;
+        }
+        $merged = Site::mergedForm($read);
+        $view = \W4OS\Views\FormView::of($merged['form'], $merged['values'], null, $site->isManager(), $site->level());
+        $tasks = [];
+        if ($single !== null && isset(Site::SERVICE_TASKS[$single])) {
+            try {
+                $tasks = Site::serviceTasks($site->engine()->tasks(), $site->engine()->gridNick(), $single);
             } catch (\Throwable) {
                 $tasks = [];
             }
         }
+        $first = $read[0]['form'];
+        // What the options of the grid fix, of every group shown
+        $fixed = array_merge([], ...array_values(array_map(fn (array $meta) => (array) ($meta['fixed'] ?? []), $metas)));
 
-        return ['group' => $group, 'tasks' => $tasks, 'run' => $tasks !== [] && $this->site()->canRunTask()] + $this->settingsOf($group, $type);
+        return $made[$type] = [
+            'group' => $single ?? 'parts', 'view' => $view, 'changeable' => $view->changeable, 'values' => $merged['values'], 'origins' => $merged['origins'], 'warnings' => $failed,
+            'meta' => $single !== null ? (array) ($metas[$single] ?? []) : ['fixed' => $fixed],
+            'help' => $single !== null ? (array) ($first['description'] ?? []) : [], 'preview' => $single !== null ? ($first['preview'] ?? null) : null,
+            'submit' => (string) ($first['submit'] ?? 'action_save'), 'saved' => (string) ($first['saved'] ?? 'settings_saved'),
+            'tasks' => $tasks, 'run' => $tasks !== [] && $site->canRunTask(),
+        ] + $none;
     }
 
     /**

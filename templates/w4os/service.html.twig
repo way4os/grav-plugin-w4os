@@ -6,6 +6,8 @@
 {% if service.error %}
     <div class="alert alert-danger" role="alert">{{ service.error|w4os_notice }}</div>
 {% elseif service.view %}
+    {# A part of the page that could not be read: said, the others shown #}
+    {% for warning in service.warnings ?? [] %}<div class="alert alert-warning" role="alert">{{ warning|w4os_notice }}</div>{% endfor %}
     <div class="row row-cards">
         <div class="{{ service.help or service.tasks ? 'col-lg-8' : 'col-12' }}">
             <div class="card">

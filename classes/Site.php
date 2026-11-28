@@ -1276,7 +1276,7 @@ final class Site
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_offline' => '/offline',
-        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_avatars' => '/avatars/settings', 'settings_map' => '/regions/map',
+        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_services' => '/grid/services', 'settings_avatars' => '/avatars/settings', 'settings_map' => '/regions/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -1662,6 +1662,8 @@ final class Site
             'new' => 'w4os.action_new_avatar',
             'shortcodes' => 'w4os.shortcodes_title',
             'register_closed' => 'w4os.site_register_closed_title',
+            'settings_connection' => 'w4os.admin_connection',
+            'settings_services' => 'w4os.group_services',
             default => self::serviceGroup($type) !== null ? 'w4os.'.$type : 'w4os.'.$type.'_title',
         };
     }
@@ -2148,6 +2150,8 @@ final class Site
     public const ADMIN_PAGES = [
         'dashboard' => ['label' => 'w4os.dashboard_title', 'icon' => 'ti ti-layout-dashboard'],
         'settings_grid' => ['label' => 'w4os.settings_menu_grid', 'icon' => 'ti ti-world-cog'],
+        'settings_connection' => ['label' => 'w4os.admin_connection', 'icon' => 'ti ti-plug-connected', 'parent' => 'settings_grid'],
+        'settings_services' => ['label' => 'w4os.group_services', 'icon' => 'ti ti-apps', 'parent' => 'settings_grid'],
         'simulators' => ['label' => 'w4os.simulators_title', 'icon' => 'ti ti-server'],
         'regions' => ['label' => 'w4os.regions_title', 'icon' => 'ti ti-map'],
         'settings_map' => ['label' => 'w4os.settings_menu_map', 'icon' => 'ti ti-map-2', 'parent' => 'regions'],
@@ -2226,7 +2230,7 @@ final class Site
      */
     public const ADMIN_PLACES = [
         'dashboard' => 'dashboard',
-        'settings/grid' => 'settings_grid',
+        'settings/grid' => 'settings_grid', 'settings/connection' => 'settings_connection', 'settings/services' => 'settings_services',
         'avatars/list' => 'manage', 'avatars/models' => 'models', 'avatars/settings' => 'settings_avatars', 'avatars/posts' => 'flux',
         'regions/list' => 'regions', 'regions/map' => 'settings_map',
         'simulators' => 'simulators',
@@ -2274,8 +2278,168 @@ final class Site
         return [$items, $headings];
     }
 
+    /**
+     * The forms a page of the plugin shows, as the engine says them for its place (ADMIN_PLACES): its parts of settings and of
+     * the site, in their order; none for a page that shows something else (a list, the health).
+     *
+     * @param list<array<string,mixed>> $pages the pages of the engine (`x-admin`)
+     * @return list<array<string,mixed>>
+     */
+    public static function partsAt(array $pages, string $type): array
+    {
+        $place = array_search($type, self::ADMIN_PLACES, true);
+        if ($place === false) {
+            return [];
+        }
+        [$name, $tab] = explode('/', $place, 2) + [1 => null];
+        foreach ($pages as $page) {
+            if (isset($page['pages']) && ($under = self::partsAtPlace((array) $page['pages'], $name, $tab)) !== null) {
+                return $under;
+            }
+        }
+
+        return self::partsAtPlace($pages, $name, $tab) ?? [];
+    }
+
+    /** The parts of settings and of the site of a page by its name, or of one of its tabs; null when these pages have none of it. */
+    private static function partsAtPlace(array $pages, string $name, ?string $tab): ?array
+    {
+        foreach ($pages as $page) {
+            if (($page['name'] ?? null) !== $name) {
+                continue;
+            }
+            $parts = $tab === null ? (array) ($page['parts'] ?? []) : (array) (array_column((array) ($page['tabs'] ?? []), 'parts', 'name')[$tab] ?? []);
+
+            return array_values(array_filter($parts, fn ($part) => in_array($part['kind'] ?? '', ['settings', 'site'], true)));
+        }
+
+        return null;
+    }
+
+    /**
+     * The forms of the parts of a page as one form: the fields of each in their order, the ones of the site named apart
+     * (`site_<name>`: a setting of the site and one of the grid may have one name), their sections kept apart, a condition
+     * following the name of its field. `values`: the ones of each part under the names of the form, for what it shows.
+     * `origins`: where each field comes from (its part, its own name), for what is changed to go back there (splitChanges()).
+     *
+     * @param list<array{part: array<string,mixed>, form: array<string,mixed>, values: array<string,mixed>}> $read
+     * @return array{form: array<string,mixed>, values: array<string,mixed>, origins: array<string, array<string,string>>}
+     */
+    public static function mergedForm(array $read): array
+    {
+        $form = ['fields' => [], 'groups' => []];
+        $values = [];
+        $origins = [];
+        foreach ($read as $index => $one) {
+            $site = ($one['part']['kind'] ?? '') === 'site';
+            $named = fn (string $name): string => $site ? 'site_'.$name : $name;
+            $form += array_diff_key($one['form'], ['fields' => 1, 'groups' => 1]);
+            foreach ((array) ($one['form']['groups'] ?? []) as $group) {
+                $form['groups'][] = ['name' => "p$index-{$group['name']}"] + $group;
+            }
+            foreach ((array) ($one['form']['fields'] ?? []) as $field) {
+                $own = (string) $field['name'];
+                $field['name'] = $named($own);
+                isset($field['group']) && $field['group'] !== '' && $field['group'] = "p$index-{$field['group']}";
+                isset($field['condition']) && $field['condition'] = array_combine(array_map($named, array_keys((array) $field['condition'])), array_values((array) $field['condition']));
+                $form['fields'][] = $field;
+                $origins[$field['name']] = $site ? ['kind' => 'site', 'name' => $own] : ['kind' => 'settings', 'group' => (string) ($one['part']['group'] ?? ''), 'name' => $own];
+                array_key_exists($own, $one['values']) && $values[$field['name']] = $one['values'][$own];
+            }
+        }
+
+        return ['form' => $form, 'values' => $values, 'origins' => $origins];
+    }
+
+    /**
+     * What was changed in a form of several parts, back where each field came from (`origins` of mergedForm()): by group of
+     * settings of the engine, and the settings of the site, under their own names.
+     *
+     * @param array<string,mixed> $changes
+     * @param array<string, array<string,string>> $origins
+     * @return array{settings: array<string, array<string,mixed>>, site: array<string,mixed>}
+     */
+    public static function splitChanges(array $changes, array $origins): array
+    {
+        $split = ['settings' => [], 'site' => []];
+        foreach ($changes as $name => $value) {
+            $origin = $origins[$name] ?? null;
+            if ($origin === null) {
+                continue;
+            }
+            $origin['kind'] === 'site' ? $split['site'][$origin['name']] = $value : $split['settings'][$origin['group']][$origin['name']] = $value;
+        }
+
+        return $split;
+    }
+
+    /** The settings of the site the engine names (the form `site` of its contract), by the setting of the plugin that holds each. */
+    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'sendMail' => 'send_mail'];
+
+    /** The parts of its database, by the setting of the plugin that holds each; its password is kept apart (a secret). */
+    public const SITE_DATABASE = ['host' => 'bundled.database.host', 'port' => 'bundled.database.port', 'database' => 'bundled.database.name', 'user' => 'bundled.database.user'];
+
+    /**
+     * The settings of the site as the engine names them, from the config of the plugin: what it has set. A secret (the API key,
+     * the password of the database) is never read back.
+     *
+     * @param array<string,mixed> $config the settings of the plugin
+     * @return array<string,mixed>
+     */
+    public static function siteValues(array $config): array
+    {
+        $get = function (string $path) use ($config) {
+            $value = $config;
+            foreach (explode('.', $path) as $key) {
+                if (! is_array($value) || ! array_key_exists($key, $value)) {
+                    return null;
+                }
+                $value = $value[$key];
+            }
+
+            return $value;
+        };
+        $values = [];
+        foreach (['engine', 'loginUri'] as $name) {
+            ($value = $get(self::SITE_SETTINGS[$name])) === null || $values[$name] = $value;
+        }
+        $database = array_filter(array_map($get, self::SITE_DATABASE), fn ($value) => $value !== null);
+        $database === [] || $values['database'] = $database;
+        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'sendMail'] as $name) {
+            ($value = $get(self::SITE_SETTINGS[$name])) === null || $values[$name] = $value;
+        }
+
+        return $values;
+    }
+
+    /**
+     * Settings of the site given under the names of the engine, as the plugin stores them: `config` (the setting => its value)
+     * and `secrets` (the API key, the password of the database: kept out of the configuration).
+     *
+     * @param array<string,mixed> $values
+     * @return array{config: array<string,mixed>, secrets: array<string,string>}
+     */
+    public static function siteSettings(array $values): array
+    {
+        $config = [];
+        $secrets = [];
+        foreach ($values as $name => $value) {
+            if ($name === 'database') {
+                foreach ((array) $value as $part => $given) {
+                    $part === 'password' ? ((string) $given === '' || $secrets['database_password'] = (string) $given) : (isset(self::SITE_DATABASE[$part]) && $config[self::SITE_DATABASE[$part]] = $given);
+                }
+            } elseif ($name === 'apiKey') {
+                (string) $value === '' || $secrets['api_key'] = (string) $value;
+            } elseif (isset(self::SITE_SETTINGS[$name])) {
+                $config[self::SITE_SETTINGS[$name]] = $value;
+            }
+        }
+
+        return ['config' => $config, 'secrets' => $secrets];
+    }
+
     /** Whether the visitor sees a part of the admin: by what it shows, as the contract lets (x-access, x-site). */
-    private function sees(array $part): bool
+    public function sees(array $part): bool
     {
         return match ((string) ($part['kind'] ?? '')) {
             'dashboard', 'shortcodes' => true,

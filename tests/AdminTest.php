@@ -15,7 +15,7 @@ describe('admin', function () {
     });
 
     test('has its sections in their order, the grid first, each with its icon of Tabler', function () {
-        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'shortcodes', 'health'])
+        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'settings_services', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'shortcodes', 'health'])
             ->and(array_column(Site::ADMIN_PAGES, 'icon'))->each->toStartWith('ti ti-')
             ->and(array_keys(Site::ADMIN_GROUPS))->toBe(['services', 'site'])
             // Services a heading (services with nothing in common), the site an entry: its settings, its shortcodes, then the pages of
@@ -89,10 +89,10 @@ describe('the admin the engine says', function () {
         [$items, $headings] = Site::adminItems($pages);
         $parents = array_column(array_filter($items, fn (array $item) => isset($item['parent'])), 'parent', 'type');
 
-        expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'manage', 'models', 'settings_avatars', 'flux', 'regions', 'settings_map', 'simulators',
+        expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'settings_services', 'manage', 'models', 'settings_avatars', 'flux', 'regions', 'settings_map', 'simulators',
             'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'shortcodes', 'health'])
             // Settings right after the dashboard, the health last
-            ->and($parents)->toBe(['models' => 'manage', 'settings_avatars' => 'manage', 'flux' => 'manage', 'settings_map' => 'regions',
+            ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_services' => 'settings_grid', 'models' => 'manage', 'settings_avatars' => 'manage', 'flux' => 'manage', 'settings_map' => 'regions',
                 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services'])
             // A page with tabs: its entry named as the page, its first tab by its own name under it; the others by theirs
             ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title', 'tab' => 'admin_tab_list'])
@@ -135,6 +135,94 @@ describe('the admin the engine says', function () {
             // An engine of before, without titles: what the group had
             ->and(Site::healthTitle(['file' => 'pages', 'title' => ''], $translate))->toBe('pages')
             ->and(Site::healthTitle(['file' => 'Robust.ini', 'title' => '[Const]'], $translate))->toBe('Robust.ini [Const]');
+    });
+});
+
+describe('a page of the admin that shows several parts', function () {
+    $contract = fn () => new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document());
+
+    test('shows the parts of its place, as the engine says them: forms of settings and of the site, none for a list', function () use ($contract) {
+        $pages = $contract()->adminOf()['pages'];
+
+        expect(Site::partsAt($pages, 'settings_grid'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]])
+            ->and(Site::partsAt($pages, 'settings_connection'))->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
+            ->and(Site::partsAt($pages, 'settings_services'))->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
+            ->and(array_column(Site::partsAt($pages, 'settings_avatars'), 'kind'))->toBe(['settings', 'settings', 'site'])
+            ->and(Site::partsAt($pages, 'settings_search'))->toBe([['kind' => 'settings', 'group' => 'search']])
+            ->and(Site::partsAt($pages, 'manage'))->toBe([])
+            ->and(Site::partsAt($pages, 'nothing'))->toBe([])
+            // Every tab of forms the engine says has its page in the plugin
+            ->and(array_keys(Site::ADMIN_PLACES))->toContain('settings/connection', 'settings/services');
+    });
+
+    test('is one form: the fields of the site named apart from the ones of the grid, each section kept, a condition following its field', function () use ($contract) {
+        $merged = Site::mergedForm([
+            ['part' => ['kind' => 'site', 'section' => 'connection'], 'form' => W4OS\Views\Contract::sections($contract()->siteFormOf(), ['connection']), 'values' => ['engine' => 'remote', 'apiUrl' => 'https://yourgrid.org/api']],
+            ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']], 'form' => W4OS\Views\Contract::sections($contract()->settingsOf('grid'), ['robust']), 'values' => ['gridServerUri' => 'http://yourgrid.org:8003', 'gridName' => 'Not shown here']],
+        ]);
+        $fields = array_column($merged['form']['fields'], null, 'name');
+
+        expect(array_keys($fields))->toBe(['site_engine', 'site_loginUri', 'site_database', 'site_apiUrl', 'site_apiKey', 'site_grid', 'gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort'])
+            ->and($fields['site_apiUrl']['condition'])->toBe(['site_engine' => ['remote']])
+            ->and(array_column($merged['form']['groups'], 'label'))->toBe(['admin_connection', 'group_robust'])
+            ->and(array_unique(array_column($merged['form']['groups'], 'name')))->toHaveCount(2)
+            ->and([$fields['site_engine']['group'], $fields['database']['group']])->toBe(array_column($merged['form']['groups'], 'name'))
+            // The values of each part, under the names of the form; what its sections do not show is not in it
+            ->and($merged['values'])->toBe(['site_engine' => 'remote', 'site_apiUrl' => 'https://yourgrid.org/api', 'gridServerUri' => 'http://yourgrid.org:8003'])
+            ->and($merged['origins']['site_apiKey'])->toBe(['kind' => 'site', 'name' => 'apiKey'])
+            ->and($merged['origins']['database'])->toBe(['kind' => 'settings', 'group' => 'grid', 'name' => 'database']);
+    });
+
+    test('is drawn as any form of the plugin, for each tab the engine says: its fields, the conditions of the connection, what was typed read back', function () use ($contract) {
+        $pages = $contract()->adminOf()['pages'];
+        $translate = fn (string $key) => $key;
+        foreach (['settings_grid', 'settings_connection', 'settings_services', 'settings_avatars'] as $type) {
+            $read = [];
+            foreach (Site::partsAt($pages, $type) as $part) {
+                $read[] = $part['kind'] === 'site'
+                    ? ['part' => $part, 'form' => W4OS\Views\Contract::sections($contract()->siteFormOf(), [$part['section']]), 'values' => Site::siteValues(['engine' => 'remote', 'api_url' => 'https://yourgrid.org/api', 'admin_level' => 100])]
+                    : ['part' => $part, 'form' => W4OS\Views\Contract::sections($contract()->settingsOf($part['group']), $part['sections'] ?? []), 'values' => []];
+            }
+            $merged = Site::mergedForm($read);
+            $view = W4OS\Views\FormView::of($merged['form'], $merged['values'], null, true, 250);
+            $fields = W4OS\Grav\Items::fields($view, true, $translate);
+            $drawn[$type] = [$view, json_encode($fields), W4OS\Grav\Items::conditions($view)];
+
+            expect($view->changeable)->toBeTrue($type)->and($fields)->not->toBe([], $type);
+        }
+        [$view, $fields, $conditions] = $drawn['settings_connection'];
+        $changes = Site::splitChanges($view->changes(['site_engine' => 'bundled', 'site_apiUrl' => 'https://yourgrid.org/api', 'consolePort' => '8004']), $merged = Site::mergedForm([
+            ['part' => ['kind' => 'site', 'section' => 'connection'], 'form' => W4OS\Views\Contract::sections($contract()->siteFormOf(), ['connection']), 'values' => []],
+            ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']], 'form' => W4OS\Views\Contract::sections($contract()->settingsOf('grid'), ['robust']), 'values' => []],
+        ])['origins']);
+
+        expect($fields)->toContain('site_engine', 'site_apiKey', 'site_database', 'gridServerUri', 'consolePass')
+            // The grid form of the tab Grid has its sections Grid and Links only: its Robust is with the connection
+            ->and($drawn['settings_grid'][1])->toContain('gridName', 'linkFormatBrowser')->not->toContain('gridServerUri')
+            ->and($drawn['settings_avatars'][1])->toContain('webProfileUrl', 'site_adminLevel', 'site_sendMail')
+            ->and(json_encode($conditions))->toContain('site_engine')
+            ->and($changes['site']['engine'] ?? null)->toBe('bundled')
+            ->and($changes['settings']['grid']['consolePort'] ?? null)->not->toBeNull();
+    });
+
+    test('gives back what was changed to where it came from: each group of settings of the engine, the settings of the site', function () {
+        $origins = ['site_engine' => ['kind' => 'site', 'name' => 'engine'], 'site_apiKey' => ['kind' => 'site', 'name' => 'apiKey'],
+            'consolePort' => ['kind' => 'settings', 'group' => 'grid', 'name' => 'consolePort'], 'registration' => ['kind' => 'settings', 'group' => 'avatars', 'name' => 'registration']];
+
+        expect(Site::splitChanges(['site_engine' => 'bundled', 'consolePort' => 8004, 'registration' => 'open', 'unknown' => 1], $origins))
+            ->toBe(['settings' => ['grid' => ['consolePort' => 8004], 'avatars' => ['registration' => 'open']], 'site' => ['engine' => 'bundled']])
+            ->and(Site::splitChanges([], $origins))->toBe(['settings' => [], 'site' => []]);
+    });
+
+    test('reads and stores the settings of the site under the names of the plugin, a secret never read back', function () {
+        $config = ['engine' => 'remote', 'api_url' => 'https://yourgrid.org/api', 'grid' => 'demo', 'url' => 'https://yourgrid.org/helpers', 'admin_level' => 150, 'send_mail' => false,
+            'bundled' => ['login' => 'yourgrid.org:8002', 'database' => ['host' => 'db', 'port' => 3307, 'name' => 'robust', 'user' => 'reader']]];
+
+        expect(Site::siteValues($config))->toBe(['engine' => 'remote', 'loginUri' => 'yourgrid.org:8002', 'database' => ['host' => 'db', 'port' => 3307, 'database' => 'robust', 'user' => 'reader'],
+            'apiUrl' => 'https://yourgrid.org/api', 'grid' => 'demo', 'helpersUrl' => 'https://yourgrid.org/helpers', 'adminLevel' => 150, 'sendMail' => false])
+            ->and(Site::siteSettings(['engine' => 'bundled', 'database' => ['host' => 'db', 'port' => 3306, 'database' => 'r', 'user' => 'u', 'password' => 's3'], 'apiKey' => 'osk_x', 'sendMail' => true, 'helpersUrl' => '']))
+            ->toBe(['config' => ['engine' => 'bundled', 'bundled.database.host' => 'db', 'bundled.database.port' => 3306, 'bundled.database.name' => 'r', 'bundled.database.user' => 'u', 'send_mail' => true, 'url' => ''],
+                'secrets' => ['database_password' => 's3', 'api_key' => 'osk_x']]);
     });
 });
 

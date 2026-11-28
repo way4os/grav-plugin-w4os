@@ -24,7 +24,7 @@ describe('registration', function () {
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
         expect($site)->toContain("\$kept = (string) (\$this->engine()->settings('avatars')['registration'] ?? 'open');", "return \$kept !== 'closed';")
-            ->and($plugin)->toContain("\$service['group'] === 'avatars' && \$site->forgetRegistration();", "null, \$this->site()->registrationOpen());")
+            ->and($plugin)->toContain("\$group === 'avatars' && \$site->forgetRegistration();", "null, \$this->site()->registrationOpen());")
             ->and($plugin)->not->toContain('register.enabled', 'register_open')
             ->and((string) file_get_contents(dirname(__DIR__).'/blueprints.yaml'))->not->toContain('register.enabled')
             ->and((string) file_get_contents(dirname(__DIR__).'/w4os.yaml'))->not->toMatch('/^register:\n(  #[^\n]*\n)*  enabled:/m');
