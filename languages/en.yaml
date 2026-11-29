@@ -351,6 +351,8 @@ w4os:
   admin_health_warnings_one: '%d warning'
   admin_health_warnings_other: '%d warnings'
   admin_health_none: 'No problem'
+  admin_health_issues_one: '%1$d configuration issue detected, see %2$s.'
+  admin_health_issues_other: '%1$d configuration issues detected, see %2$s.'
   site_helpers: Helpers
   site_engine: 'Connection type'
   site_engine_bundled: Database

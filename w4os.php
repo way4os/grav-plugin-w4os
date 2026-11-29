@@ -481,8 +481,9 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_health_problems', fn () => $this->healthProblems()));
         // "3 errors, 5 warnings", or no problem
         $twig->addFunction(new \Twig\TwigFunction('w4os_health_counts', fn (int $errors, int $warnings) => Site::healthCounts($errors, $warnings, fn (string $key, int $count) => $this->site()->translate($key, [$count]))));
-        // "3 errors", "5 warnings": the number by type, a text each
-        $twig->addFunction(new \Twig\TwigFunction('w4os_health_types', fn (int $errors, int $warnings) => \W4OS\Views\HealthReport::byType($errors, $warnings, fn (string $key, array $vars = []) => $this->site()->translate('w4os.'.$key, $vars))));
+        // "6 configuration issues detected, see Diagnostics page.", the page a link
+        $twig->addFunction(new \Twig\TwigFunction('w4os_health_issues', fn (int $errors, int $warnings, string $url) => \W4OS\Views\HealthReport::issuesHtml($errors, $warnings,
+            fn (string $key, array $vars = []) => $this->site()->translate('w4os.'.$key, $vars), $url, 'alert-link'), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_models_rule', fn () => $this->modelsRule()));
         $twig->addFunction(new \Twig\TwigFunction('w4os_service', fn () => $this->service()));
         $twig->addFunction(new \Twig\TwigFunction('w4os_area', function ($m2) {

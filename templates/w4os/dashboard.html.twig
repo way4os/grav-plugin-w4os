@@ -4,8 +4,8 @@
    leading to the list so filtered; the first rows of a list as it sorts them (the recent users), with a link to them all. #}
 {% import 'w4os/list-cells.html.twig' as cells %}
 {% set cards = w4os_dashboard() %}
-{# The problems the last health report of the grid found, as a notice: how many errors and how many warnings (red with an error,
-   orange with warnings only), a line a type, then a link to the diagnostics page, which has each of them #}
+{# The problems the last health report of the grid found, as a notice of one line: how many issues (its errors and its warnings
+   together; red with an error, orange with warnings only), with the link to the diagnostics page, which has each of them #}
 {% set problems = w4os_health_problems() %}
 {% if problems.trouble ?? null %}
     {# The engine that cannot be asked at all (its key refused, its API that does not answer): why, and what to do #}
@@ -15,12 +15,7 @@
     </div>
 {% elseif (problems.count ?? 0) or (problems.warnings ?? 0) %}
     <div class="alert {{ problems.count ? 'alert-danger' : 'alert-warning' }}" role="alert">
-        <ul class="mb-1">
-        {% for type in w4os_health_types(problems.count ?? 0, problems.warnings ?? 0) %}
-            <li>{{ type }}</li>
-        {% endfor %}
-        </ul>
-        <a class="alert-link" href="{{ problems.url|e('html_attr') }}">{{ 'w4os.admin_health_link'|t }}</a>
+        {{ w4os_health_issues(problems.count ?? 0, problems.warnings ?? 0, problems.url) }}
     </div>
 {% endif %}
 {# The pages of the grid the site serves the grid does not announce yet, or at their old address: announced on the manager's
