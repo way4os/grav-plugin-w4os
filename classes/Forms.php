@@ -65,8 +65,8 @@ final class Forms
         try {
             $document = $this->engine->call($request['method'], $request['path'], ['type' => $request['type'], 'attributes' => $sent['attributes']]);
         } catch (EngineException $e) {
-            // Nobody has this name or email: said only when nothing is mailed, the visitor is not told
-            if (($form['operation'] ?? '') !== 'requestPasswordReset' || $e->problemCode !== 'not-found') {
+            // A problem the form keeps quiet (nobody has this name or email): the visitor is told the same as when it is done
+            if (! AccountForm::quiet($form, $e->problemCode)) {
                 throw $this->error($e);
             }
             $document = [];
