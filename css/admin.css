@@ -228,6 +228,10 @@
    length or why it could not be checked again on a line under it, across it, close to it */
 /* What each choice of a field is, under it: a line a choice */
 .w4os-admin .w4os-option-help { margin: .25rem 0 0; padding-left: 1.25rem; }
+/* A cell of a row of the diagnostics, as w4os-views draws it: its lines, a mark beside a name, what says more, lines of a file */
+.w4os-admin .w4os-health-secondary { font-size: .8125rem; color: var(--tblr-secondary); overflow-wrap: anywhere; }
+.w4os-admin .w4os-health-tag { display: inline-block; padding: 0 .375rem; border-radius: var(--tblr-border-radius); background: var(--tblr-secondary-lt, var(--tblr-bg-surface-secondary)); font-size: .75rem; }
+.w4os-admin .w4os-health-code { margin: 0; font-size: .8125rem; }
 /* The report of the diagnostics: its sections one under the other, folded under their title, a table in each */
 .w4os-admin .w4os-report { border-top: 1px solid var(--tblr-border-color); }
 .w4os-admin .w4os-report:last-of-type { border-bottom: 1px solid var(--tblr-border-color); margin-bottom: 1rem; }

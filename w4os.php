@@ -481,6 +481,9 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_health_problems', fn () => $this->healthProblems()));
         // "3 errors, 5 warnings", or no problem
         $twig->addFunction(new \Twig\TwigFunction('w4os_health_counts', fn (int $errors, int $warnings) => Site::healthCounts($errors, $warnings, fn (string $key, int $count) => $this->site()->translate($key, [$count]))));
+        // A cell of a row of the health, its lines drawn by the rule every site and the command line say them by
+        $twig->addFunction(new \Twig\TwigFunction('w4os_health_cell', fn (array $lines) => \W4OS\Views\HealthReport::cellHtml($lines,
+            fn (string $key, array $vars = []) => ($text = $this->site()->translate('w4os.'.$key, $vars)) === 'w4os.'.$key ? $key : $text), ['is_safe' => ['html']]));
         // "6 configuration issues detected, see Diagnostics page.", the page a link
         $twig->addFunction(new \Twig\TwigFunction('w4os_health_issues', fn (int $errors, int $warnings, string $url) => \W4OS\Views\HealthReport::issuesHtml($errors, $warnings,
             fn (string $key, array $vars = []) => $this->site()->translate('w4os.'.$key, $vars), $url, 'alert-link'), ['is_safe' => ['html']]));

@@ -351,6 +351,20 @@ w4os:
   admin_health_warnings_one: '%d warning'
   admin_health_warnings_other: '%d warnings'
   admin_health_none: 'No problem'
+  admin_health_setting: Setting
+  admin_health_value: Value
+  admin_health_expected: Expected
+  admin_health_answer: Answer
+  admin_health_time: Time
+  admin_health_set: Set
+  admin_health_exists: Exists
+  admin_health_writable: Writable
+  admin_health_readable: Readable
+  admin_health_installed: Installed
+  admin_health_missing: Missing
+  admin_health_extension: Extension
+  admin_health_path: Path
+  admin_health_instance: Instance
   admin_health_issues_one: '%1$d configuration issue detected, see %2$s.'
   admin_health_issues_other: '%1$d configuration issues detected, see %2$s.'
   site_helpers: Helpers
@@ -1163,25 +1177,9 @@ w4os:
   admin_health_checked: 'checked %s'
   admin_health_refresh_failed: 'The check could not be run again (%s): this report is from %s.'
   admin_health_not_checked: 'Not checked again: %s'
-  admin_health_expected: Expected
-  admin_health_value: Value
-  admin_health_set: Set
-  admin_health_state: State
-  admin_health_version: Version
-  admin_health_exists: Exists
-  admin_health_writable: Writable
-  admin_health_readable: Readable
-  admin_health_extension: Extension
-  admin_health_path: Path
-  admin_health_instance: Instance
-  admin_health_installed: Installed
-  admin_health_missing: Missing
   admin_blocks_no_url: 'Helpers address not set'
   admin_shortcodes_menu: Shortcodes
-  admin_health_setting: Setting
   admin_health_address: Address
-  admin_health_answer: Answer
-  admin_health_time: Time
   admin_health_addresses: 'Addresses of the grid'
   admin_health_service: Service
   admin_health_source: Source

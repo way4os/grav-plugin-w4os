@@ -16,14 +16,15 @@ describe('the health page of the admin', function () {
     test('shows what the engine checks, group by group (a file and its section), each row its level, address, answer and time', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
+        $twig->addFunction(health_cell_function());
         $twig->addFunction(new TwigFunction('w4os_health', fn () => [
-            'health' => ['level' => 'error', 'groups' => [
+            'health' => shown_health(['level' => 'error', 'groups' => [
                 ['file' => 'Robust.HG.ini', 'title' => '[LoginService]', 'rows' => [
                     ['label' => 'DestinationGuide', 'url' => 'http://example.org/guide', 'level' => 'error', 'status' => 'cURL error 28', 'ms' => null, 'detail' => 'Operation timed out'],
                     ['label' => 'MessageUrl', 'url' => 'http://example.org/helpers/motd.php', 'level' => 'ok', 'status' => '200', 'ms' => 446, 'tag' => 'Message'],
                 ]],
                 ['file' => 'get_grid_info', 'title' => '', 'rows' => [['label' => 'gridname', 'url' => '', 'text' => 'Friendly Fowl', 'level' => 'none', 'status' => '', 'ms' => null]]],
-            ]],
+            ]]),
             'addresses' => ['addresses' => ['motd' => 'http://example.org/helpers/motd.php'], 'sources' => ['motd' => 'config'], 'servedBy' => ['welcome' => 'helpers']],
             'error' => null,
             'problems' => ['count' => 1, 'warnings' => 2],
@@ -45,10 +46,11 @@ describe('the health page of the admin', function () {
     test('is a report: its sections one under the other, folded under their title and their counts of problems, one table in each whatever its lines are', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
+        $twig->addFunction(health_cell_function());
         $group = fn (array $group) => $group + ['heading' => Site::healthTitle($group, fn (string $key) => $key),
             'tone' => W4OS\Views\HealthReport::tone(...W4OS\Views\HealthReport::counts($group)),
             'summary' => Site::healthCounts(...[...W4OS\Views\HealthReport::counts($group), fn (string $key, int $count) => "[$key:$count]"])];
-        $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => ['level' => 'error', 'checkedAt' => time(), 'errors' => 1, 'warnings' => 1, 'groups' => [
+        $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => shown_health(['level' => 'error', 'checkedAt' => time(), 'errors' => 1, 'warnings' => 1, 'groups' => [
             // Lines of several kinds in one section: an address, a value, a secret
             $group(['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'errors' => 1, 'warnings' => 0, 'rows' => [
                 ['id' => 'a1', 'kind' => 'address', 'label' => 'welcome', 'url' => 'http://example.org/welcome', 'level' => 'error', 'status' => '404'],
@@ -59,7 +61,7 @@ describe('the health page of the admin', function () {
             $group(['file' => 'pages', 'title' => '', 'errors' => 0, 'warnings' => 0, 'rows' => [['id' => 'p1', 'kind' => 'address', 'label' => 'about', 'url' => 'http://example.org/about', 'level' => 'ok', 'status' => '200']]]),
             // Nothing to show: no section
             $group(['file' => 'files', 'title' => '', 'rows' => []]),
-        ]], 'addresses' => null, 'error' => null, 'refreshError' => null, 'problems' => ['count' => 1, 'warnings' => 1]]));
+        ]]), 'addresses' => null, 'error' => null, 'refreshError' => null, 'problems' => ['count' => 1, 'warnings' => 1]]));
         $twig->addFunction(new TwigFunction('w4os_health_counts', fn (int $errors, int $warnings) => Site::healthCounts($errors, $warnings, fn (string $key, int $count) => "[$key:$count]")));
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => ''));
         $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key]"));
@@ -86,6 +88,7 @@ describe('the health page of the admin', function () {
     test('leads from a row to the page where its setting is changed, when the engine says a part the admin shows', function () {
         $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFunction(health_cell_function());
         $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key]"));
         $twig->addFunction(new \Twig\TwigFunction('w4os_time', fn ($value) => '', ['is_safe' => ['html']]));
         $row = ['id' => 'x', 'label' => 'SRV_ProfileServerURI', 'kind' => 'address', 'url' => 'http://example.org/profile', 'level' => 'error', 'status' => '404'];
@@ -117,6 +120,7 @@ describe('the health page of the admin', function () {
         $render = function (array $data) {
             $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
             $twig->addFilter(notice_filter());
+            $twig->addFunction(health_cell_function());
             $twig->addFunction(new TwigFunction('w4os_health', fn () => $data + ['addresses' => null, 'error' => null, 'refreshError' => null]));
             $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => ''));
             $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key".($args ? ':'.implode('|', $args) : '').']'));
@@ -144,7 +148,8 @@ describe('the health page of the admin', function () {
     test('shows each kind of line with its own columns, nothing where a value means nothing, the reason of what is not set', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
-        $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => ['level' => 'error', 'checkedAt' => time(), 'groups' => [
+        $twig->addFunction(health_cell_function());
+        $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => shown_health(['level' => 'error', 'checkedAt' => time(), 'groups' => [
             ['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'rows' => [
                 ['id' => 'a1', 'kind' => 'address', 'label' => 'welcome', 'name' => 'setting_welcome', 'description' => 'setting_welcome_help', 'url' => 'http://grid.example.org/helpers/welcome', 'level' => 'error', 'status' => '404', 'expectedStatus' => '2xx', 'ms' => 3, 'checkedAt' => time()],
                 ['id' => 'a2', 'kind' => 'address', 'label' => 'economy', 'name' => 'setting_economy', 'level' => 'unset', 'reason' => 'health_unset', 'checkedAt' => time()],
@@ -152,7 +157,7 @@ describe('the health page of the admin', function () {
             ]],
             ['file' => 'PHP', 'title' => '', 'rows' => [['id' => 'r1', 'kind' => 'requirement', 'label' => 'xmlrpc', 'installed' => false, 'version' => null, 'level' => 'error', 'status' => 'missing', 'checkedAt' => time()]]],
             ['file' => 'cache', 'title' => '', 'rows' => [['id' => 'f1', 'kind' => 'folder', 'label' => 'assets', 'path' => '/var/cache/opensim/demo/assets', 'exists' => false, 'writable' => true, 'level' => 'ok', 'status' => 'can be made', 'checkedAt' => time()]]],
-        ]], 'addresses' => null, 'error' => null, 'refreshError' => null]));
+        ]]), 'addresses' => null, 'error' => null, 'refreshError' => null]));
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => ''));
         $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key".($args ? ':'.implode('|', $args) : '').']'));
         $twig->addFilter(new TwigFilter('w4os_date', fn ($value, string $style = 'date') => 'now'));
@@ -172,6 +177,7 @@ describe('the health page of the admin', function () {
     test('gives one line checked again, as the page shows it', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
+        $twig->addFunction(health_cell_function());
         $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key]"));
         $twig->addFilter(new TwigFilter('w4os_date', fn ($value, string $style = 'date') => "at $value"));
         $twig->addFunction(new \Twig\TwigFunction('w4os_time', fn ($value, string $style = 'list', bool $zoned = false) => \W4OS\Grav\Site::timeTag($value, 'en', $style, null, $zoned), ['is_safe' => ['html']]));
@@ -180,15 +186,22 @@ describe('the health page of the admin', function () {
 
         expect($html)->toContain('<tr data-check="a1" class="w4os-health-ok">', '<time datetime="'.gmdate('Y-m-d\\TH:i:s\\Z', 1795059606).'" data-w4os-time="list"', '12 ms');
 
-        // What it answered at length under it, across it; its address broken after its / and its . only
-        $html = $twig->render('w4os/health-row.html.twig', ['row' => ['id' => 'a2', 'kind' => 'address', 'label' => 'welcome', 'url' => 'http://grid.example.org/welcome', 'level' => 'error', 'status' => 'cURL error 28', 'detail' => 'Operation timed out after 3000 milliseconds']]);
-        expect($html)->toContain('rel="noopener">http:/<wbr>/<wbr>grid.<wbr>example.<wbr>org/<wbr>welcome</a>', '<tr class="w4os-health-detail" data-detail="a2"><td></td><td colspan="5" class="small text-secondary">Operation timed out after 3000 milliseconds</td></tr>')
+        // A row as the engine gives it, with what it shows: what it answered at length under its answer, in its cell; its address
+        // broken after its / and its . only
+        $row = ['id' => 'a2', 'kind' => 'address', 'label' => 'welcome', 'url' => 'http://grid.example.org/welcome', 'level' => 'error', 'status' => 'cURL error 28', 'detail' => 'Operation timed out after 3000 milliseconds'];
+        $html = $twig->render('w4os/health-row.html.twig', ['row' => $row + ['cells' => W4OS\Engine\Health\Health::cells($row)]]);
+        expect($html)->toContain('rel="noopener">http:/<wbr>/<wbr>grid.<wbr>example.<wbr>org/<wbr>welcome</a>',
+            '<div class="w4os-health-line">cURL error 28</div><div class="w4os-health-line"><span class="w4os-health-secondary">Operation timed out after 3000 milliseconds</span></div>')
+            ->and(substr_count($html, '<td'))->toBe(6)
+            // An engine that does not say the cells yet: its key, its address, what it answered
+            ->and($twig->render('w4os/health-row.html.twig', ['row' => $row]))->toContain('<code>welcome</code>', 'cURL error 28')->not->toContain('Operation timed out')
             ->and((string) file_get_contents(dirname(__DIR__).'/js/health.js'))->toContain("note.className = 'w4os-health-note';", 'cell.colSpan = Math.max(1, row.cells.length - 1);', 'row.replaceWith(...lines);');
     });
 
     test('lists the addresses of the grid by their use, then their file and section, each its key, its name, its address and where it comes from', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
+        $twig->addFunction(health_cell_function());
         $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => null, 'error' => null, 'refreshError' => null, 'addresses' => ['services' => [
             ['key' => 'motd', 'url' => 'http://grid.example.org/helpers/motd.php', 'source' => 'config', 'usage' => 'page', 'file' => 'Robust.HG.ini', 'section' => 'LoginService', 'setting' => 'MessageUrl', 'label' => 'service_motd', 'description' => 'service_motd_help'],
             ['key' => 'asset', 'url' => 'http://grid.example.org:8003', 'source' => 'provider', 'usage' => 'robust-simulators', 'file' => 'OpenSim.ini', 'section' => 'AssetService', 'setting' => 'AssetServerURI', 'label' => 'service_asset', 'description' => 'service_asset_help'],
@@ -214,14 +227,15 @@ describe('the health page of the admin', function () {
     test('says each setting in its full context, what to write where it is not set, how to repair an instance', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
-        $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => ['level' => 'error', 'checkedAt' => 1000, 'groups' => [
+        $twig->addFunction(health_cell_function());
+        $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => shown_health(['level' => 'error', 'checkedAt' => 1000, 'groups' => [
             ['file' => 'Robust.HG.ini', 'title' => '[LoginService]', 'rows' => [
                 ['id' => 'g1', 'kind' => 'address', 'label' => 'DestinationGuide', 'level' => 'unset', 'reason' => 'health_unset', 'context' => ['instance' => 'robust', 'file' => 'Robust.HG.ini', 'section' => 'LoginService', 'key' => 'DestinationGuide'], 'expected' => '${Const|WebURL}/guide', 'snippet' => "[LoginService]\n    DestinationGuide = \"\${Const|WebURL}/guide\"", 'checkedAt' => 1000],
             ]],
             ['file' => 'options', 'title' => '', 'rows' => [
                 ['id' => 'o1', 'kind' => 'option', 'label' => 'alpha', 'missing' => ['bakes'], 'level' => 'error', 'status' => 'missing: bakes', 'fix' => 'POST /grids/{grid}/options/repair', 'checkedAt' => 1000],
             ]],
-        ]], 'addresses' => null, 'error' => null, 'refreshError' => null]));
+        ]]), 'addresses' => null, 'error' => null, 'refreshError' => null]));
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => ''));
         $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key]"));
         $twig->addFilter(new TwigFilter('w4os_date', fn ($value, string $style = 'date') => 'now'));
@@ -233,13 +247,14 @@ describe('the health page of the admin', function () {
 
         // The instance of the file of a group, the full context of each setting as its tip
         expect($html)->toMatch('~<summary><span class="badge bg-secondary-lt">robust</span> <span class="w4os-report-title"><code>Robust.HG.ini</code>~')
-            ->and($html)->toContain('${Const|WebURL}/guide', '<pre class="mb-0 small"><code>[LoginService]')
+            ->and($html)->toContain('${Const|WebURL}/guide', '<pre class="w4os-health-code"><code>[LoginService]')
             ->and($html)->toContain('POST /grids/{grid}/options/repair');
     });
 
     test('says why when the engine does not answer', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
+        $twig->addFunction(health_cell_function());
         $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => null, 'addresses' => null, 'error' => 'The engine API cannot be reached']));
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => ''));
         $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key]"));

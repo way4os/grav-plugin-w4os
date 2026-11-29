@@ -351,6 +351,20 @@ w4os:
   admin_health_warnings_one: '%d Warnung'
   admin_health_warnings_other: '%d Warnungen'
   admin_health_none: 'Kein Problem'
+  admin_health_setting: Einstellung
+  admin_health_value: Wert
+  admin_health_expected: Erwartet
+  admin_health_answer: Antwort
+  admin_health_time: Zeit
+  admin_health_set: Gesetzt
+  admin_health_exists: Vorhanden
+  admin_health_writable: Beschreibbar
+  admin_health_readable: Lesbar
+  admin_health_installed: Installiert
+  admin_health_missing: Fehlt
+  admin_health_extension: Erweiterung
+  admin_health_path: Pfad
+  admin_health_instance: Instanz
   admin_health_issues_one: '%1$d configuration issue detected, see %2$s.'
   admin_health_issues_other: '%1$d configuration issues detected, see %2$s.'
   site_helpers: Helpers
@@ -1163,25 +1177,9 @@ w4os:
   admin_health_checked: 'geprüft %s'
   admin_health_refresh_failed: 'Die Prüfung konnte nicht erneut laufen (%s): dieser Bericht ist vom %s.'
   admin_health_not_checked: 'Nicht erneut geprüft: %s'
-  admin_health_expected: Erwartet
-  admin_health_value: Wert
-  admin_health_set: Gesetzt
-  admin_health_state: Status
-  admin_health_version: Version
-  admin_health_exists: Vorhanden
-  admin_health_writable: Beschreibbar
-  admin_health_readable: Lesbar
-  admin_health_extension: Erweiterung
-  admin_health_path: Pfad
-  admin_health_instance: Instanz
-  admin_health_installed: Installiert
-  admin_health_missing: Fehlt
   admin_blocks_no_url: 'Adresse der Helpers nicht gesetzt'
   admin_shortcodes_menu: Shortcodes
-  admin_health_setting: Einstellung
   admin_health_address: Adresse
-  admin_health_answer: Antwort
-  admin_health_time: Zeit
   admin_health_addresses: 'Adressen des Grids'
   admin_health_service: Dienst
   admin_health_source: Herkunft

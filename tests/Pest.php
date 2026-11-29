@@ -10,6 +10,18 @@ $host->register(false);
 
 require_once __DIR__.'/Support.php';
 
+/** A health report as the engine gives it: what each of its rows shows said by the engine (its cells, its columns). */
+function shown_health(array $health): array
+{
+    return W4OS\Engine\Health\Health::shown($health);
+}
+
+/** The w4os_health_cell() of the plugin's Twig: a cell of a row of the health, a text said as its key between brackets. */
+function health_cell_function(): Twig\TwigFunction
+{
+    return new Twig\TwigFunction('w4os_health_cell', fn (array $lines) => W4OS\Views\HealthReport::cellHtml($lines, fn (string $key, array $vars = []) => "[w4os.$key]"), ['is_safe' => ['html']]);
+}
+
 /** The w4os_link() of the plugin's Twig, the links built from the root of a site in its first language. */
 function link_function(string $prefix = ''): Twig\TwigFunction
 {

@@ -28,14 +28,13 @@
         <a class="btn" href="{{ (page.route ?? '') ~ '?refresh=1' }}" data-w4os-health-check><i class="ti ti-refresh me-1" aria-hidden="true"></i>{{ 'w4os.admin_health_check'|t }}</a>
     </div>
     {# A report: its sections one under the other, folded under their title, which counts their errors and warnings; a table in
-       each, the same columns for every line (health-row.html.twig). The first column is named by what the section lists #}
-    {% set firsts = {requirement: 'w4os.admin_health_extension', folder: 'w4os.admin_health_path', file: 'w4os.admin_health_path', option: 'w4os.admin_health_instance'} %}
+       each, the same columns for every line: the ones the engine says (its `columns`; the head of the first one what the section
+       lists, its `what`), each line drawn as the engine says it (health-row.html.twig) #}
+    {% set columns = data.health.columns ?? [{name: 'what', label: 'admin_health_setting'}, {name: 'value', label: 'admin_health_value'}, {name: 'expected', label: 'admin_health_expected'}, {name: 'answer', label: 'admin_health_answer'}] %}
     {% for group in data.health.groups ?? [] %}
         {% if group.rows %}
         {# The instance the file is of (Robust, a simulator, the money server: the context of its lines), then the title #}
         {% set instance = (group.rows|first).context.instance ?? null %}
-        {% set first = group.rows|first %}
-        {% set kind = first.kind ?? (first.text is defined ? 'value' : 'address') %}
         {% set tone = group.tone ?? 'ok' %}
         <details class="w4os-report w4os-health-group" data-tone="{{ tone|e('html_attr') }}">
             <summary>
@@ -48,10 +47,7 @@
                 <table class="table table-vcenter w4os-health">
                     <thead><tr>
                         <th class="w-1"><span class="visually-hidden">{{ 'w4os.column_status'|t }}</span></th>
-                        <th>{{ (firsts[kind] ?? 'w4os.admin_health_setting')|t }}</th>
-                        <th>{{ 'w4os.admin_health_value'|t }}</th>
-                        <th>{{ 'w4os.admin_health_expected'|t }}</th>
-                        <th>{{ 'w4os.admin_health_answer'|t }}</th>
+                        {% for column in columns %}<th>{{ ('w4os.' ~ (loop.first and (group.what ?? false) ? group.what : column.label))|t }}</th>{% endfor %}
                         <th class="w-1 text-end text-nowrap">{{ 'w4os.admin_health_time'|t }}</th>
                     </tr></thead>
                     <tbody>

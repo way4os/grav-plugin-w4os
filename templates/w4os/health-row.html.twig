@@ -1,68 +1,30 @@
-{# A line of the health of the grid (row), in the same columns whatever its kind (address, value, secret, requirement, folder,
-   file, option): its level, its key with what it is for, then its address or value, what it should be, what was found; nothing
-   where a column means nothing for it, the reason of what is not set. Its id for the script that checks it again (js/health.js), its own time where it is not the report's (checked), the full
-   date as its tip; what an address answered at length (its detail) on a line of its own under it (w4os-health-detail), never a
-   column of it; an address broken after its / and its . only. The page and the line checked again (?check=<id>) draw it the
-   same. #}
-{% set kind = row.kind ?? (row.text is defined ? 'value' : 'address') %}
+{# A line of the health of the grid (row): what it shows is the engine's (its `cells`, by column of the report: what is checked,
+   its value, what it should be, what was found), the same on every site and on the command line, drawn by the one rule of
+   w4os-views (w4os_health_cell). The page adds its level, the link to where its setting is changed, and its time. Its id for the
+   script that checks it again (js/health.js), its own time where it is not the report's (checked), the full date as its tip.
+   The page and the line checked again (?check=<id>) draw it the same. #}
 {% set icons = {ok: 'ti ti-circle-check text-green', error: 'ti ti-circle-x text-red', warning: 'ti ti-alert-triangle text-yellow', slow: 'ti ti-clock text-yellow', unset: 'ti ti-circle-dashed text-secondary', none: 'ti ti-point text-secondary'} %}
-{% set yes = 'w4os.yes'|t %}
-{% set no = 'w4os.no'|t %}
+{# An engine that does not say the cells yet: its key, its address, what it answered #}
+{% set cells = row.cells ?? {
+    what: [{text: row.label ?? '', code: true}],
+    value: (row.url ?? false) ? [{text: row.url, url: row.url}] : ((row.text ?? false) ? [{text: row.text}] : []),
+    expected: [],
+    answer: (row.status ?? false) ? [{text: row.status}] : [],
+} %}
 <tr data-check="{{ row.id ?? '' }}" class="w4os-health-{{ row.level|e('html_attr') }}">
     <td class="w-1"><i class="{{ icons[row.level] ?? icons.none }}" title="{{ row.level|e('html_attr') }}" aria-label="{{ row.level|e('html_attr') }}"></i></td>
     {# Its full context as its tip: the instance, the file, the section and the key; then what it is for #}
     {% set where = row.context ?? null ? [row.context.instance ?? '', row.context.file ?? '', (row.context.section ?? false) ? '[' ~ row.context.section ~ ']' : '', row.context.key ?? '']|filter(p => p)|join(' · ') : '' %}
     <td{% if where or (row.description ?? false) %} title="{{ ([where, (row.description ?? false) ? ('w4os.' ~ row.description)|t : '']|filter(p => p)|join(' — '))|e('html_attr') }}"{% endif %}>
-        <code>{{ row.label }}</code>{% if row.tag ?? false %} <span class="badge bg-secondary-lt">{{ row.tag }}</span>{% endif %}
-        {% if row.name ?? false %}<div class="small text-secondary">{{ ('w4os.' ~ row.name)|t }}</div>{% endif %}
-        {# Where it is changed, when a page of the admin has it #}
+        {{ w4os_health_cell(cells.what ?? []) }}
+        {# Where it is changed, when a page of the admin has it: the one thing a site adds #}
         {% if row.settingUrl ?? false %}<a class="small" href="{{ row.settingUrl|e('html_attr') }}"><i class="ti ti-pencil" aria-hidden="true"></i> {{ 'w4os.action_edit'|t }}</a>{% endif %}
-        {% if kind in ['folder', 'file'] and row.path ?? false %}<div class="small text-secondary text-break"><code>{{ row.path }}</code></div>{% endif %}
     </td>
-    {# The same columns for every kind, so that a section is one table: its address or its value, what it should be, what was found #}
-    {% if kind == 'address' %}
-        <td class="w4os-health-address">
-            {%- if row.url ?? false %}<a href="{{ row.url|e('html_attr') }}" target="_blank" rel="noopener">{{ (row.display ?? row.url)|e|replace({'/': '/<wbr>', '.': '.<wbr>'})|raw }}</a>{% elseif row.reason ?? false %}<span class="text-secondary">{{ ('w4os.' ~ row.reason)|t }}</span>{% endif -%}
-        </td>
-        <td class="text-break">{{ row.expectedStatus ?? '' }}
-            {%- if row.expectedLocation ?? false %}<div class="small text-secondary">{{ row.expectedLocation }}</div>{% endif -%}
-            {%- if row.expected ?? false %}<div class="small">{{ row.expected }}</div>{% endif -%}
-            {%- if row.snippet ?? false %}<pre class="mb-0 small"><code>{{ row.snippet }}</code></pre>{% endif -%}
-        </td>
-        <td>{{ row.status ?? '' }}
-            {%- if row.location ?? false %}<div class="small text-secondary text-break">{{ row.location }}</div>{% endif -%}
-            {%- if row.thirdParty ?? false %}<div class="small text-secondary">{{ 'w4os.health_third_party'|t }}</div>{% endif -%}
-        </td>
-    {% elseif kind == 'value' %}
-        <td class="text-break">{% if row.text ?? '' %}{{ row.text }}{% elseif row.reason ?? false %}<span class="text-secondary">{{ ('w4os.' ~ row.reason)|t }}</span>{% endif %}</td>
-        <td class="text-break">{{ row.expected ?? '' }}{% if row.snippet ?? false %}<pre class="mb-0 small"><code>{{ row.snippet }}</code></pre>{% endif %}</td>
-        <td>{{ row.status ?? '' }}</td>
-    {% elseif kind == 'secret' %}
-        <td>{{ 'w4os.admin_health_set'|t }}: {{ row.set ? yes : no }}{% if not row.set and row.reason ?? false %}<div class="small text-secondary">{{ ('w4os.' ~ row.reason)|t }}</div>{% endif %}</td>
-        <td></td>
-        <td></td>
-    {% elseif kind == 'requirement' %}
-        <td>{{ row.version ?? '' }}</td>
-        <td></td>
-        <td>{{ row.installed ? 'w4os.admin_health_installed'|t : 'w4os.admin_health_missing'|t }}{% if row.detail ?? false %}<div class="small text-secondary">{{ row.detail }}</div>{% endif %}</td>
-    {% elseif kind == 'folder' %}
-        <td>{{ 'w4os.admin_health_exists'|t }}: {{ row.exists ? yes : no }}</td>
-        <td></td>
-        <td>{{ 'w4os.admin_health_writable'|t }}: {{ row.writable ? yes : no }}{% if row.status ?? false %}<div class="small text-secondary">{{ row.status }}</div>{% endif %}</td>
-    {% elseif kind == 'file' %}
-        <td></td>
-        <td></td>
-        <td>{{ 'w4os.admin_health_readable'|t }}: {{ row.readable ? yes : no }}</td>
-    {% else %}
-        <td></td>
-        <td></td>
-        <td>{{ row.status ?? '' }}{% if row.fix ?? false %}<div class="small text-secondary"><code>{{ row.fix }}</code></div>{% endif %}</td>
-    {% endif %}
+    <td class="w4os-health-address">{{ w4os_health_cell(cells.value ?? []) }}</td>
+    <td class="text-break">{{ w4os_health_cell(cells.expected ?? []) }}</td>
+    <td>{{ w4os_health_cell(cells.answer ?? []) }}</td>
     <td class="w-1 text-end text-secondary text-nowrap w4os-health-when">
         {{- row.ms is defined and row.ms is not null ? row.ms ~ ' ms' : '' -}}
         {%- if (row.checkedAt ?? false) and row.checkedAt != (checked ?? null) %}<div class="small">{{ w4os_time(row.checkedAt) }}</div>{% endif -%}
     </td>
 </tr>
-{% if kind == 'address' and (row.detail ?? false) %}
-<tr class="w4os-health-detail" data-detail="{{ row.id ?? '' }}"><td></td><td colspan="5" class="small text-secondary">{{ row.detail }}</td></tr>
-{% endif %}

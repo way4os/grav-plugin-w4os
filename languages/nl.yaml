@@ -351,6 +351,20 @@ w4os:
   admin_health_warnings_one: '%d waarschuwing'
   admin_health_warnings_other: '%d waarschuwingen'
   admin_health_none: 'Geen problemen'
+  admin_health_setting: Instelling
+  admin_health_value: Waarde
+  admin_health_expected: Verwacht
+  admin_health_answer: Antwoord
+  admin_health_time: Tijd
+  admin_health_set: Ingesteld
+  admin_health_exists: Bestaat
+  admin_health_writable: Schrijfbaar
+  admin_health_readable: Leesbaar
+  admin_health_installed: Geïnstalleerd
+  admin_health_missing: Ontbreekt
+  admin_health_extension: Extensie
+  admin_health_path: Pad
+  admin_health_instance: Instantie
   admin_health_issues_one: '%1$d configuration issue detected, see %2$s.'
   admin_health_issues_other: '%1$d configuration issues detected, see %2$s.'
   site_helpers: Helpers
@@ -1163,25 +1177,9 @@ w4os:
   admin_health_checked: 'gecontroleerd %s'
   admin_health_refresh_failed: 'De controle kon niet opnieuw lopen (%s): dit rapport is van %s.'
   admin_health_not_checked: 'Niet opnieuw gecontroleerd: %s'
-  admin_health_expected: Verwacht
-  admin_health_value: Waarde
-  admin_health_set: Ingesteld
-  admin_health_state: Status
-  admin_health_version: Versie
-  admin_health_exists: Bestaat
-  admin_health_writable: Schrijfbaar
-  admin_health_readable: Leesbaar
-  admin_health_extension: Extensie
-  admin_health_path: Pad
-  admin_health_instance: Instantie
-  admin_health_installed: Geïnstalleerd
-  admin_health_missing: Ontbreekt
   admin_blocks_no_url: 'Adres van de helpers niet ingesteld'
   admin_shortcodes_menu: Shortcodes
-  admin_health_setting: Instelling
   admin_health_address: Adres
-  admin_health_answer: Antwoord
-  admin_health_time: Tijd
   admin_health_addresses: 'Adressen van het grid'
   admin_health_service: Dienst
   admin_health_source: Herkomst

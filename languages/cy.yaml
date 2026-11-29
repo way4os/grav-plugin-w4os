@@ -351,6 +351,20 @@ w4os:
   admin_health_warnings_one: '%d rhybudd'
   admin_health_warnings_other: '%d rhybudd'
   admin_health_none: 'Dim problemau'
+  admin_health_setting: Gosodiad
+  admin_health_value: Gwerth
+  admin_health_expected: Disgwyliedig
+  admin_health_answer: Ateb
+  admin_health_time: Amser
+  admin_health_set: 'Wedi’i osod'
+  admin_health_exists: 'Yn bodoli'
+  admin_health_writable: Ysgrifenadwy
+  admin_health_readable: Darllenadwy
+  admin_health_installed: 'Wedi’i gosod'
+  admin_health_missing: 'Ar goll'
+  admin_health_extension: Estyniad
+  admin_health_path: Llwybr
+  admin_health_instance: Enghraifft
   admin_health_issues_one: '%1$d configuration issue detected, see %2$s.'
   admin_health_issues_other: '%1$d configuration issues detected, see %2$s.'
   site_helpers: Helpers
@@ -1163,25 +1177,9 @@ w4os:
   admin_health_checked: 'gwiriwyd %s'
   admin_health_refresh_failed: 'Ni ellid gwirio eto (%s): mae’r adroddiad hwn o %s.'
   admin_health_not_checked: 'Heb ei wirio eto: %s'
-  admin_health_expected: Disgwyliedig
-  admin_health_value: Gwerth
-  admin_health_set: 'Wedi’i osod'
-  admin_health_state: Cyflwr
-  admin_health_version: Fersiwn
-  admin_health_exists: 'Yn bodoli'
-  admin_health_writable: Ysgrifenadwy
-  admin_health_readable: Darllenadwy
-  admin_health_extension: Estyniad
-  admin_health_path: Llwybr
-  admin_health_instance: Enghraifft
-  admin_health_installed: 'Wedi’i gosod'
-  admin_health_missing: 'Ar goll'
   admin_blocks_no_url: 'Cyfeiriad y helpers heb ei osod'
   admin_shortcodes_menu: 'Codau byr'
-  admin_health_setting: Gosodiad
   admin_health_address: Cyfeiriad
-  admin_health_answer: Ateb
-  admin_health_time: Amser
   admin_health_addresses: 'Cyfeiriadau’r grid'
   admin_health_service: Gwasanaeth
   admin_health_source: Tarddiad
