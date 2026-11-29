@@ -226,6 +226,8 @@
 @container (min-width: 76rem) { .w4os-list .w4os-tier-xxl { display: table-cell; } .w4os-list .w4os-fold-xxl { display: none; } }
 /* The health of the grid: an address broken where it reads (after its / and its .), never a letter a line; what a line answered at
    length or why it could not be checked again on a line under it, across it, close to it */
+/* What each choice of a field is, under it: a line a choice */
+.w4os-admin .w4os-option-help { margin: .25rem 0 0; padding-left: 1.25rem; }
 /* The report of the diagnostics: its sections one under the other, folded under their title, a table in each */
 .w4os-admin .w4os-report { border-top: 1px solid var(--tblr-border-color); }
 .w4os-admin .w4os-report:last-of-type { border-bottom: 1px solid var(--tblr-border-color); margin-bottom: 1rem; }

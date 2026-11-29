@@ -183,8 +183,10 @@ w4os:
   search_register_help_several: 'Je kunt je registreren bij verschillende zoekmachines.'
   search_register_help_prefix: 'Elke regel moet een unieke identificatie hebben die begint met "DATA_SRV_".'
   events_help_fetch: 'URL van de HYPEvents-server, gebruikt om aankomende evenementen op te halen en beschikbaar te maken in de zoekfunctie.'
-  search_help_local: 'Schakel het gebruik van een lokale zoekmachine in, waarmee alleen lokale resultaten worden weergegeven (aanbevolen voor privégrids).'
-  search_help_external: 'Schakel dit uit om een externe zoekmachine zoals 2do Directory te gebruiken, met resultaten van zowel jouw grid als andere openbare grids.'
+  search_intro: 'Search of the places, the events and the classifieds of the grid, from the search window of the viewers.'
+  search_help_local: 'Enable to have this site answer the searches of the viewers, for the regions that register here.'
+  search_help_external: 'Disable to use the search engine of another server, like 2do Directory.'
+  search_help_both: 'Either way, the regions can register on other search engines too, to be found from other grids.'
   search_help_module: 'Zoekfuncties vereisen de installatie van de OpenSimSearch-module op OpenSimulator.'
   search_help_binary: 'Het gebruiksklare binaire bestand OpenSimSearch.Modules.dll is hier te vinden: github.com/way4os/w4os-helpers'
   guide_url: 'URL van de bestemmingsgids'
@@ -228,7 +230,6 @@ w4os:
   tip_search_url: 'Rechtstreeks gebruikt door de simulators'
   tip_guide_source: 'Een URL of een bestand met bestemmingen'
   tip_guide_url: 'De pagina die de viewers tonen'
-  tip_offline_module: 'V1 door de helpers, V2 door Robust'
   tip_offline_url: 'Aangeroepen door de simulators'
   tip_assets_url: 'Waar de afbeeldingen van de wereld worden geleverd'
   motd_welcome: 'Welkom op %1$s, %2$s!'
@@ -503,7 +504,7 @@ w4os:
   setting_login: Login-URI
   setting_login_help: 'Het adres waar de viewers inloggen en waar ze vragen wat het grid over zichzelf zegt (get_grid_info).'
   setting_gatekeeper: Gatekeeper
-  group_links: 'Links naar de plaatsen'
+  group_links: 'Teleport links'
   setting_link_format_browser: 'Links in een webbrowser'
   setting_link_format_browser_help: 'hop:// is het formaat van OpenSimulator, secondlife:// kan een Second Life-viewer openen.'
   setting_link_format_viewer: 'Links in de viewer'
@@ -722,6 +723,8 @@ w4os:
   setting_podex_url: 'Teleport-URL van het wisselkantoor'
   setting_assets_url: 'URL van de webassets-server'
   setting_assets_url_help: 'De webassetserver van het grid wanneer het niet die van de helpers is: hij zet de afbeeldingen van de wereld (JPEG 2000) om voor het web.'
+  offline_intro: 'Handling of Instant Messages sent to an offline avatar.'
+  offline_module_label: Module
   offline_module_v1: 'OfflineMessageModule (kern v1) + helper'
   offline_module_help_v1: 'v1: maakt doorsturen per e-mail mogelijk wanneer de avatar het inschakelt, actief op simulatorniveau (in de OpenSim-configuratie)'
   offline_module_v2: 'Offline Message Module V2 (kern)'

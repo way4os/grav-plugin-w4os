@@ -481,6 +481,8 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_health_problems', fn () => $this->healthProblems()));
         // "3 errors, 5 warnings", or no problem
         $twig->addFunction(new \Twig\TwigFunction('w4os_health_counts', fn (int $errors, int $warnings) => Site::healthCounts($errors, $warnings, fn (string $key, int $count) => $this->site()->translate($key, [$count]))));
+        // "3 errors", "5 warnings": the number by type, a text each
+        $twig->addFunction(new \Twig\TwigFunction('w4os_health_types', fn (int $errors, int $warnings) => \W4OS\Views\HealthReport::byType($errors, $warnings, fn (string $key, array $vars = []) => $this->site()->translate('w4os.'.$key, $vars))));
         $twig->addFunction(new \Twig\TwigFunction('w4os_models_rule', fn () => $this->modelsRule()));
         $twig->addFunction(new \Twig\TwigFunction('w4os_service', fn () => $this->service()));
         $twig->addFunction(new \Twig\TwigFunction('w4os_area', function ($m2) {
@@ -1247,6 +1249,8 @@ class W4osPlugin extends Plugin
         return $made[$type] = [
             'group' => $single ?? 'parts', 'view' => $view, 'changeable' => $view->changeable, 'values' => $merged['values'], 'origins' => $merged['origins'], 'warnings' => $failed,
             'meta' => $single !== null ? (array) ($metas[$single] ?? []) : ['fixed' => $fixed],
+            // What the page is in one sentence, at its top; the points of its help, beside it
+            'intro' => $single !== null && isset($first['intro']) ? (string) $first['intro'] : null,
             'help' => $single !== null ? (array) ($first['description'] ?? []) : [], 'preview' => $single !== null ? ($first['preview'] ?? null) : null,
             'submit' => (string) ($first['submit'] ?? 'action_save'), 'saved' => (string) ($first['saved'] ?? 'settings_saved'),
             'tasks' => $tasks, 'run' => $tasks !== [] && $site->canRunTask(),
@@ -1387,10 +1391,7 @@ class W4osPlugin extends Plugin
             return $none;
         }
         try {
-            // As many of the first ones as the engine says for the notice of the dashboard
-            $shown = (int) (array_column(Site::dashboardPart($this->site()->openApi()->adminOf()['pages'])['notices'], 'rows', 'kind')['health'] ?? 5);
-
-            return Site::healthProblems(Site::healthSaid($this->site()->engine()->health(), $this->said(...)), max(1, $shown)) + ['url' => $this->site()->url('health'), 'trouble' => null];
+            return Site::healthProblems(Site::healthSaid($this->site()->engine()->health(), $this->said(...))) + ['url' => $this->site()->url('health'), 'trouble' => null];
         } catch (\Throwable $e) {
             // The engine that cannot be asked at all: why, for the manager
             return ['trouble' => Site::trouble($e) === null ? null : $this->failureText($e, 'health'), 'url' => $this->site()->url('health')] + $none;

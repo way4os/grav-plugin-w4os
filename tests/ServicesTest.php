@@ -35,7 +35,7 @@ describe('the settings pages of the services of the grid', function () {
         $off = $fields(['provide' => false, 'offlineModule' => 'OfflineMessageModule']);
 
         expect(array_keys(array_diff_key($v1, ['id' => 1])))->toBe(['provide', 'offlineModule', 'path', 'offlineDatabase', 'mailSender'])
-            ->and($v1['offlineModule'])->toMatchArray(['type' => 'select', 'label' => 'w4os.setting_offline_module'])
+            ->and($v1['offlineModule'])->toMatchArray(['type' => 'select', 'label' => 'w4os.offline_module_label'])
             ->and($v1['offlineModule'])->not->toHaveKey('disabled')
             ->and($v1['mailSender'])->toMatchArray(['type' => 'email', 'placeholder' => 'no-reply@example.org'])
             ->and($v1['path']['outerclasses'] ?? '')->not->toContain('w4os-unmet')
@@ -100,6 +100,36 @@ describe('the settings pages of the services of the grid', function () {
 
         expect($render(['view' => $view]))->toContain('<div class="col-12">', '<form id="w4os-service"></form>')
             ->and($render(['error' => 'The grid cannot be reached']))->toContain('alert-danger', 'The grid cannot be reached')->not->toContain('<form');
+    });
+
+    test('says what the page is in one sentence at its top, its points of help beside it; the format of an example with the example', function () use ($render) {
+        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('guide');
+        $view = FormView::of($form, [], null, true, 250);
+        $html = $render(['view' => $view, 'intro' => $form['intro'], 'help' => $form['description'],
+            'meta' => ['examples' => [['label' => 'guide_example', 'description' => ['guide_source_help_file', 'guide_source_help_pipe'], 'text' => 'Section 1']]]]);
+
+        expect($form['intro'])->toBe('guide_help_feature')
+            // One sentence, above the form
+            ->and($html)->toMatch('~<p class="w4os-intro[^"]*">\[w4os.guide_help_feature\]</p>.*<form id="w4os-service">~s')
+            // The points of help beside the form, as a list
+            ->and($html)->toMatch('~<div class="col-lg-4">.*<li>\[w4os.guide_help_places\]</li>~s')
+            // The format of the source with its example, as a list, not at the top
+            ->and($html)->toMatch('~\[w4os.guide_example\]</h3></div>\s*<div class="card-body">\s*<ul[^>]*>\s*<li>\[w4os.guide_source_help_file\]</li>\s*<li>\[w4os.guide_source_help_pipe\]</li>\s*</ul>\s*<pre class="mb-0">Section 1</pre>~')
+            // A page without an introduction: none
+            ->and($render(['view' => $view]))->not->toContain('w4os-intro');
+    });
+
+    test('lists what each choice of a field is, a line a choice, never a paragraph: the module of the offline messages', function () {
+        $t = fn (string $key) => "[".substr($key, 5)."]";
+        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('offline');
+        $fields = Items::fields(FormView::of($form, ['provide' => true], null, true, 250), shown: true, translate: $t);
+
+        expect($fields['offlineModule'])->toMatchArray(['label' => 'w4os.offline_module_label'])
+            ->and($fields['offlineModule'])->not->toHaveKey('help')
+            ->and($fields['offlineModule']['description'])->toBe('<ul class="w4os-option-help"><li><strong>[offline_module_v1]</strong>: [offline_module_help_v1]</li><li><strong>[offline_module_v2]</strong>: [offline_module_help_v2]</li></ul>')
+            // What a choice says is text, never markup
+            ->and(Items::input(['name' => 'x', 'type' => 'select', 'label' => 'l', 'options' => ['a' => 'A'], 'optionDescriptions' => ['a' => 'd']], fn ($key) => '<b>'.$key))
+            ->toMatchArray(['description' => '<ul class="w4os-option-help"><li><strong>&lt;b&gt;w4os.A</strong>: &lt;b&gt;w4os.d</li></ul>']);
     });
 
     test('every page of the engine makes a form: its help of several points said in full, its notes shown, its path on the address of the site', function () {

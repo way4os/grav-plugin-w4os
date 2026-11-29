@@ -1,6 +1,6 @@
 {# The settings of a service of the grid (economy, search, guide, offline messages, web assets), for the managers the contract lets
    read them, as w4os-wp has them: the form as the engine describes it (x-form), as wide as the page, what the options of the grid set
-   shown and unchangeable, its help beside it when it has one; its examples and the lines of the files it needs right after the form,
+   shown and unchangeable, what it is in one sentence at its top, the points of its help beside it when it has some; its examples and the lines of the files it needs right after the form,
    in its column #}
 {% set service = w4os_service() %}
 {% if service.error %}
@@ -8,6 +8,8 @@
 {% elseif service.view %}
     {# A part of the page that could not be read: said, the others shown #}
     {% for warning in service.warnings ?? [] %}<div class="alert alert-warning" role="alert">{{ warning|w4os_notice }}</div>{% endfor %}
+    {# What the page is, in one sentence #}
+    {% if service.intro ?? false %}<p class="w4os-intro text-secondary">{{ ('w4os.' ~ service.intro)|t }}</p>{% endif %}
     <div class="row row-cards">
         <div class="{{ service.help or service.tasks ? 'col-lg-8' : 'col-12' }}">
             <div class="card">
@@ -19,7 +21,13 @@
             {% for example in service.meta.examples ?? [] %}
                 <div class="card mt-3">
                     <div class="card-header"><h3 class="card-title">{{ ('w4os.' ~ example.label)|t }}</h3></div>
-                    <div class="card-body"><pre class="mb-0">{{ example.text }}</pre></div>
+                    <div class="card-body">
+                        {# What its format is, with it #}
+                        {% if example.description ?? [] %}<ul class="text-secondary">
+                            {% for key in example.description %}<li>{{ ('w4os.' ~ key)|t }}</li>{% endfor %}
+                        </ul>{% endif %}
+                        <pre class="mb-0">{{ example.text }}</pre>
+                    </div>
                 </div>
             {% endfor %}
             {# The lines of the files of the grid the page needs, for the values saved: one block for each file, its name before it #}

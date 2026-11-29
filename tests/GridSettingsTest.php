@@ -33,6 +33,9 @@ describe('the settings of the grid and of its avatars', function () {
 
         expect($fields['groups']['type'])->toBe('tabs')
             ->and(array_keys($tabs))->toBe(['grid', 'robust', 'services', 'avatars', 'links'])
+            // The form of the grid whole; a page of the admin shows the sections the engine says for it (the teleport links, under the site)
+            ->and(Site::settingPage((new Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'], ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]))->toBe('settings_links')
+            ->and(Site::ADMIN_PAGES['settings_links'])->toMatchArray(['label' => 'w4os.group_links', 'parent' => 'site'])
             ->and($tabs['grid']['title'])->toBe('w4os.group_grid_info')
             ->and(array_keys($tabs['robust']['fields']))->toContain('gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort')
             ->and($tabs['robust']['fields']['database'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_robust_database'])

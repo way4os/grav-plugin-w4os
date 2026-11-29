@@ -183,8 +183,10 @@ w4os:
   search_register_help_several: 'Gelli di gofrestru gyda sawl peiriant chwilio.'
   search_register_help_prefix: 'Rhaid i bob llinell fod â dynodwr unigryw yn dechrau gyda "DATA_SRV_"'
   events_help_fetch: "URL gweinydd HYPEvents, a ddefnyddir i nôl digwyddiadau sydd i ddod a'u gwneud ar gael yn y chwiliad."
-  search_help_local: 'Galluoga i ddefnyddio peiriant chwilio lleol, gyda chanlyniadau lleol yn unig (argymhellir ar gyfer gridiau preifat).'
-  search_help_external: 'Analluoga i ddefnyddio peiriant chwilio allanol fel 2do Directory, gyda chanlyniadau o dy grid di ac o gridiau cyhoeddus eraill.'
+  search_intro: 'Search of the places, the events and the classifieds of the grid, from the search window of the viewers.'
+  search_help_local: 'Enable to have this site answer the searches of the viewers, for the regions that register here.'
+  search_help_external: 'Disable to use the search engine of another server, like 2do Directory.'
+  search_help_both: 'Either way, the regions can register on other search engines too, to be found from other grids.'
   search_help_module: 'Mae nodweddion chwilio yn gofyn am osod y modiwl OpenSimSearch ar OpenSimulator.'
   search_help_binary: "Gellir dod o hyd i'r deuaidd OpenSimSearch.Modules.dll parod i'w ddefnyddio yma: github.com/way4os/w4os-helpers"
   guide_url: 'URL y Canllaw Cyrchfannau'
@@ -228,7 +230,6 @@ w4os:
   tip_search_url: "Yn cael ei defnyddio'n uniongyrchol gan yr efelychwyr"
   tip_guide_source: 'URL neu ffeil o gyrchfannau'
   tip_guide_url: "Y dudalen y mae'r viewers yn ei dangos"
-  tip_offline_module: 'V1 gan yr helpers, V2 gan Robust'
   tip_offline_url: 'Yn cael ei galw gan yr efelychwyr'
   tip_assets_url: "Lle mae lluniau'r byd yn cael eu gweini"
   motd_welcome: 'Croeso i %1$s, %2$s!'
@@ -503,7 +504,7 @@ w4os:
   setting_login: 'URI mewngofnodi'
   setting_login_help: "Y cyfeiriad y mae'r viewers yn mewngofnodi iddo ac yn gofyn iddo beth mae'r grid yn ei ddweud amdano'i hun (get_grid_info)."
   setting_gatekeeper: Gatekeeper
-  group_links: "Dolenni i'r lleoedd"
+  group_links: 'Teleport links'
   setting_link_format_browser: 'Dolenni mewn porwr gwe'
   setting_link_format_browser_help: 'hop:// yw fformat OpenSimulator, gall secondlife:// agor viewer Second Life.'
   setting_link_format_viewer: 'Dolenni yn y viewer'
@@ -722,6 +723,8 @@ w4os:
   setting_podex_url: 'URL teleportio i’r gyfnewidfa'
   setting_assets_url: 'URL y gweinydd asedau gwe'
   setting_assets_url_help: "Gweinydd asedau gwe'r grid pan nad yw'n un yr helpers: mae'n trosi lluniau'r byd (JPEG 2000) ar gyfer y we."
+  offline_intro: 'Handling of Instant Messages sent to an offline avatar.'
+  offline_module_label: Module
   offline_module_v1: 'OfflineMessageModule (craidd v1) + helper'
   offline_module_help_v1: 'v1: yn caniatáu anfon ymlaen drwy e-bost pan fydd yr avatar yn ei alluogi, yn weithredol ar lefel yr efelychydd (yng nghyfluniad OpenSim)'
   offline_module_v2: 'Offline Message Module V2 (craidd)'

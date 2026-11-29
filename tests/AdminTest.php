@@ -15,13 +15,13 @@ describe('admin', function () {
     });
 
     test('has its sections in their order, the grid first, each with its icon of Tabler', function () {
-        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_helpers', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'shortcodes', 'health'])
+        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_helpers', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'settings_links', 'shortcodes', 'health'])
             ->and(array_column(Site::ADMIN_PAGES, 'icon'))->each->toStartWith('ti ti-')
             ->and(array_keys(Site::ADMIN_GROUPS))->toBe(['services', 'site'])
             // Services a heading (services with nothing in common), the site an entry: its settings, its shortcodes, then the pages of
             // Grav's admin (added by adminMenu()); the health last, an entry of its own
             ->and(Site::ADMIN_GROUPS['services']['heading'])->toBeTrue()
-            ->and(array_keys(array_filter(Site::ADMIN_PAGES, fn (array $page) => ($page['parent'] ?? null) === 'site')))->toBe(['settings', 'shortcodes'])
+            ->and(array_keys(array_filter(Site::ADMIN_PAGES, fn (array $page) => ($page['parent'] ?? null) === 'site')))->toBe(['settings', 'settings_links', 'shortcodes'])
             ->and(Site::ADMIN_PAGES['health'])->not->toHaveKey('parent')
             ->and(array_key_last(Site::ADMIN_PAGES))->toBe('health');
     });
@@ -75,7 +75,7 @@ describe('the dashboard of the admin', function () {
 
         expect(array_column($dashboard['cards'], 'kind'))->toBe(['block', 'block', 'count', 'count', 'counts', 'rows'])
             ->and(array_column($dashboard['cards'], 'title'))->toBe(['dashboard_grid_info', 'dashboard_grid_status', 'regions_title', 'simulators_title', 'manage_title', 'recent_avatars'])
-            ->and($dashboard['notices'])->toBe([['kind' => 'health', 'rows' => 5, 'link' => 'admin_health_link']])
+            ->and($dashboard['notices'])->toBe([['kind' => 'health', 'link' => 'admin_health_link']])
             // The page of the plugin has none of its own
             ->and($header)->not->toHaveKey('w4os_cards')->not->toHaveKey('w4os_blocks')
             // A list of the engine is on a page of the plugin, an item of it on another
@@ -94,15 +94,18 @@ describe('the admin the engine says', function () {
         $parents = array_column(array_filter($items, fn (array $item) => isset($item['parent'])), 'parent', 'type');
 
         expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars',
-            'settings_helpers', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'shortcodes', 'health'])
+            'settings_helpers', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings_links', 'shortcodes', 'health'])
             // The order and the parents of the pages are the engine's: the table of the plugin (its icons, the menu of the site) says the same
             ->and(array_values(array_diff(array_keys(Site::ADMIN_PAGES), ['settings'])))->toBe(array_column($items, 'type'))
             ->and($parents)->toBe(array_filter(array_map(fn (array $page) => $page['parent'] ?? null, array_diff_key(Site::ADMIN_PAGES, ['settings' => 1]))))
             ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
                 'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
-                'shortcodes' => 'site'])
+                'settings_links' => 'site', 'shortcodes' => 'site'])
             // An entry is named as its page; how the first one under a parent is named is the menu's own (menuTree())
             ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title'])
+            // The settings of the avatars are Settings, under Avatars; how the teleport links are written, under the site
+            ->and(array_column($items, null, 'type')['settings_avatars'])->toBe(['type' => 'settings_avatars', 'label' => 'admin_settings', 'parent' => 'manage'])
+            ->and(array_column($items, null, 'type')['settings_links'])->toBe(['type' => 'settings_links', 'label' => 'group_links', 'parent' => 'site'])
             ->and(array_column($items, null, 'type')['settings_grid'])->toBe(['type' => 'settings_grid', 'label' => 'settings_menu_grid'])
             ->and(array_column($items, null, 'type')['settings_helpers'])->toBe(['type' => 'settings_helpers', 'label' => 'site_helpers', 'parent' => 'services'])
             // A page that shows nothing itself is a section of the menu, under the label the engine has for it
@@ -121,7 +124,7 @@ describe('the admin the engine says', function () {
             ->and($sections)->toBe([])
             ->and(array_column($settings, 'parent', 'type')['settings_map'])->toBe('regions')
             ->and($over['regions'])->toBe(['label' => 'regions_title'])
-            ->and(array_keys($over))->toBe(['regions', 'avatars', 'services']);
+            ->and(array_keys($over))->toBe(['regions', 'avatars', 'services', 'site']);
     });
 
     test('puts the pages of the plugin alone around the ones the engine says for the site, before the health when it says none', function () {
@@ -154,7 +157,8 @@ describe('a page of the admin that shows several parts', function () {
     test('shows the parts of its place, as the engine says them: forms of settings and of the site, none for a list', function () use ($contract) {
         $pages = $contract()->adminOf()['pages'];
 
-        expect(Site::partsAt($pages, 'settings_grid'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]])
+        expect(Site::partsAt($pages, 'settings_grid'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']]])
+            ->and(Site::partsAt($pages, 'settings_links'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]])
             ->and(Site::partsAt($pages, 'settings_connection'))->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
             ->and(Site::partsAt($pages, 'settings_helpers'))->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
             ->and(array_column(Site::partsAt($pages, 'settings_avatars'), 'kind'))->toBe(['settings', 'settings', 'site'])
@@ -186,7 +190,7 @@ describe('a page of the admin that shows several parts', function () {
     test('is drawn as any form of the plugin, for each tab the engine says: its fields, the conditions of the connection, what was typed read back', function () use ($contract) {
         $pages = $contract()->adminOf()['pages'];
         $translate = fn (string $key) => $key;
-        foreach (['settings_grid', 'settings_connection', 'settings_helpers', 'settings_avatars'] as $type) {
+        foreach (['settings_grid', 'settings_connection', 'settings_helpers', 'settings_avatars', 'settings_links'] as $type) {
             $read = [];
             foreach (Site::partsAt($pages, $type) as $part) {
                 $read[] = $part['kind'] === 'site'
@@ -207,8 +211,9 @@ describe('a page of the admin that shows several parts', function () {
         ])['origins']);
 
         expect($fields)->toContain('site_engine', 'site_apiKey', 'site_database', 'gridServerUri', 'consolePass')
-            // The grid form of the tab Grid has its sections Grid and Links only: its Robust is with the connection
-            ->and($drawn['settings_grid'][1])->toContain('gridName', 'linkFormatBrowser')->not->toContain('gridServerUri')
+            // The page Grid has the section Grid of the form of the grid only: its Robust is with the connection, its links with the site
+            ->and($drawn['settings_grid'][1])->toContain('gridName')->not->toContain('gridServerUri')->not->toContain('linkFormatBrowser')
+            ->and($drawn['settings_links'][1])->toContain('linkFormatBrowser', 'linkFormatViewer')->not->toContain('gridName')
             ->and($drawn['settings_avatars'][1])->toContain('webProfileUrl', 'site_adminLevel', 'site_sendMail')
             ->and(json_encode($conditions))->toContain('site_engine')
             ->and($changes['site']['engine'] ?? null)->toBe('bundled')

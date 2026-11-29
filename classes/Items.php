@@ -390,6 +390,18 @@ final class Items
     private static function help(array $field, ?\Closure $translate): ?string
     {
         $keys = array_values(array_filter(array_map('strval', (array) ($field['description'] ?? [])), fn (string $key) => $key !== ''));
+        // What each of its choices is, as a list: a line a choice, its name then what it is
+        $choices = $translate === null ? [] : (array) ($field['optionDescriptions'] ?? []);
+        if ($choices !== []) {
+            $lines = [];
+            foreach ($choices as $value => $key) {
+                $name = isset($field['options'][$value]) ? $translate('w4os.'.$field['options'][$value]) : (string) $value;
+                $lines[] = '<li><strong>'.htmlspecialchars($name).'</strong>: '.htmlspecialchars($translate('w4os.'.$key)).'</li>';
+            }
+            $before = $keys === [] ? '' : htmlspecialchars(implode(' ', array_map(fn (string $key) => $translate('w4os.'.$key), $keys)));
+
+            return $before.'<ul class="w4os-option-help">'.implode('', $lines).'</ul>';
+        }
         if ($keys === []) {
             return null;
         }

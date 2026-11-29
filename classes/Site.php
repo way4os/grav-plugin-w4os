@@ -1278,7 +1278,7 @@ final class Site
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_offline' => '/offline',
-        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_map' => '/regions/map',
+        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -1666,6 +1666,7 @@ final class Site
             'register_closed' => 'w4os.site_register_closed_title',
             'settings_connection' => 'w4os.admin_connection',
             'settings_helpers' => 'w4os.site_helpers',
+            'settings_links' => 'w4os.group_links',
             default => self::serviceGroup($type) !== null ? 'w4os.'.$type : 'w4os.'.$type.'_title',
         };
     }
@@ -2167,6 +2168,7 @@ final class Site
         'settings_offline' => ['label' => 'w4os.settings_menu_offline', 'icon' => 'ti ti-mail', 'parent' => 'services'],
         'settings_assets' => ['label' => 'w4os.settings_menu_assets', 'icon' => 'ti ti-photo', 'parent' => 'services'],
         'settings' => ['label' => 'w4os.admin_site_settings', 'icon' => 'ti ti-settings', 'parent' => 'site'],
+        'settings_links' => ['label' => 'w4os.group_links', 'icon' => 'ti ti-link', 'parent' => 'site'],
         'shortcodes' => ['label' => 'w4os.admin_shortcodes_menu', 'icon' => 'ti ti-code', 'parent' => 'site'],
         'health' => ['label' => 'w4os.admin_health', 'icon' => 'ti ti-heartbeat'],
     ];
@@ -2239,7 +2241,7 @@ final class Site
         'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',
         'services/helpers' => 'settings_helpers', 'services/search' => 'settings_search', 'services/guide' => 'settings_guide',
         'services/economy' => 'settings_economy', 'services/offline' => 'settings_offline', 'services/assets' => 'settings_assets',
-        'site/shortcodes' => 'shortcodes',
+        'site/links' => 'settings_links', 'site/shortcodes' => 'shortcodes',
         'health' => 'health',
     ];
 

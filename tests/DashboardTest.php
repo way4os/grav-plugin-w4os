@@ -73,7 +73,7 @@ describe('the dashboard', function () {
         expect($html)->toContain('<p class="empty-title">[w4os.no_avatars]</p>');
     });
 
-    test('says the problems the health of the grid found as a notice: how many, each on a line of a list with what it answered, a link named as the diagnostics page', function () {
+    test('says the problems the health of the grid found as a notice: how many of each type, a line a type, then a link named as the diagnostics page; never each problem', function () {
         $health = ['level' => 'error', 'groups' => [
             ['file' => 'Robust.HG.ini', 'rows' => [['label' => 'LoginURI', 'level' => 'ok'], ['label' => 'SRV_ProfileServerURI', 'level' => 'error', 'status' => '404 Not Found']]],
             ['file' => 'PHP', 'rows' => [['label' => 'imagick JPEG 2000', 'level' => 'error'], ['label' => 'intl', 'level' => 'slow']]],
@@ -86,6 +86,7 @@ describe('the dashboard', function () {
         $twig->addFunction(new TwigFunction('w4os_dashboard', fn () => []));
         $twig->addFunction(new TwigFunction('w4os_health_problems', fn () => $problems + ['url' => '/w4os/health']));
         $twig->addFunction(new TwigFunction('w4os_health_counts', fn (int $errors, int $warnings) => Site::healthCounts($errors, $warnings, fn (string $key, int $count) => "[$key:$count]")));
+        $twig->addFunction(new TwigFunction('w4os_health_types', fn (int $errors, int $warnings) => W4OS\Views\HealthReport::byType($errors, $warnings, fn (string $key, array $vars = []) => "[w4os.$key:".($vars[0] ?? '').']')));
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => ''));
         $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => $args ? "[$key:".implode('|', $args).']' : "[$key]"));
         $twig->addFilter(new TwigFilter('w4os_date', fn ($value) => (string) $value));
@@ -98,9 +99,10 @@ describe('the dashboard', function () {
             ->and(Site::healthProblems(['level' => 'ok', 'groups' => []]))->toMatchArray(['count' => 0, 'warnings' => 0])
             // Warnings only: their labels, orange
             ->and(Site::healthProblems(['groups' => [['rows' => [['label' => 'intl', 'level' => 'slow'], ['label' => 'gd', 'level' => 'warning']]]]]))->toMatchArray(['count' => 0, 'warnings' => 2, 'labels' => ['intl', 'gd']])
-            ->and($html)->toContain('alert-danger', '[w4os.admin_health_errors_other:2], [w4os.admin_health_warnings_one:1]', 'href="&#x2F;w4os&#x2F;health"')
-            // A list, a problem a line: its name, then what it answered when it answered something
-            ->and($html)->toMatch('~<ul[^>]*>\s*<li><code>SRV_ProfileServerURI</code>: 404 Not Found</li>\s*<li><code>imagick JPEG 2000</code></li>\s*<li><code>intl</code></li>\s*</ul>~')
+            ->and($html)->toContain('alert-danger', 'href="&#x2F;w4os&#x2F;health"')
+            // The number by type, a line a type; no problem is named: they are on the diagnostics page
+            ->and($html)->toMatch('~<ul[^>]*>\s*<li>\[w4os.admin_health_errors_other:2\]</li>\s*<li>\[w4os.admin_health_warnings_one:1\]</li>\s*</ul>~')
+            ->and($html)->not->toContain('SRV_ProfileServerURI')->not->toContain('404 Not Found')
             ->and($html)->toContain('>[w4os.admin_health_link]</a>')
             // As many as the engine says for the notice, the rest said by a last line
             ->and(Site::healthProblems($health, 1))->toMatchArray(['count' => 2, 'labels' => ['SRV_ProfileServerURI']])
