@@ -340,6 +340,18 @@ w4os:
   menu_admin: Administração
   menu_account: 'Meu avatar'
   dashboard_title: Painel
+  action_filter: Filter
+  admin_menu_list: Lista
+  list_not_described: 'The engine does not describe this list.'
+  settings_not_described: 'The engine does not describe these settings.'
+  settings_need_api: "Not available with a database connection: these settings are in the .ini files of the grid.\nSwitch to an Engine API connection to edit them here."
+  admin_connection_settings: 'Connection settings'
+  site_connected: 'Connected to %1$s (%2$s).'
+  site_not_connected: 'The site is not connected to a grid yet.'
+  site_connect: 'Connect it'
+  site_needs_pdo_mysql: 'A database connection requires the PHP extension pdo_mysql, missing on this server.'
+  admin_health_check: 'Verificar de novo'
+  admin_health_checked: 'verificado %s'
   admin_settings: Settings
   admin_connection: Connection
   admin_site: Site
@@ -1175,7 +1187,6 @@ w4os:
   admin_route_help: 'A rota das páginas de administração do grid e do site, nunca sob a do admin do Grav'
   admin_route_welcome: 'Página de boas-vindas do viewer, antes do login'
   admin_route_password: 'Página de senha esquecida, como o viewer a indica'
-  admin_menu_list: Lista
   admin_avatar_created: 'O avatar %s foi criado.'
   admin_search_parcels: 'Nome do lote'
   admin_no_parcels: 'Nenhum lote'
@@ -1184,8 +1195,6 @@ w4os:
   admin_shortcode_guest_help: 'Seu texto só para os visitantes, não para um avatar conectado'
   admin_shortcode_register_help: 'Seu texto só quando o site tem sua página de cadastro'
   admin_shortcode_slogan_help: 'O slogan do site'
-  admin_health_check: 'Verificar de novo'
-  admin_health_checked: 'verificado %s'
   admin_health_refresh_failed: 'A verificação não pôde ser refeita (%s): este relatório é de %s.'
   admin_health_not_checked: 'Não verificado de novo: %s'
   admin_blocks_no_url: 'Endereço dos helpers não definido'

@@ -340,6 +340,18 @@ w4os:
   menu_admin: Admin
   menu_account: 'My avatar'
   dashboard_title: Dashboard
+  action_filter: Filter
+  admin_menu_list: List
+  list_not_described: 'The engine does not describe this list.'
+  settings_not_described: 'The engine does not describe these settings.'
+  settings_need_api: "Not available with a database connection: these settings are in the .ini files of the grid.\nSwitch to an Engine API connection to edit them here."
+  admin_connection_settings: 'Connection settings'
+  site_connected: 'Connected to %1$s (%2$s).'
+  site_not_connected: 'The site is not connected to a grid yet.'
+  site_connect: 'Connect it'
+  site_needs_pdo_mysql: 'A database connection requires the PHP extension pdo_mysql, missing on this server.'
+  admin_health_check: 'Check again'
+  admin_health_checked: 'checked %s'
   admin_settings: Settings
   admin_connection: Connection
   admin_site: Site
@@ -1175,7 +1187,6 @@ w4os:
   admin_route_help: 'The route of the admin pages of the grid and of the site, never under the route of Grav’s admin'
   admin_route_welcome: 'Welcome page of the viewer, before the login'
   admin_route_password: 'Lost password page, as the viewer gives it'
-  admin_menu_list: List
   admin_avatar_created: 'The avatar %s is created.'
   admin_search_parcels: 'Parcel name'
   admin_no_parcels: 'No parcel'
@@ -1184,8 +1195,6 @@ w4os:
   admin_shortcode_guest_help: 'Its text for the visitors only, not for an avatar signed in'
   admin_shortcode_register_help: 'Its text only when the site has its registration page'
   admin_shortcode_slogan_help: 'The slogan of the site'
-  admin_health_check: 'Check again'
-  admin_health_checked: 'checked %s'
   admin_health_refresh_failed: 'The check could not be run again (%s): this report is from %s.'
   admin_health_not_checked: 'Not checked again: %s'
   admin_blocks_no_url: 'Helpers address not set'
