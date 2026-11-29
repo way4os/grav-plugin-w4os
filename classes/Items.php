@@ -101,7 +101,7 @@ final class Items
      */
     public static function account(array $form, ?\Closure $translate = null): array
     {
-        return array_diff_key(self::fields(FormView::of($form, [], null, true, PHP_INT_MAX), false, $translate), ['id' => 1]);
+        return array_diff_key(self::fields(FormView::filled($form), false, $translate), ['id' => 1]);
     }
 
     /**
