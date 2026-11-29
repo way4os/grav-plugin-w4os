@@ -684,6 +684,9 @@ w4os:
   registration_open: 'Ar agor'
   registration_closed: 'Ar gau'
   setting_register_help: 'Dolen i gofrestru afatar.'
+  setting_register_default: 'Left empty, the site shows the registration where its profiles are.'
+  site_login_page: 'Login page'
+  site_login_page_help: 'The page of the site where a visitor signs in. Left empty, the page of the profiles.'
   setting_help: Cymorth
   setting_help_help: 'Dolen i dudalen gymorth ar dy wefan.'
   setting_password: 'Adferiad cyfrinair'

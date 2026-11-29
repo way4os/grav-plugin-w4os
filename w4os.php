@@ -459,6 +459,8 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_avatar_of', fn (string $uuid) => $this->avatarOf($uuid)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_count', fn (string $key, int $n) => $this->site()->count($key, $n)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_route', fn (string $type) => $this->site()->routes()[$type] ?? null));
+        // The links of the page of a form of an account to the other forms, as the engine says them (x-account)
+        $twig->addFunction(new \Twig\TwigFunction('w4os_account_links', fn (string $form) => $this->accountLinks($form)));
         // A link of the site for the page shown: its base, the language of the visitor, never a prefix twice (the engine's Url::build())
         $twig->addFunction(new \Twig\TwigFunction('w4os_url', fn (?string $target, array $args = []) => $this->site()->links()->build((string) $target, $args)));
         // A link of the site by its kind (plain, more, button, primary: W4OS\Views\Link), its address built for the page shown
@@ -860,7 +862,7 @@ class W4osPlugin extends Plugin
                 $bases = (string) ($service['meta']['service']['prefix'] ?? '')
                     ?: ['site' => $site, 'helpers' => rtrim((string) ($service['meta']['service']['helpers'] ?? '') ?: "$site/helpers", '/')];
                 // The pages of the site, for an address of the grid that is one of them
-                $pages = array_filter($service['view']->fields, fn (array $field) => ($field['type'] ?? '') === 'web-address') === [] ? []
+                $pages = array_filter($service['view']->fields, fn (array $field) => in_array($field['type'] ?? '', ['web-address', 'page'], true)) === [] ? []
                     : Site::pageChoices($this->grav['pages']->all()->routable()->published(), (string) $this->grav['uri']->rootUrl(true), $this->servedTitles());
                 $this->viewForm($form, $service['view'], true, $bases, (array) ($service['meta']['fixed'] ?? []), $pages);
                 $form->set('buttons', $service['changeable'] ? array_map(fn (array $button) => ['value' => 'w4os.'.$service['submit']] + $button, (array) $form->get('buttons')) : []);
@@ -1592,6 +1594,26 @@ class W4osPlugin extends Plugin
         }
 
         return $titles;
+    }
+
+    /**
+     * The links of the page of a form of an account (signIn, register, forgot, reset) to the other forms, as the engine says them:
+     * the registration while the grid takes new avatars, the sign-in when nobody is signed in; each at the page the site has for it.
+     *
+     * @return list<array{url: string, label: string, intro: ?string}>
+     */
+    private function accountLinks(string $name): array
+    {
+        $site = $this->site();
+        $form = \W4OS\Views\AccountForm::of($site->openApi(), $name);
+        if ($form === null) {
+            return [];
+        }
+        $routes = $site->routes();
+        $login = Site::loginRoute((string) ($site->config()['login_page'] ?? ''), (string) $this->grav['uri']->rootUrl(true), (string) $this->grav['config']->get('plugins.login.route', '/login'));
+
+        return Site::accountLinks($form, ['guest' => ! ($this->grav['user']->authenticated ?? false), 'open' => isset($routes['register'])],
+            ['signIn' => $login, 'register' => $routes['register'] ?? null, 'forgot' => $routes['forgot'] ?? null]);
     }
 
     /** The link of the terms page of the registration. */

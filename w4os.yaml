@@ -59,6 +59,8 @@ register:
   confirm_email: true
   # A page of the site the visitor must agree to (terms of service), as its route; empty for none
   terms: ''
+# The page where a visitor signs in, as its address, chosen on the settings of the avatars; empty: the page of the Login plugin
+login_page: ''
 # The admin pages open from this user level of the grid, one of the engine's (0, 1, 100, 150, 200, 250); each page, action and
 # field then asks its own level, the engine's (README: Who manages the grid on the site)
 admin_level: 100

@@ -3,6 +3,6 @@
    with `route_forgot: false` in its settings. #}
 {% set routes = config.plugins.w4os.routes %}
 <p class="w4os-login-links">
-    {% if w4os_route('register') %}{{ w4os_link(w4os_route('register'), 'w4os.register'|t) }}<span aria-hidden="true"> – </span>{% endif %}
-    {{ w4os_link(routes.forgot, 'w4os.forgot_title'|t) }}
+    {# The other forms the sign-in leads to, as the engine says them: the registration while it is open, the forgotten password #}
+    {% for link in w4os_account_links('signIn') %}{{ w4os_link(link.url, link.label|t) }}{% if not loop.last %}<span aria-hidden="true"> – </span>{% endif %}{% endfor %}
 </p>

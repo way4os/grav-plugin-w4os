@@ -250,3 +250,46 @@ describe('account', function () {
             ->and($emperor)->toBe('w4os.error_role_unknown');
     });
 });
+
+describe('the pages of an account', function () {
+    $routes = ['signIn' => '/login', 'register' => '/register', 'forgot' => '/forgot_password'];
+
+    test('lead to each other by the links the engine says: one form a page, the registration only while it is open, the sign-in only when nobody is signed in', function () use ($routes) {
+        expect(W4OS\Grav\Site::accountLinks(accountForm('signIn'), ['guest' => true, 'open' => true], $routes))
+            ->toBe([['url' => '/register', 'label' => 'w4os.register', 'intro' => null], ['url' => '/forgot_password', 'label' => 'w4os.forgot_title', 'intro' => null]])
+            ->and(W4OS\Grav\Site::accountLinks(accountForm('signIn'), ['guest' => true, 'open' => false], ['register' => null] + $routes))
+            ->toBe([['url' => '/forgot_password', 'label' => 'w4os.forgot_title', 'intro' => null]])
+            ->and(W4OS\Grav\Site::accountLinks(accountForm('register'), ['guest' => true], $routes))->toBe([['url' => '/login', 'label' => 'w4os.log_in', 'intro' => 'w4os.have_avatar']])
+            ->and(W4OS\Grav\Site::accountLinks(accountForm('register'), ['guest' => false], $routes))->toBe([])
+            ->and(W4OS\Grav\Site::accountLinks(accountForm('forgot'), [], $routes))->toBe([['url' => '/login', 'label' => 'w4os.log_in', 'intro' => null]])
+            ->and(W4OS\Grav\Site::accountLinks(accountForm('reset'), [], $routes))->toBe([['url' => '/forgot_password', 'label' => 'w4os.forgot_title', 'intro' => null]]);
+        foreach (['register' => 'register', 'forgot' => 'forgot', 'reset' => 'reset', 'login-links' => 'signIn'] as $template => $form) {
+            expect((string) file_get_contents(dirname(__DIR__)."/templates/w4os/$template.html.twig"))->toContain("w4os_account_links('$form')")->not->toContain('config.plugins.login.route');
+        }
+    });
+
+    test('have the sign-in where the site chose it: a page of the site, else the page of the Login plugin', function () {
+        expect(W4OS\Grav\Site::loginRoute('', 'https://example.org', '/login'))->toBe('/login')
+            ->and(W4OS\Grav\Site::loginRoute('https://example.org/profile', 'https://example.org/', '/login'))->toBe('/profile')
+            ->and(W4OS\Grav\Site::loginRoute('/members/', 'https://example.org', '/login'))->toBe('/members')
+            // A page of another site is no page of this one
+            ->and(W4OS\Grav\Site::loginRoute('https://other.example.org/login', 'https://example.org', '/signin'))->toBe('/signin')
+            ->and(W4OS\Grav\Site::SITE_SETTINGS['loginPage'])->toBe('login_page')
+            ->and(W4OS\Grav\Site::siteValues(['login_page' => 'https://example.org/profile'])['loginPage'])->toBe('https://example.org/profile');
+    });
+
+    test('have their settings with the avatars: the login page a page of the site to choose, the registration page a page or a custom URL', function () {
+        $contract = new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document());
+        $pages = ['https://example.org/profile' => 'Avatar profile (/profile)'];
+        $site = W4OS\Views\Contract::sections($contract->siteFormOf(), ['avatars']);
+        $fields = W4OS\Grav\Items::fields(W4OS\Views\FormView::of($site, ['loginPage' => 'https://example.org/members'], null, true, 250), shown: true, pages: $pages);
+        $avatars = W4OS\Grav\Items::fields(W4OS\Views\FormView::of($contract->settingsOf('avatars'), ['registration' => 'open', 'registerPage' => ['way' => '', 'url' => '', 'path' => '', 'base' => '']], null, true, 250), shown: true, pages: $pages);
+
+        expect($fields['loginPage'])->toMatchArray(['type' => 'select', 'label' => 'w4os.site_login_page'])
+            // The page chosen before is kept when it is none of the pages now
+            ->and($fields['loginPage']['options'])->toBe(['' => '', 'https://example.org/profile' => 'Avatar profile (/profile)', 'https://example.org/members' => 'https://example.org/members'])
+            ->and($avatars['registerPage'])->toMatchArray(['type' => 'fieldset', 'classes' => 'w4os-web-address', 'label' => 'w4os.setting_register'])
+            // The helpers have no registration page
+            ->and(array_keys($avatars['registerPage']['fields']))->toBe(['registerPage.way', 'registerPage.page', 'registerPage.url']);
+    });
+});

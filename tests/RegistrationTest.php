@@ -14,7 +14,9 @@ describe('registration', function () {
             // Its links follow the route (the menu, the login form, the [w4os-register] texts of the pages)
             ->and($plugin)->toContain("\$handlers->add('w4os-register', fn (\$shortcode) => isset(\$this->site()->routes()['register'])")
             ->and((string) file_get_contents(dirname(__DIR__).'/templates/w4os/user-menu.html.twig'))->toContain("{% if w4os_route('register') %}")
-            ->and((string) file_get_contents(dirname(__DIR__).'/templates/w4os/login-links.html.twig'))->toContain("{% if w4os_route('register') %}")
+            // The link under the login form is one of the links the engine says, shown only while the registration is open
+            ->and((string) file_get_contents(dirname(__DIR__).'/templates/w4os/login-links.html.twig'))->toContain("w4os_account_links('signIn')")
+            ->and($plugin)->toContain("'open' => isset(\$routes['register'])")
             // The admin's own creation of avatars has a route of its own
             ->and(Site::ADMIN_ROUTES)->toHaveKey('new');
     });

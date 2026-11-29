@@ -73,6 +73,11 @@ final class Items
             } else {
                 continue;
             }
+            // A page of the site: the pages to choose from, the one chosen kept when it is none of them; none chosen is its default
+            if (($field['type'] ?? '') === 'page') {
+                $chosen = rtrim((string) ($view->item[$field['name']] ?? ''), '/');
+                $groups[$field['group']][$field['name']]['options'] = ['' => ''] + $pages + ($chosen === '' || isset($pages[$chosen]) ? [] : [$chosen => $chosen]);
+            }
             // The address of a page for people: the pages of the site to choose from, the base of the helpers its path is under
             ($field['type'] ?? '') === 'web-address' && $groups[$field['group']][$field['name']] = self::withPages(
                 $groups[$field['group']][$field['name']], (string) $field['name'], (array) ($view->item[$field['name']] ?? []), $pages);
@@ -403,6 +408,8 @@ final class Items
             'url' => ['type' => 'url'],
             'email' => ['type' => 'email'],
             'avatar' => ['type' => 'w4os_avatar'],
+            // A page of the site, chosen among its pages (fields() gives them)
+            'page' => ['type' => 'select', 'options' => ['' => '']],
             default => ['type' => 'text'],
         };
         // The avatar models to choose from, as pictures (the choice of a new avatar), none for the default outfit

@@ -684,6 +684,9 @@ w4os:
   registration_open: Aperta
   registration_closed: Chiusa
   setting_register_help: 'Link alla registrazione di un avatar.'
+  setting_register_default: 'Left empty, the site shows the registration where its profiles are.'
+  site_login_page: 'Login page'
+  site_login_page_help: 'The page of the site where a visitor signs in. Left empty, the page of the profiles.'
   setting_help: Aiuto
   setting_help_help: 'Link a una pagina di aiuto sul tuo sito web.'
   setting_password: 'Recupero password'

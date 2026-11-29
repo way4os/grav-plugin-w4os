@@ -1145,6 +1145,45 @@ final class Site
     public const SITE_PAGES_FILE = 'user-data://w4os/site-pages.json';
 
     /**
+     * The route of the page where a visitor signs in: the page the site chose for it (its setting `login_page`, an address of the
+     * site), else the one of the Login plugin.
+     *
+     * @param string $chosen the address of the page chosen, empty for none
+     * @param string $base the address of the site
+     * @param string $default the route of the Login plugin
+     */
+    public static function loginRoute(string $chosen, string $base, string $default): string
+    {
+        $chosen = trim($chosen);
+        $base = rtrim($base, '/');
+        if ($chosen !== '' && $base !== '' && ($chosen === $base || str_starts_with($chosen, "$base/"))) {
+            return '/'.trim(substr($chosen, strlen($base)), '/');
+        }
+
+        return $chosen !== '' && str_starts_with($chosen, '/') ? '/'.trim($chosen, '/') : '/'.trim($default, '/');
+    }
+
+    /**
+     * The links of the page of a form of an account to the other forms, as the form says them (AccountForm::links()), each at the
+     * address the site has for that form; one the site has no page for is left out.
+     *
+     * @param array<string,mixed> $form the form (AccountForm::of())
+     * @param array{guest?: bool, open?: bool} $now whether nobody is signed in, whether the registration is open
+     * @param array<string,?string> $routes the route of the page of each form: signIn, register, forgot
+     * @return list<array{url: string, label: string, intro: ?string}>
+     */
+    public static function accountLinks(array $form, array $now, array $routes): array
+    {
+        $links = [];
+        foreach (\W4OS\Views\AccountForm::links($form, $now) as $link) {
+            $route = (string) ($routes[$link['form']] ?? '');
+            $route === '' || $links[] = ['url' => $route, 'label' => 'w4os.'.$link['label'], 'intro' => $link['intro'] === null ? null : 'w4os.'.$link['intro']];
+        }
+
+        return $links;
+    }
+
+    /**
      * The pages of the site the address of a page of the grid is chosen among: the address of each at the base of the site (no
      * language: the grid gives it to every viewer) => its title and its route, in the order of their addresses. The pages the
      * plugin serves for the grid (its profiles, its search...) are pages of the site too, each by the name of what it is (`$served`);
@@ -2450,7 +2489,7 @@ final class Site
     }
 
     /** The settings of the site the engine names (the form `site` of its contract), by the setting of the plugin that holds each. */
-    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'sendMail' => 'send_mail'];
+    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'sendMail' => 'send_mail', 'loginPage' => 'login_page'];
 
     /** The parts of its database, by the setting of the plugin that holds each; its password is kept apart (a secret). */
     public const SITE_DATABASE = ['host' => 'bundled.database.host', 'port' => 'bundled.database.port', 'database' => 'bundled.database.name', 'user' => 'bundled.database.user'];
@@ -2481,7 +2520,7 @@ final class Site
         }
         $database = array_filter(array_map($get, self::SITE_DATABASE), fn ($value) => $value !== null);
         $database === [] || $values['database'] = $database;
-        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'sendMail'] as $name) {
+        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'sendMail', 'loginPage'] as $name) {
             ($value = $get(self::SITE_SETTINGS[$name])) === null || $values[$name] = $value;
         }
 
