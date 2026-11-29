@@ -190,6 +190,8 @@ class W4osPlugin extends Plugin
         }
         // The blocks of the helpers the page could not show, said with the other messages
         $this->blockFailures === [] || $this->blockNotices();
+        // What the engine has to tell a manager on every admin page (the grid to restart...), with the other messages
+        str_contains($output, '<!-- w4os:admin-messages -->') && $this->adminNotices();
         // The admin pages: the plugin's alerts; the others: the theme's messages, else the plugin's own
         $twig = $this->grav['twig'];
         foreach (['<!-- w4os:admin-messages -->' => 'w4os/admin-messages.html.twig', '<!-- w4os:messages -->' => null] as $marker => $template) {
@@ -199,6 +201,28 @@ class W4osPlugin extends Plugin
             $template ??= $twig->twig()->getLoader()->exists('partials/messages.html.twig') ? 'partials/messages.html.twig' : 'w4os/messages.html.twig';
             $messages = $this->grav['messages']->all() ? $twig->processTemplate($template) : '';
             $this->grav->output = $output = str_replace($marker, $messages, $output);
+        }
+    }
+
+    /**
+     * The notices every admin page shows, as the engine gives them now (x-admin.notices: the grid to restart when it does not
+     * say what its config says), added to the messages of the page in the language of the visitor; none from an engine that has
+     * none, or that cannot be asked.
+     */
+    private function adminNotices(): void
+    {
+        $site = $this->site();
+        $asked = $site->openApi()->adminOf()['notices'] ?? null;
+        if (! is_array($asked) || ! $site->isManager()) {
+            return;
+        }
+        try {
+            $document = $site->engine()->call($asked['method'], $asked['path']);
+        } catch (\Throwable) {
+            return;
+        }
+        foreach (\W4OS\Views\Notice::listed($document) as $notice) {
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($site->notice($notice)), $notice['level']);
         }
     }
 

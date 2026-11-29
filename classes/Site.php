@@ -1302,7 +1302,7 @@ final class Site
         'dashboard' => '', 'manage' => '/avatars', 'edit' => '/avatars/edit', 'new' => '/avatars/new', 'regions' => '/regions',
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
-        'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_offline' => '/offline',
+        'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_splash' => '/splash', 'settings_offline' => '/offline',
         'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
     ];
 
@@ -2189,6 +2189,7 @@ final class Site
         'settings_helpers' => ['label' => 'w4os.site_helpers', 'icon' => 'ti ti-apps', 'parent' => 'services'],
         'settings_search' => ['label' => 'w4os.settings_menu_search', 'icon' => 'ti ti-search', 'parent' => 'services'],
         'settings_guide' => ['label' => 'w4os.settings_menu_guide', 'icon' => 'ti ti-map-pin', 'parent' => 'services'],
+        'settings_splash' => ['label' => 'w4os.settings_splash', 'icon' => 'ti ti-app-window', 'parent' => 'services'],
         'settings_economy' => ['label' => 'w4os.settings_menu_economy', 'icon' => 'ti ti-coin', 'parent' => 'services'],
         'settings_offline' => ['label' => 'w4os.settings_menu_offline', 'icon' => 'ti ti-mail', 'parent' => 'services'],
         'settings_assets' => ['label' => 'w4os.settings_menu_assets', 'icon' => 'ti ti-photo', 'parent' => 'services'],
@@ -2295,7 +2296,7 @@ final class Site
         'simulators' => 'simulators',
         'regions' => 'regions', 'regions/map' => 'settings_map',
         'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',
-        'services/helpers' => 'settings_helpers', 'services/search' => 'settings_search', 'services/guide' => 'settings_guide',
+        'services/helpers' => 'settings_helpers', 'services/search' => 'settings_search', 'services/guide' => 'settings_guide', 'services/splash' => 'settings_splash',
         'services/economy' => 'settings_economy', 'services/offline' => 'settings_offline', 'services/assets' => 'settings_assets',
         'site/links' => 'settings_links', 'site/shortcodes' => 'shortcodes',
         'health' => 'health',
@@ -2542,7 +2543,7 @@ final class Site
     /** The admin pages that show an operation of the engine, not a list: they open to whom the contract lets do it (x-access). */
     public const ADMIN_OPERATIONS = ['health' => ['get', '/grids/{grid}/health'], 'models' => ['get', '/grids/{grid}/settings/models'], 'new' => ['post', '/grids/{grid}/avatars'],
         'settings_economy' => ['get', '/grids/{grid}/settings/economy'], 'settings_search' => ['get', '/grids/{grid}/settings/search'],
-        'settings_guide' => ['get', '/grids/{grid}/settings/guide'], 'settings_offline' => ['get', '/grids/{grid}/settings/offline'],
+        'settings_guide' => ['get', '/grids/{grid}/settings/guide'], 'settings_splash' => ['get', '/grids/{grid}/settings/splash'], 'settings_offline' => ['get', '/grids/{grid}/settings/offline'],
         'settings_assets' => ['get', '/grids/{grid}/settings/assets'], 'settings_grid' => ['get', '/grids/{grid}/settings/grid'],
         'settings_avatars' => ['get', '/grids/{grid}/settings/avatars'], 'settings_map' => ['get', '/grids/{grid}/settings/map']];
 

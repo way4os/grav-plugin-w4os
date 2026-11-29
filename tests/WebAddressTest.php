@@ -87,3 +87,34 @@ describe('the address of a page of the grid for people', function () {
             ->toBe(['https://example.org' => 'Home (/)', 'https://example.org/profile' => 'Avatar profile (/profile)', 'https://example.org/search' => 'Find a place (/search)']);
     });
 });
+
+describe('the splash page of the grid', function () {
+    test('has its page of settings under the services of the admin, as the engine places it, with the address of the page and the blocks of the helpers', function () {
+        $routes = Site::adminRoutes(['admin' => '/w4os'], []);
+        $form = (new Contract(EngineContract::document()))->settingsOf('splash');
+        $fields = Items::fields(FormView::of($form, ['welcomePage' => ['way' => 'helpers', 'url' => 'https://example.org/helpers/splash', 'path' => 'splash', 'base' => 'https://example.org/helpers/'],
+            'splashBlocks' => ['logo', 'motd']], null, true, 250), shown: true);
+        $page = Symfony\Component\Yaml\Yaml::parse(explode('---', (string) file_get_contents(dirname(__DIR__).'/pages/settings_splash.md'))[1]);
+
+        expect($routes['settings_splash'])->toBe('/w4os/splash')
+            ->and(Site::ADMIN_PLACES['services/splash'])->toBe('settings_splash')
+            ->and(Site::ADMIN_PAGES['settings_splash'])->toMatchArray(['label' => 'w4os.settings_splash', 'parent' => 'services'])
+            ->and(Site::ADMIN_OPERATIONS['settings_splash'])->toBe(['get', '/grids/{grid}/settings/splash'])
+            ->and($page)->toMatchArray(['template' => 'w4os-admin', 'w4os' => 'settings_splash'])
+            ->and($page['form']['name'])->toBe('w4os-service')
+            ->and($fields['welcomePage'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_welcome', 'classes' => 'w4os-web-address'])
+            ->and($fields['welcomePage']['fields']['welcomePage.path'])->toMatchArray(['base' => 'https://example.org/helpers/', 'placeholder' => 'splash'])
+            ->and($fields['splashBlocks'])->toMatchArray(['type' => 'checkboxes', 'label' => 'w4os.setting_splash_blocks'])
+            ->and(array_keys($fields['splashBlocks']['options']))->toBe(['logo', 'grid-status', 'grid-info', 'popular-places', 'motd']);
+    });
+});
+
+describe('what the engine tells a manager on every admin page', function () {
+    test('is shown with the messages of the page, where the admin layout has them: asked where the engine says, said in the language of the visitor', function () {
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+
+        expect($plugin)->toContain("str_contains(\$output, '<!-- w4os:admin-messages -->') && \$this->adminNotices();")
+            ->and($plugin)->toContain("\$site->openApi()->adminOf()['notices']", '\\W4OS\\Views\\Notice::listed($document)', "\$site->notice(\$notice)), \$notice['level']")
+            ->and((new Contract(EngineContract::document()))->adminOf()['notices'])->toBe(['operation' => 'listNotices', 'method' => 'GET', 'path' => '/notices']);
+    });
+});

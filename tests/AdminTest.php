@@ -15,7 +15,7 @@ describe('admin', function () {
     });
 
     test('has its sections in their order, the grid first, each with its icon of Tabler', function () {
-        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_helpers', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'settings_links', 'shortcodes', 'health'])
+        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'settings_links', 'shortcodes', 'health'])
             ->and(array_column(Site::ADMIN_PAGES, 'icon'))->each->toStartWith('ti ti-')
             ->and(array_keys(Site::ADMIN_GROUPS))->toBe(['services', 'site'])
             // Services a heading (services with nothing in common), the site an entry: its settings, its shortcodes, then the pages of
@@ -94,12 +94,12 @@ describe('the admin the engine says', function () {
         $parents = array_column(array_filter($items, fn (array $item) => isset($item['parent'])), 'parent', 'type');
 
         expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars',
-            'settings_helpers', 'settings_search', 'settings_guide', 'settings_economy', 'settings_offline', 'settings_assets', 'settings_links', 'shortcodes', 'health'])
+            'settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets', 'settings_links', 'shortcodes', 'health'])
             // The order and the parents of the pages are the engine's: the table of the plugin (its icons, the menu of the site) says the same
             ->and(array_values(array_diff(array_keys(Site::ADMIN_PAGES), ['settings'])))->toBe(array_column($items, 'type'))
             ->and($parents)->toBe(array_filter(array_map(fn (array $page) => $page['parent'] ?? null, array_diff_key(Site::ADMIN_PAGES, ['settings' => 1]))))
             ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
-                'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
+                'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_splash' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
                 'settings_links' => 'site', 'shortcodes' => 'site'])
             // An entry is named as its page; how the first one under a parent is named is the menu's own (menuTree())
             ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title'])

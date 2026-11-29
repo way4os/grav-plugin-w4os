@@ -19,7 +19,8 @@ describe('the settings pages of the services of the grid', function () {
         $pages = array_keys(Site::ADMIN_PAGES);
 
         // After the avatars: the helpers and the services of the grid first, then each service
-        expect(array_slice($pages, array_search('settings_avatars', $pages, true) + 1, 6))->toBe(['settings_helpers', ...array_keys($services)])
+        // The splash page among them, after the guide: a page for people, as the engine places it
+        expect(array_slice($pages, array_search('settings_avatars', $pages, true) + 1, 7))->toBe(['settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets'])
             ->and(Site::ADMIN_PAGES['settings_helpers']['parent'])->toBe('services')
             ->and($routes['settings_helpers'])->toBe('/w4os/helpers')
             ->and($routes['settings_connection'])->toBe('/w4os/grid/connection')

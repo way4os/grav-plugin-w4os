@@ -122,6 +122,10 @@ w4os:
   settings_economy: 'Impostazioni economiche'
   settings_search: 'Impostazioni del motore di ricerca'
   settings_guide: 'Impostazioni della Guida delle Destinazioni'
+  settings_splash: 'Splash page'
+  setting_splash_blocks: Blocks
+  setting_splash_blocks_help: 'What the splash page shows when the helpers provide it.'
+  splash_block_logo: Logo
   settings_offline: 'Impostazioni dei messaggi offline'
   settings_assets: 'Server delle risorse web'
   settings_map: 'Impostazioni della mappa'
@@ -1094,6 +1098,7 @@ w4os:
   notice_import_module_found: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it. The older install has it in {file}: a module is built for a version of OpenSimulator, so that file only if both cores are the same version.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
   notice_import_enable_start: "Then:\n{enable}\n{start}"
   notice_restart_grid: "Grid restart is required.\n{restart}"
+  notice_grid_info_differs: "The grid does not say what its config says: {settings}.\nRestart it to apply the config.\n{restart}"
   notice_restart_simulators: "Simulator(s) restart is required.\n{restart}"
   notice_import_stop_grid: 'Il vecchio Robust di {grid} continua a funzionare finché non viene fermato: fermalo e impediscigli di ripartire (il suo servizio, il suo cron, il suo screen); le sue porte {ports} sono quelle della griglia qui, il suo database lo stesso.'
   notice_in_place_enable: "The grid is registered in place, disabled. Stop its own start and its running instances first: kickstart.sh --in-place does it; by hand, set its cron or its service aside and stop its instances with kill -TERM.\n{enable}\n{start}"
