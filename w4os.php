@@ -1249,7 +1249,7 @@ class W4osPlugin extends Plugin
             try {
                 if ($part['kind'] === 'site') {
                     ($described = $site->openApi()->siteFormOf()) === null
-                        || $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::sections($described, [(string) $part['section']]), 'values' => Site::siteValues($site->config())];
+                        || $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::partForm($described, $part), 'values' => Site::siteValues($site->config())];
                     continue;
                 }
                 $group = (string) $part['group'];
@@ -1257,7 +1257,7 @@ class W4osPlugin extends Plugin
                     continue;
                 }
                 ['values' => $values, 'meta' => $metas[$group]] = $site->engine()->settingsPage($group);
-                $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::sections($described, array_map('strval', (array) ($part['sections'] ?? []))), 'values' => $values];
+                $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::partForm($described, $part), 'values' => $values];
             } catch (\Throwable $e) {
                 // A part that cannot be read never hides the others (the connection of the site, when the engine does not answer)
                 $failed[] = $this->failureText($e, 'settings: '.($part['group'] ?? $type));

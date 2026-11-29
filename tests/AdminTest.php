@@ -187,6 +187,19 @@ describe('a page of the admin that shows several parts', function () {
             ->and($merged['origins']['database'])->toBe(['kind' => 'settings', 'group' => 'grid', 'name' => 'database']);
     });
 
+    test('names each section of the settings of the avatars for what it holds: the grid\'s and the site\'s, never two named Avatars', function () use ($contract) {
+        $read = [];
+        foreach (Site::partsAt($contract()->adminOf()['pages'], 'settings_avatars') as $part) {
+            $read[] = ['part' => $part, 'form' => W4OS\Views\Contract::partForm($part['kind'] === 'site' ? $contract()->siteFormOf() : $contract()->settingsOf($part['group']), $part), 'values' => []];
+        }
+        $labels = array_map(fn (string $key) => W4OS\Engine\I18n\Catalog::MESSAGES[$key], array_column(Site::mergedForm($read)['form']['groups'], 'label'));
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+
+        expect($labels)->toBe(['Avatar Settings', 'Grid', 'Site'])
+            // The page reads the form of each part as the part says it (its sections, its name there)
+            ->and(substr_count($plugin, '\\W4OS\\Views\\Contract::partForm($described, $part)'))->toBe(2);
+    });
+
     test('is drawn as any form of the plugin, for each tab the engine says: its fields, the conditions of the connection, what was typed read back', function () use ($contract) {
         $pages = $contract()->adminOf()['pages'];
         $translate = fn (string $key) => $key;
