@@ -146,7 +146,7 @@ final class Site
 
     private ?Engine $engine = null;
 
-    private ?Bundled $bundled = null;
+    private ?\W4OS\Engine\Client\Bundled $bundled = null;
 
     private ?KeptBlocks $keptBlocks = null;
 
@@ -414,8 +414,24 @@ final class Site
         return trim((string) ($config['api_url'] ?? ''));
     }
 
+    /**
+     * What the engine the site bundles is told: its settings (`bundled`), the grid, and the address of the helpers when the site
+     * serves them (`url`), which is their base.
+     *
+     * @param array<string,mixed> $config
+     * @return array<string,mixed>
+     */
+    public static function bundledSettings(array $config): array
+    {
+        $settings = (array) ($config['bundled'] ?? []);
+        $settings['grid'] = (string) ($config['grid'] ?? '');
+        empty($config['serve_helpers']) || $settings['helpers'] = trim((string) ($config['url'] ?? ''));
+
+        return $settings;
+    }
+
     /** The engine and the helpers the plugin bundles, when the settings ask them and the vendor folder is there; null otherwise. */
-    public function bundled(): ?Bundled
+    public function bundled(): ?\W4OS\Engine\Client\Bundled
     {
         if ($this->bundled !== null || ($this->config()['engine'] ?? 'remote') !== 'bundled') {
             return $this->bundled;
@@ -426,8 +442,7 @@ final class Site
 
             return null;
         }
-        $settings = (array) ($this->config()['bundled'] ?? []);
-        $settings['grid'] = (string) ($this->config()['grid'] ?? '');
+        $settings = self::bundledSettings($this->config());
         $settings['database']['password'] = (string) ($settings['database']['password'] ?? '') ?: $this->secret(self::DATABASE_SECRET, 'password');
         $root = (string) $this->grav['locator']->findResource(self::GRID_FOLDER, true, true);
 
@@ -441,7 +456,7 @@ final class Site
             ? fn () => self::keptDescription($data.'/'.basename(self::SITE_DESCRIPTION), fn () => $this->apiEngine()->siteDescription(), max(60, (int) ($config['cache'] ?? 3600)), time())
             : null;
 
-        return $this->bundled = new Bundled($settings, $root, fn (string $url) => $this->get($url, 'text/xml'), $cache, $data.'/'.basename(self::ENGINE_SETTINGS), $describe);
+        return $this->bundled = new \W4OS\Engine\Client\Bundled($settings, $root, fn (string $url) => $this->get($url, 'text/xml'), $cache, new SettingsFile($data.'/'.basename(self::ENGINE_SETTINGS)), $describe);
     }
 
     /**
@@ -492,12 +507,14 @@ final class Site
 
     /**
      * Answers a request for the helpers of the grid, when the site serves them, the address is under the prefix of its setting
-     * `url` (Bundled::answers()) and the helpers have a route for it; false otherwise, nothing sent: the site answers the
-     * address itself, with its own page for what is not found.
+     * `url` (the helpers' Embedded::serves()) and the helpers have a route for it (Embedded::serve()); false otherwise, nothing
+     * sent: the site answers the address itself, with its own page for what is not found.
      */
     public function helpers(string $path): bool
     {
-        return $this->servesHelpers() && $this->bundled()->serves($path, trim((string) ($this->config()['url'] ?? ''))) && $this->bundled()->serveHelpers();
+        return $this->servesHelpers() && ($grid = $this->bundled()->grid()) !== null
+            && \W4OS\Helpers\Embedded::serves($grid, $path, trim((string) ($this->config()['url'] ?? '')))
+            && \W4OS\Helpers\Embedded::serve(fn (string $nick) => $grid);
     }
 
     /**
@@ -798,11 +815,11 @@ final class Site
      */
     private function renderBlocks(array $asked): array
     {
-        $bundled = $this->bundled();
+        $grid = $this->bundled()?->grid();
 
-        return array_map(function (array $block) use ($bundled) {
+        return array_map(function (array $block) use ($grid) {
             try {
-                return $bundled?->rendered(...$block) ?? throw new BlockUnavailable('the bundled helpers gave nothing', 'No Content');
+                return ($grid === null ? null : \W4OS\Helpers\Embedded::rendered($grid, ...$block)) ?? throw new BlockUnavailable('the bundled helpers gave nothing', 'No Content');
             } catch (BlockUnavailable $e) {
                 return $e;
             }
