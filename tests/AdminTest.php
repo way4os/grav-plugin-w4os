@@ -215,6 +215,9 @@ describe('a page of the admin that shows several parts', function () {
             ->and($drawn['settings_grid'][1])->toContain('gridName')->not->toContain('gridServerUri')->not->toContain('linkFormatBrowser')
             ->and($drawn['settings_links'][1])->toContain('linkFormatBrowser', 'linkFormatViewer')->not->toContain('gridName')
             ->and($drawn['settings_avatars'][1])->toContain('webProfileUrl', 'site_adminLevel', 'site_sendMail')
+            // The settings of the avatars themselves, which have no section of their own: a section of the page, never left out
+            ->and($drawn['settings_avatars'][1])->toContain('"registration"', '"allowMultipleAvatars"', '"reservedNames"', 'registerPage.way', '"site_loginPage"')
+            ->and(array_column($drawn['settings_avatars'][0]->form['groups'], 'label'))->toBe(['settings_avatars', 'group_avatars', 'group_avatars'])
             ->and(json_encode($conditions))->toContain('site_engine')
             ->and($changes['site']['engine'] ?? null)->toBe('bundled')
             ->and($changes['settings']['grid']['consolePort'] ?? null)->not->toBeNull();

@@ -2434,7 +2434,9 @@ final class Site
     /**
      * The forms of the parts of a page as one form: the fields of each in their order, the ones of the site named apart
      * (`site_<name>`: a setting of the site and one of the grid may have one name), their sections kept apart, a condition
-     * following the name of its field. `values`: the ones of each part under the names of the form, for what it shows.
+     * following the name of its field. A part whose fields have no section (the settings of the avatars) is a section of its
+     * own, named as its form, beside the sections of the other parts; with no section in any part, the fields are one list.
+     * `values`: the ones of each part under the names of the form, for what it shows.
      * `origins`: where each field comes from (its part, its own name), for what is changed to go back there (splitChanges()).
      *
      * @param list<array{part: array<string,mixed>, form: array<string,mixed>, values: array<string,mixed>}> $read
@@ -2449,19 +2451,29 @@ final class Site
             $site = ($one['part']['kind'] ?? '') === 'site';
             $named = fn (string $name): string => $site ? 'site_'.$name : $name;
             $form += array_diff_key($one['form'], ['fields' => 1, 'groups' => 1]);
+            // Its fields without a section: a section of the part itself, in its place
+            if (array_filter((array) ($one['form']['fields'] ?? []), fn ($field) => ($field['group'] ?? '') === '') !== []) {
+                $form['groups'][] = ['name' => "p$index", 'label' => (string) ($one['form']['menu'] ?? $one['form']['title'] ?? ''), 'whole' => true];
+            }
             foreach ((array) ($one['form']['groups'] ?? []) as $group) {
                 $form['groups'][] = ['name' => "p$index-{$group['name']}"] + $group;
             }
             foreach ((array) ($one['form']['fields'] ?? []) as $field) {
                 $own = (string) $field['name'];
                 $field['name'] = $named($own);
-                isset($field['group']) && $field['group'] !== '' && $field['group'] = "p$index-{$field['group']}";
+                $field['group'] = ($field['group'] ?? '') !== '' ? "p$index-{$field['group']}" : "p$index";
                 isset($field['condition']) && $field['condition'] = array_combine(array_map($named, array_keys((array) $field['condition'])), array_values((array) $field['condition']));
                 $form['fields'][] = $field;
                 $origins[$field['name']] = $site ? ['kind' => 'site', 'name' => $own] : ['kind' => 'settings', 'group' => (string) ($one['part']['group'] ?? ''), 'name' => $own];
                 array_key_exists($own, $one['values']) && $values[$field['name']] = $one['values'][$own];
             }
         }
+        // No section in any part: one list, as each part is
+        if (array_filter($form['groups'], fn (array $group) => empty($group['whole'])) === []) {
+            $form['groups'] = [];
+            $form['fields'] = array_map(fn (array $field) => ['group' => ''] + $field, $form['fields']);
+        }
+        $form['groups'] = array_map(fn (array $group) => array_diff_key($group, ['whole' => 1]), $form['groups']);
 
         return ['form' => $form, 'values' => $values, 'origins' => $origins];
     }
