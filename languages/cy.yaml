@@ -285,6 +285,8 @@ w4os:
   interests_removed: 'Nid yw’r viewers yn dangos yr adran hon ers 2023.'
   profile_viewer_only: 'Wedi’u creu a’u golygu yn y viewer.'
   profile_none: Dim.
+  profile_private: 'Nid yw’r proffil hwn yn gyhoeddus.'
+  profile_not_found: 'Nid yw’r proffil hwn yn bodoli.'
   profile_name: Enw
   profile_age_today: 'Ymunodd heddiw'
   profile_age_days: '%d diwrnod'

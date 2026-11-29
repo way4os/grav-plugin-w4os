@@ -285,6 +285,8 @@ w4os:
   interests_removed: 'Viewers tonen deze sectie sinds 2023 niet meer.'
   profile_viewer_only: 'Gemaakt en bewerkt in de viewer.'
   profile_none: Geen.
+  profile_private: 'Dit profiel is niet openbaar.'
+  profile_not_found: 'Dit profiel bestaat niet.'
   profile_name: Naam
   profile_age_today: 'Vandaag lid geworden'
   profile_age_days: '%d dagen'

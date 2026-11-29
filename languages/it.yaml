@@ -285,6 +285,8 @@ w4os:
   interests_removed: 'I viewer non mostrano più questa sezione dal 2023.'
   profile_viewer_only: 'Creati e modificati nel viewer.'
   profile_none: Nessuno.
+  profile_private: 'Questo profilo non è pubblico.'
+  profile_not_found: 'Questo profilo non esiste.'
   profile_name: Nome
   profile_age_today: 'Iscritto oggi'
   profile_age_days: '%d giorni'
