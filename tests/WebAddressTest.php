@@ -81,6 +81,9 @@ describe('the address of a page of the grid for people', function () {
         };
 
         expect(Site::pageChoices([$page('/people', 'People'), $page('/', 'Home'), $page('/blog/first', 'First post')], 'https://example.org/'))
-            ->toBe(['https://example.org' => 'Home (/)', 'https://example.org/blog/first' => 'First post (/blog/first)', 'https://example.org/people' => 'People (/people)']);
+            ->toBe(['https://example.org' => 'Home (/)', 'https://example.org/blog/first' => 'First post (/blog/first)', 'https://example.org/people' => 'People (/people)'])
+            // The pages the plugin serves for the grid are pages of the site too; a page of the site at the same address has its own title
+            ->and(Site::pageChoices([$page('/', 'Home'), $page('/search', 'Find a place')], 'https://example.org', ['/profile' => 'Avatar profile', '/search' => 'Web Search']))
+            ->toBe(['https://example.org' => 'Home (/)', 'https://example.org/profile' => 'Avatar profile (/profile)', 'https://example.org/search' => 'Find a place (/search)']);
     });
 });

@@ -837,7 +837,7 @@ class W4osPlugin extends Plugin
                     ?: ['site' => $site, 'helpers' => rtrim((string) ($service['meta']['service']['helpers'] ?? '') ?: "$site/helpers", '/')];
                 // The pages of the site, for an address of the grid that is one of them
                 $pages = array_filter($service['view']->fields, fn (array $field) => ($field['type'] ?? '') === 'web-address') === [] ? []
-                    : Site::pageChoices($this->grav['pages']->all()->routable()->published(), (string) $this->grav['uri']->rootUrl(true));
+                    : Site::pageChoices($this->grav['pages']->all()->routable()->published(), (string) $this->grav['uri']->rootUrl(true), $this->servedTitles());
                 $this->viewForm($form, $service['view'], true, $bases, (array) ($service['meta']['fixed'] ?? []), $pages);
                 $form->set('buttons', $service['changeable'] ? array_map(fn (array $button) => ['value' => 'w4os.'.$service['submit']] + $button, (array) $form->get('buttons')) : []);
             }
@@ -1550,6 +1550,24 @@ class W4osPlugin extends Plugin
             $form->getData()->get($field) === null && $form->setData($field, (string) ($this->grav['uri']->query($field) ?? ''));
         }
         $form->set('buttons', array_map(fn (array $button) => ['value' => 'w4os.'.$described['submit']] + $button, (array) $form->get('buttons')));
+    }
+
+    /**
+     * The pages the plugin serves for the grid (its profiles, its search, its guide, its splash...), each by the name of what it
+     * is: route => title, for the choice of a page of the site.
+     *
+     * @return array<string,string>
+     */
+    private function servedTitles(): array
+    {
+        $routes = $this->site()->routes();
+        $titles = [];
+        foreach (Site::SITE_PAGES as $definition) {
+            $route = (string) ($routes[$definition['route']] ?? '');
+            $route === '' || $route === '/' || $titles[$route] = $this->site()->translate('w4os.'.$definition['label']);
+        }
+
+        return $titles;
     }
 
     /** The link of the terms page of the registration. */

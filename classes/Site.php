@@ -1150,14 +1150,21 @@ final class Site
 
     /**
      * The pages of the site the address of a page of the grid is chosen among: the address of each at the base of the site (no
-     * language: the grid gives it to every viewer) => its title and its route, in the order of their addresses.
+     * language: the grid gives it to every viewer) => its title and its route, in the order of their addresses. The pages the
+     * plugin serves for the grid (its profiles, its search...) are pages of the site too, each by the name of what it is (`$served`);
+     * a page of the site at the same address has its own title.
      *
      * @param iterable<object> $pages the pages of the site (their route() and title())
+     * @param array<string,string> $served the pages the plugin serves: route => title
      * @return array<string,string>
      */
-    public static function pageChoices(iterable $pages, string $base): array
+    public static function pageChoices(iterable $pages, string $base, array $served = []): array
     {
         $choices = [];
+        foreach ($served as $route => $title) {
+            $route = '/'.trim((string) $route, '/');
+            $choices[rtrim(rtrim($base, '/').$route, '/')] = trim((string) $title)." ($route)";
+        }
         foreach ($pages as $page) {
             $route = '/'.trim((string) $page->route(), '/');
             $choices[rtrim(rtrim($base, '/').$route, '/')] = trim((string) $page->title())." ($route)";
