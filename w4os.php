@@ -738,6 +738,9 @@ class W4osPlugin extends Plugin
             // The page goes back there once signed in (Site::landing())
             $this->grav['session']->redirect_after_login = $this->grav['session']->w4os_after_login = $path;
             $this->grav->redirectLangSafe($this->grav['config']->get('plugins.login.route', '/login'));
+        } elseif ($type === 'register' && ($elsewhere = $this->site()->registrationElsewhere()) !== null) {
+            // The grid has its registration page elsewhere: every link to the registration of the site gets there
+            $this->grav->redirect($elsewhere, 302);
         } elseif ($type === 'register' && $this->site()->avatar() !== null && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
             // The registration is a visitor's: an avatar signed in has its profile (and a visitor's profile is the registration)
             $this->grav->redirectLangSafe($routes['profile'] ?? $routes['account']);

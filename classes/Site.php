@@ -688,18 +688,61 @@ final class Site
      */
     public function registrationOpen(): bool
     {
+        return $this->registration()['registration'] !== 'closed';
+    }
+
+    /**
+     * The address of the registration page when the grid has it elsewhere (its setting given as a custom URL): where the page of
+     * the registration of the site leads, and with it every link to it; null when the registration is the site's own page.
+     */
+    public function registrationElsewhere(): ?string
+    {
+        return self::leadsElsewhere($this->registration()['elsewhere'], $this->url('register'));
+    }
+
+    /** An address the registration leads to, unless it is none or the page of the site itself. */
+    public static function leadsElsewhere(string $elsewhere, string $own): ?string
+    {
+        return $elsewhere === '' || self::samePage($elsewhere, $own) ? null : $elsewhere;
+    }
+
+    /**
+     * What the grid says of its registration (the engine's settings of the avatars), kept ten minutes, forgotten once they are
+     * saved; open, at the site, when the engine does not answer.
+     *
+     * @return array{registration: string, elsewhere: string}
+     */
+    private function registration(): array
+    {
         $cache = $this->grav['cache'];
         $kept = $cache->fetch(self::REGISTRATION);
-        if (! is_string($kept)) {
+        if (! is_array($kept)) {
             try {
-                $kept = (string) ($this->engine()->settings('avatars')['registration'] ?? 'open');
+                $kept = self::registrationOf($this->engine()->settings('avatars'));
                 $cache->save(self::REGISTRATION, $kept, 600);
             } catch (\Throwable) {
-                return true;
+                return self::registrationOf([]);
             }
         }
 
-        return $kept !== 'closed';
+        return $kept + self::registrationOf([]);
+    }
+
+    /**
+     * The registration of a grid from its settings of the avatars: open or closed (`registration`, open when it says nothing),
+     * and the address of its page when it is given as a custom URL (`elsewhere`; empty for a page of the site or of the helpers).
+     *
+     * @param array<string,mixed> $settings
+     * @return array{registration: string, elsewhere: string}
+     */
+    public static function registrationOf(array $settings): array
+    {
+        $page = $settings['registerPage'] ?? null;
+
+        return [
+            'registration' => (string) ($settings['registration'] ?? 'open'),
+            'elsewhere' => is_array($page) && ($page['way'] ?? '') === 'url' ? trim((string) ($page['url'] ?? '')) : '',
+        ];
     }
 
     /** The registration of the grid read again from the engine (its settings of the avatars changed). */
@@ -708,7 +751,7 @@ final class Site
         $this->grav['cache']->delete(self::REGISTRATION);
     }
 
-    /** The key of the cache of the registration of the grid, open or closed. */
+    /** The key of the cache of the registration of the grid: open or closed, and its page when it is elsewhere. */
     private const REGISTRATION = 'w4os-registration';
 
     /** The key of the cache of the route of the web assets. */

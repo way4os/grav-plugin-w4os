@@ -25,7 +25,9 @@ describe('registration', function () {
         $site = (string) file_get_contents(dirname(__DIR__).'/classes/Site.php');
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
-        expect($site)->toContain("\$kept = (string) (\$this->engine()->settings('avatars')['registration'] ?? 'open');", "return \$kept !== 'closed';")
+        expect($site)->toContain("\$kept = self::registrationOf(\$this->engine()->settings('avatars'));", "return \$this->registration()['registration'] !== 'closed';")
+            ->and(Site::registrationOf(['registration' => 'closed'])['registration'])->toBe('closed')
+            ->and(Site::registrationOf([])['registration'])->toBe('open')
             ->and($plugin)->toContain("\$group === 'avatars' && \$site->forgetRegistration();", "null, \$this->site()->registrationOpen());")
             ->and($plugin)->not->toContain('register.enabled', 'register_open')
             ->and((string) file_get_contents(dirname(__DIR__).'/blueprints.yaml'))->not->toContain('register.enabled')
@@ -46,5 +48,32 @@ describe('the about page a grid announces', function () {
     test('leads to the home, for good and in its language, where the site has no page of it', function () {
         expect(Site::ABOUT_ROUTE)->toBe('/about')
             ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("if (\$this->grav['uri']->path() === Site::ABOUT_ROUTE && \$this->grav['pages']->find(Site::ABOUT_ROUTE) === null) {\n            \$this->grav->redirectLangSafe('/', 301);");
+    });
+});
+
+describe('a registration page the grid has elsewhere', function () {
+    test('is where the registration of the site leads: the page given as a custom URL, never the page of the site itself', function () {
+        $elsewhere = fn (array $page) => Site::registrationOf(['registration' => 'open', 'registerPage' => $page])['elsewhere'];
+
+        expect($elsewhere(['way' => 'url', 'url' => ' https://join.example.org/new ']))->toBe('https://join.example.org/new')
+            // A page of the site, the page of the helpers, or none given: the registration of the site
+            ->and($elsewhere(['way' => 'page', 'url' => 'https://example.org/register']))->toBe('')
+            ->and($elsewhere(['way' => 'helpers', 'path' => 'register']))->toBe('')
+            ->and($elsewhere(['way' => '', 'url' => 'https://join.example.org/new']))->toBe('')
+            ->and(Site::registrationOf([]))->toBe(['registration' => 'open', 'elsewhere' => ''])
+            ->and(Site::registrationOf(['registration' => 'closed', 'registerPage' => 'https://join.example.org/new']))->toBe(['registration' => 'closed', 'elsewhere' => ''])
+            // The address of the page of the site itself is no other place: nothing to lead to
+            ->and(Site::leadsElsewhere('https://example.org/register/', 'https://example.org/register'))->toBeNull()
+            ->and(Site::leadsElsewhere('', 'https://example.org/register'))->toBeNull()
+            ->and(Site::leadsElsewhere('https://join.example.org/new', 'https://example.org/register'))->toBe('https://join.example.org/new');
+    });
+
+    test('is led to by the page of the registration, so every link to it gets there: the menu, the forms of an account, the blocks', function () {
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+        $site = (string) file_get_contents(dirname(__DIR__).'/classes/Site.php');
+
+        expect($plugin)->toContain("\$type === 'register' && (\$elsewhere = \$this->site()->registrationElsewhere()) !== null", '$this->grav->redirect($elsewhere, 302);')
+            // Read with the registration of the grid, kept with it, forgotten with it
+            ->and($site)->toContain("return self::leadsElsewhere(\$this->registration()['elsewhere'], \$this->url('register'));", "return \$this->registration()['registration'] !== 'closed';");
     });
 });
