@@ -501,6 +501,20 @@ w4os:
   shortcode_option_count: 'Max resultaten'
   shortcode_option_include_hypergrid: 'Inclusief Hypergrid'
   shortcode_option_include_landsales: 'Inclusief Land te Koop'
+  block_grid_info: 'Grid info'
+  block_grid_status: 'Grid status'
+  block_profile: 'Avatar profile'
+  block_popular_places: 'Popular places'
+  block_search: 'Web search'
+  block_destination_guide: 'Destinations guide'
+  block_new_avatars: 'New avatars'
+  block_directory_info: 'Directory info'
+  block_motd: 'Message of the day'
+  block_map: 'Grid map'
+  shortcode_base_url: 'Site address'
+  shortcode_option_add_grid: 'Met de knop die het grid aan de viewer toevoegt, en de login-URI om te kopiëren'
+  shortcode_grid_name_help: 'De naam van het grid'
+  shortcode_base_url_help: 'Het adres van de site'
   block_grid_info_help: 'Algemene informatie (gridnaam en login-uri)'
   block_grid_status_help: "Avatars online, regio's, enz."
   block_popular_places_help: "Meest bezochte regio's in jouw grid."
@@ -1169,9 +1183,6 @@ w4os:
   admin_shortcode_home_help: 'De startpagina van het grid rond zijn tekst: de populaire plaatsen en de bestemmingsgids, ernaast de info en de status van het grid en het bericht van de dag'
   admin_shortcode_guest_help: 'Zijn tekst alleen voor bezoekers, niet voor een ingelogde avatar'
   admin_shortcode_register_help: 'Zijn tekst alleen als de site zijn registratiepagina heeft'
-  admin_shortcode_uri_help: 'Het inlogadres van het grid'
-  admin_shortcode_grid_name_help: 'De naam van het grid'
-  admin_shortcode_base_url_help: 'Het adres van de site'
   admin_shortcode_slogan_help: 'De slogan van de site'
   admin_health_check: 'Opnieuw controleren'
   admin_health_checked: 'gecontroleerd %s'
@@ -1199,7 +1210,6 @@ w4os:
   admin_sidebar_pin: 'Zijbalk vastzetten'
   admin_grav_pages: "Grav-pagina's"
   admin_admin2_menu: w4os-instellingen
-  admin_shortcode_option_add_grid: 'Met de knop die het grid aan de viewer toevoegt, en de login-URI om te kopiëren'
   admin_shortcode_option_content: 'Een tekst tussen de titel en de stappen (Markdown; een link naar /help gaat naar de pagina in de taal van de bezoeker)'
   admin_shortcode_option_footer: 'Een tekst onder de stappen (Markdown: bijvoorbeeld een link naar de hulppagina)'
   admin_shortcode_getting_started_help: 'De stappen voor nieuwkomers: de avatar maken, het grid aan de viewer toevoegen, inloggen; de volgende stap valt op'

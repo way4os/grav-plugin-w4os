@@ -8,8 +8,7 @@ describe('the map of the grid', function () {
         $page = Symfony\Component\Yaml\Yaml::parse(explode('---', (string) file_get_contents(dirname(__DIR__).'/pages/map.md'))[1]);
 
         expect(W4OS\Grav\Blocks::NAMES)->toContain('map')
-            ->and(Site::BLOCK_SHORTCODES['grid-map'])->toBe('map')
-            ->and(array_column(Site::SHORTCODES, 'block', 'code')['[grid-map]'])->toBe('map')
+            ->and(Site::blockShortcodes()['grid-map'])->toBe('map')
             ->and($config['routes'])->toMatchArray(['map' => '/map', 'map_tiles' => '/grid-map'])
             ->and($page)->toMatchArray(['template' => 'default', 'w4os' => 'map', 'w4os_block' => 'map', 'hide_title' => true])
             // The map is the page: the whole height left in the window

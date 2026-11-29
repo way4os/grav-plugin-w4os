@@ -13,30 +13,49 @@ describe('the page of the shortcodes', function () {
             ->and(Site::titleKey('shortcodes'))->toBe('w4os.shortcodes_title');
     });
 
-    test('has one shortcode by block, by the names of w4os-wp, no other name, and plain shortcodes for the grid and the site', function () {
-        expect(Site::BLOCK_SHORTCODES)->toBe([
-            'grid-info' => 'grid_info', 'grid-status' => 'grid_status', 'avatar-profile' => 'profile', 'popular-places' => 'popular_places',
+    test('has the shortcodes the engine says: one by block, by the names of w4os-wp, and the other names they were written by', function () {
+        $said = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->shortcodesOf();
+
+        expect(Site::blockShortcodes($said))->toBe([
+            'grid-info' => 'grid_info', 'gridinfo' => 'grid_info', 'grid-status' => 'grid_status', 'gridstatus' => 'grid_status',
+            'avatar-profile' => 'profile', 'w4os_profile' => 'profile', 'gridprofile' => 'profile', 'popular-places' => 'popular_places',
             'web-search' => 'search', 'destination-guide' => 'destination_guide', 'new-avatars' => 'new_users', 'directory-info' => 'directory_info',
             'motd' => 'motd', 'grid-map' => 'map',
-        ]);
+        ])
+            // The engine's own when no contract is at hand
+            ->and(Site::blockShortcodes())->toBe(Site::blockShortcodes($said))
+            ->and(Site::blocksIn('[gridinfo] then [popular-places max=3 /] and [grid-info]'))->toBe(['grid_info', 'popular_places'])
+            // What is written in one becomes the arguments of its block by the rule of the engine
+            ->and(W4OS\Engine\Api\Shortcodes::argumentsOf(array_column($said, null, 'name')['popular-places'], ['max' => '5', 'include-hypergrid' => null, 'include-landsales' => '0', 'title' => 'Places', 'onclick' => 'x']))
+            ->toBe(['title' => 'Places', 'count' => '5', 'include_hypergrid' => '1', 'include_landsales' => '0'])
+            // The plugin lists none of them itself
+            ->and((string) file_get_contents(dirname(__DIR__).'/classes/Site.php'))->not->toContain('BLOCK_SHORTCODES')->not->toContain("'[grid-info]'");
     });
 
-    test('lists the blocks first, in the order of w4os-wp, each its shortcode without a slash, then the shortcodes of the site', function () {
-        $codes = array_column(Site::SHORTCODES, 'code');
+    test('lists the ones of the engine first, in its order, each its code without a slash, then the shortcodes that are the plugin\'s own', function () {
+        $list = Site::shortcodeList((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->shortcodesOf());
+        $codes = array_column($list, 'code');
+        $options = array_column($list, 'options', 'code');
 
         expect(array_slice($codes, 0, 5))->toBe(['[grid-info]', '[grid-status]', '[avatar-profile]', '[popular-places]', '[web-search]'])
             ->and($codes)->toContain('[new-avatars]', '[login-uri]', '[grid-name]', '[site-title]', '[site-slogan]', '[base_url]', '[w4os-home]…[/w4os-home]', '[w4os-guest]…[/w4os-guest]', '[w4os-register]…[/w4os-register]')
-            ->and(implode(' ', $codes))->not->toContain('[w4os ', '[new-users]', ' /]')
-            ->and(array_merge(...array_column(Site::SHORTCODES, 'aliases')))->toBe([])
-            ->and(array_column(Site::SHORTCODES[0]['options'], 'option'))->toBe(['title', 'level=h3'])
-            ->and(array_column(Site::SHORTCODES[2]['options'], 'option'))->toContain('name')
-            ->and(array_column(Site::SHORTCODES[3]['options'], 'option'))->toBe(['title', 'level=h3', 'max=5', 'include-hypergrid', 'include-landsales']);
+            ->and(implode(' ', $codes))->not->toContain('[w4os ', '[new-users]', ' /]', 'gridinfo')
+            ->and(array_unique($codes))->toHaveCount(count($codes))
+            ->and(array_column($options['[grid-info]'], 'option'))->toBe(['title', 'level=h3'])
+            ->and(array_column($options['[avatar-profile]'], 'option'))->toContain('name')
+            ->and(array_column($options['[popular-places]'], 'option'))->toBe(['title', 'level=h3', 'max=5', 'include-hypergrid', 'include-landsales'])
+            ->and(array_column($options['[hypergrid-visit]'], 'option'))->toBe(['title', 'level=h2'])
+            // A text of the catalog for each: what it shows, what each option is
+            ->and(array_filter(array_column($list, 'help'), fn (string $key) => $key === ''))->toBe([])
+            // A preview where the engine gives one: never a whole page (a search, a map, a profile, a guide) in a cell
+            ->and(array_keys(array_column($list, 'preview', 'code')))->toBe(['[grid-info]', '[grid-status]', '[popular-places]', '[new-avatars]', '[directory-info]', '[motd]'])
+            ->and(array_column($list, 'preview', 'code')['[popular-places]'])->toBe(['title' => '', 'level' => 'h3', 'count' => 3]);
     });
 
     test('shows each one with a short preview and the table of its options', function () {
         $asked = [];
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
-        $twig->addFunction(new TwigFunction('w4os_shortcodes', fn () => Site::SHORTCODES));
+        $twig->addFunction(new TwigFunction('w4os_shortcodes', fn () => Site::shortcodeList((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->shortcodesOf())));
         $twig->addFunction(new TwigFunction('w4os_block', function (string $name, array $args = []) use (&$asked) {
             $asked[$name] = $args;
 
@@ -48,8 +67,8 @@ describe('the page of the shortcodes', function () {
 
         expect($html)->toContain('[w4os.shortcodes_help]', '<code>[grid-info]</code>', '[w4os.block_grid_info_help]', '<section class="block block-grid-info">grid-info</section>')
             ->and($html)->toContain('[w4os.shortcode_options]', '<code>level=h3</code>', '[w4os.shortcode_option_level]')
-            // The search as a page shows it embedded (its form alone), the popular places a few
-            ->and($asked['search'])->not->toHaveKey('level')
-            ->and($asked['popular-places']['count'] ?? null)->toBe(3);
+            // The popular places a few; a search is a whole page, never drawn in a cell
+            ->and($asked)->not->toHaveKey('search')
+            ->and($asked['popular_places']['count'] ?? null)->toBe(3);
     });
 });

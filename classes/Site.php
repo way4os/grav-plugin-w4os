@@ -352,17 +352,18 @@ final class Site
     }
 
     /**
-     * The blocks of the helpers a text shows by their shortcodes (BLOCK_SHORTCODES: [grid-status], [avatar-profile name="A.B"]), by
+     * The blocks of the helpers a text shows by their shortcodes (blockShortcodes(): [grid-status], [avatar-profile name="A.B"]), by
      * their names in the helpers (grid_status), in their order, once each.
      *
      * @return list<string>
      */
     public static function blocksIn(string $text): array
     {
-        $names = implode('|', array_map(fn (string $name) => preg_quote($name, '/'), array_keys(self::BLOCK_SHORTCODES)));
+        $shortcodes = self::blockShortcodes();
+        $names = implode('|', array_map(fn (string $name) => preg_quote($name, '/'), array_keys($shortcodes)));
         preg_match_all('/\[('.$names.')(?=[\s\/\]])/', $text, $found);
 
-        return array_values(array_unique(array_map(fn (string $name) => self::BLOCK_SHORTCODES[$name], $found[1])));
+        return array_values(array_unique(array_map(fn (string $name) => $shortcodes[$name], $found[1])));
     }
 
     /**
@@ -2184,14 +2185,24 @@ final class Site
     ];
 
     /**
-     * The shortcodes of the blocks of the helpers, by the names of w4os-wp (its blocks/*.php; [new-avatars] for its new users), each to
-     * the block it shows: one shortcode by block, its options as attributes ([popular-places max=5]), the closing slash left free.
+     * The shortcodes of the blocks of the helpers, each to the block it shows, by its name with underscores: the ones the engine
+     * says (`x-shortcodes`: one shortcode by block, by the names of w4os-wp, and the other names it was written by), its options
+     * as attributes ([popular-places max=5]), the closing slash left free.
+     *
+     * @param ?list<array<string,mixed>> $shortcodes the shortcodes of a contract (Contract::shortcodesOf()), the engine's own when not given
+     * @return array<string,string>
      */
-    public const BLOCK_SHORTCODES = [
-        'grid-info' => 'grid_info', 'grid-status' => 'grid_status', 'avatar-profile' => 'profile', 'popular-places' => 'popular_places',
-        'web-search' => 'search', 'destination-guide' => 'destination_guide', 'new-avatars' => 'new_users', 'directory-info' => 'directory_info',
-        'motd' => 'motd', 'grid-map' => 'map',
-    ];
+    public static function blockShortcodes(?array $shortcodes = null): array
+    {
+        $blocks = [];
+        foreach ($shortcodes ?? \W4OS\Engine\Api\Shortcodes::document() as $shortcode) {
+            foreach (isset($shortcode['block']) ? [$shortcode['name'], ...(array) ($shortcode['aliases'] ?? [])] : [] as $name) {
+                $blocks[(string) $name] = str_replace('-', '_', (string) $shortcode['block']);
+            }
+        }
+
+        return $blocks;
+    }
 
     /** The route of the about page a grid announces (its grid info), the home where the site has none. */
     public const ABOUT_ROUTE = '/about';
@@ -2200,33 +2211,54 @@ final class Site
     public const NEWS_ROUTE = '/news';
 
     /**
-     * The shortcodes of the site and the blocks of the helpers they show, for the page of the shortcodes (as the page Shortcodes of
-     * w4os-wp): the blocks first, in its order, then the shortcodes of the site; each its code, the catalog key of what it shows, the
-     * block it previews with the arguments of a short preview, its options (each its catalog key).
+     * The shortcodes that are the plugin's alone, beside the ones every site has (the engine's `x-shortcodes`), in the same shape:
+     * what the site says of itself, the texts shown to some visitors only (`encloses`: it has a closing tag), and the blocks
+     * only this plugin has yet.
      */
-    public const SHORTCODES = [
-        ['code' => '[grid-info]', 'help' => 'block_grid_info_help', 'block' => 'grid-info', 'preview' => ['title' => '', 'level' => 'h3'], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level']]],
-        ['code' => '[grid-status]', 'help' => 'block_grid_status_help', 'block' => 'grid-status', 'preview' => ['title' => '', 'level' => 'h3'], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level']]],
-        ['code' => '[avatar-profile]', 'help' => 'block_profile_help', 'block' => 'profile', 'preview' => ['title' => '', 'level' => 'h3'], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level'], ['option' => 'name', 'help' => 'shortcode_option_name']]],
-        ['code' => '[popular-places]', 'help' => 'block_popular_places_help', 'block' => 'popular-places', 'preview' => ['title' => '', 'level' => 'h3', 'count' => 3], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level'], ['option' => 'max=5', 'help' => 'shortcode_option_count'], ['option' => 'include-hypergrid', 'help' => 'shortcode_option_include_hypergrid'], ['option' => 'include-landsales', 'help' => 'shortcode_option_include_landsales']]],
-        ['code' => '[web-search]', 'help' => 'block_search_help', 'block' => 'search', 'preview' => ['title' => ''], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level']]],
-        ['code' => '[motd]', 'help' => 'block_motd_help', 'block' => 'motd', 'preview' => ['level' => 'h3'], 'options' => [['option' => 'level=h3', 'help' => 'shortcode_option_level']]],
-        ['code' => '[grid-map]', 'help' => 'block_map_help', 'block' => 'map', 'preview' => ['title' => '', 'level' => 'h3'], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level']]],
-        ['code' => '[destination-guide]', 'help' => 'block_destination_guide_help', 'block' => 'destination-guide', 'preview' => ['title' => '', 'level' => 'h3'], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level']]],
-        ['code' => '[new-avatars]', 'help' => 'block_new_avatars_help', 'block' => 'new-users', 'preview' => ['title' => '', 'level' => 'h3'], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level']]],
-        ['code' => '[directory-info]', 'help' => 'block_directory_info_help', 'block' => 'directory-info', 'preview' => ['title' => '', 'level' => 'h3'], 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h3', 'help' => 'shortcode_option_level']]],
-        ['code' => '[login-uri]', 'help' => 'admin_shortcode_uri_help', 'options' => [['option' => 'add-grid', 'help' => 'admin_shortcode_option_add_grid']]],
-        ['code' => '[getting-started]', 'help' => 'admin_shortcode_getting_started_help', 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'content', 'help' => 'admin_shortcode_option_content'], ['option' => 'footer', 'help' => 'admin_shortcode_option_footer']]],
-        ['code' => '[tp-link]', 'help' => 'admin_shortcode_tp_link_help', 'options' => [['option' => 'destination', 'help' => 'admin_shortcode_option_destination'], ['option' => 'label', 'help' => 'admin_shortcode_option_label']]],
-        ['code' => '[hypergrid-visit]', 'help' => 'admin_shortcode_hypergrid_visit_help', 'options' => [['option' => 'title', 'help' => 'shortcode_option_title'], ['option' => 'level=h2', 'help' => 'shortcode_option_level']]],
-        ['code' => '[base_url]', 'help' => 'admin_shortcode_base_url_help', 'options' => []],
-        ['code' => '[w4os-home]…[/w4os-home]', 'help' => 'admin_shortcode_home_help', 'options' => []],
-        ['code' => '[w4os-guest]…[/w4os-guest]', 'help' => 'admin_shortcode_guest_help', 'options' => []],
-        ['code' => '[w4os-register]…[/w4os-register]', 'help' => 'admin_shortcode_register_help', 'options' => []],
-        ['code' => '[grid-name]', 'help' => 'admin_shortcode_grid_name_help', 'options' => []],
-        ['code' => '[site-title]', 'help' => 'admin_shortcode_site_title_help', 'options' => []],
-        ['code' => '[site-slogan]', 'help' => 'admin_shortcode_slogan_help', 'options' => []],
+    public const OWN_SHORTCODES = [
+        ['name' => 'getting-started', 'description' => 'admin_shortcode_getting_started_help', 'parameters' => [
+            ['name' => 'title', 'label' => 'shortcode_option_title'], ['name' => 'content', 'label' => 'admin_shortcode_option_content'], ['name' => 'footer', 'label' => 'admin_shortcode_option_footer'],
+        ]],
+        ['name' => 'tp-link', 'description' => 'admin_shortcode_tp_link_help', 'parameters' => [
+            ['name' => 'destination', 'label' => 'admin_shortcode_option_destination'], ['name' => 'label', 'label' => 'admin_shortcode_option_label'],
+        ]],
+        ['name' => 'hypergrid-visit', 'description' => 'admin_shortcode_hypergrid_visit_help', 'parameters' => [
+            ['name' => 'title', 'label' => 'shortcode_option_title'], ['name' => 'level', 'label' => 'shortcode_option_level', 'default' => 'h2'],
+        ]],
+        ['name' => 'w4os-home', 'encloses' => true, 'description' => 'admin_shortcode_home_help', 'parameters' => []],
+        ['name' => 'w4os-guest', 'encloses' => true, 'description' => 'admin_shortcode_guest_help', 'parameters' => []],
+        ['name' => 'w4os-register', 'encloses' => true, 'description' => 'admin_shortcode_register_help', 'parameters' => []],
+        ['name' => 'site-title', 'description' => 'admin_shortcode_site_title_help', 'parameters' => []],
+        ['name' => 'site-slogan', 'description' => 'admin_shortcode_slogan_help', 'parameters' => []],
     ];
+
+    /**
+     * The shortcodes of the site, for the page of the shortcodes: the ones the engine says first (the blocks, in its order, then
+     * what the grid and the site say), then the plugin's own; each its code as it is written, the key of the catalog of what it
+     * shows, its block and the arguments of its preview when the engine gives it one, its options (as they are written, with
+     * their default: `level=h3`; each the key of the catalog of what it is).
+     *
+     * @param list<array<string,mixed>> $shortcodes the shortcodes of the contract (Contract::shortcodesOf())
+     * @return list<array{code: string, help: string, options: list<array{option: string, help: string}>, block?: string, preview?: array<string,mixed>}>
+     */
+    public static function shortcodeList(array $shortcodes): array
+    {
+        $list = [];
+        foreach ([...$shortcodes, ...self::OWN_SHORTCODES] as $shortcode) {
+            $name = (string) $shortcode['name'];
+            $list[] = [
+                'code' => ($shortcode['encloses'] ?? false) ? "[$name]…[/$name]" : "[$name]",
+                'help' => (string) ($shortcode['description'] ?? ''),
+                'options' => array_map(fn (array $parameter) => [
+                    'option' => $parameter['name'].(isset($parameter['default']) ? '='.$parameter['default'] : ''),
+                    'help' => (string) ($parameter['label'] ?? ''),
+                ], array_values((array) ($shortcode['parameters'] ?? []))),
+            ] + (isset($shortcode['block'], $shortcode['preview']) ? ['block' => (string) $shortcode['block'], 'preview' => ['title' => ''] + (array) $shortcode['preview']] : []);
+        }
+
+        return $list;
+    }
+
 
     /**
      * The page of the plugin each page of the admin of the engine is shown on (`x-admin` of its contract), by its path there. The

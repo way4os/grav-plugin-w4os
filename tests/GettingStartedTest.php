@@ -114,9 +114,9 @@ describe('the grid added to a viewer', function () {
 
         expect($account)->toContain("include 'w4os/getting-started.html.twig'")->not->toContain('add-grid')
             ->and((string) file_get_contents(dirname(__DIR__).'/templates/w4os/confirm.html.twig'))->toContain("include 'w4os/add-grid.html.twig'")
-            ->and(array_column(Site::SHORTCODES, 'code'))->toContain('[login-uri]', '[getting-started]')
-            ->and(array_column(Site::SHORTCODES[array_search('[getting-started]', array_column(Site::SHORTCODES, 'code'), true)]['options'], 'option'))->toBe(['title', 'content', 'footer'])
-            ->and(array_column(Site::SHORTCODES[array_search('[login-uri]', array_column(Site::SHORTCODES, 'code'), true)]['options'], 'option'))->toBe(['add-grid']);
+            ->and(array_column($list = Site::shortcodeList((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->shortcodesOf()), 'code'))->toContain('[login-uri]', '[getting-started]')
+            ->and(array_column(array_column($list, 'options', 'code')['[getting-started]'], 'option'))->toBe(['title', 'content', 'footer'])
+            ->and(array_column(array_column($list, 'options', 'code')['[login-uri]'], 'option'))->toBe(['add-grid']);
     });
 
     test('keeps its links inline in a sidebar, whose list links a theme may make blocks; side by side, the content of each step in its middle; the login URI a link', function () {

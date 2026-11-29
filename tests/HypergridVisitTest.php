@@ -51,8 +51,9 @@ describe('the visit of the grid from another one', function () {
     });
 
     test('is a shortcode of the site, its title and level as options', function () {
-        $codes = array_column(Site::SHORTCODES, 'code');
-        $visit = Site::SHORTCODES[array_search('[hypergrid-visit]', $codes, true)];
+        $list = Site::shortcodeList([]);
+        $codes = array_column($list, 'code');
+        $visit = $list[array_search('[hypergrid-visit]', $codes, true)];
 
         expect($codes)->toContain('[hypergrid-visit]')
             ->and(array_column($visit['options'], 'option'))->toBe(['title', 'level=h2'])

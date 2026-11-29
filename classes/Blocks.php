@@ -112,32 +112,6 @@ final class Blocks
     }
 
     /**
-     * The arguments of a block from the parameters of its shortcode, as w4os-wp writes them: its name (a profile), its title and
-     * level, how many places (`max`, `count`), include-hypergrid and include-landsales (alone, a flag; or with a value), in this
-     * order, those given only.
-     *
-     * @param array<string,mixed> $parameters
-     * @return array<string,mixed>
-     */
-    public static function shortcodeArgs(array $parameters): array
-    {
-        $args = [];
-        foreach ($parameters as $name => $value) {
-            $name = str_replace('-', '_', strtolower((string) $name));
-            $name === 'max' && $name = 'count';
-            $flag = in_array($name, ['include_hypergrid', 'include_landsales'], true);
-            if (! in_array($name, ['name', 'level', 'title', 'count', 'include_hypergrid', 'include_landsales'], true) || (! $flag && ($value === null || $value === ''))) {
-                continue;
-            }
-            $args[$name] = $flag && ($value === null || $value === '') ? '1' : $value;
-        }
-        $order = array_flip(['name', 'level', 'title', 'count', 'include_hypergrid', 'include_landsales']);
-        uksort($args, fn ($a, $b) => $order[$a] <=> $order[$b]);
-
-        return $args;
-    }
-
-    /**
      * The parameters of the page a search takes, as the helpers list them (SearchBlock::PARAMETERS: a new field of their form needs
      * nothing here); q and topic with helpers before that list.
      *

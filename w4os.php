@@ -497,7 +497,7 @@ class W4osPlugin extends Plugin
         // A number in the language of the page (Intl)
         $twig->addFunction(new \Twig\TwigFunction('w4os_number', fn ($value, int $decimals = 2) => Site::number((float) $value, $this->language(), $decimals)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_create', fn (string $type) => $this->site()->createLink($type)));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_shortcodes', fn () => Site::SHORTCODES));
+        $twig->addFunction(new \Twig\TwigFunction('w4os_shortcodes', fn () => Site::shortcodeList($this->site()->openApi()->shortcodesOf())));
         $twig->addFunction(new \Twig\TwigFunction('w4os_creation', fn () => $this->creation()));
         $twig->addFunction(new \Twig\TwigFunction('w4os_edited', fn () => $this->edited()));
         $twig->addFunction(new \Twig\TwigFunction('w4os_profile_page', fn (?string $name = null) => $this->site()->profilePage($name)));
@@ -607,7 +607,8 @@ class W4osPlugin extends Plugin
     }
 
     /**
-     * One shortcode by block, by the names of w4os-wp (Site::BLOCK_SHORTCODES): [grid-info], [grid-status], [avatar-profile
+     * The shortcodes the engine says (`x-shortcodes` of its contract), one by block, by the names of w4os-wp and the other names
+     * they were written by: [grid-info], [grid-status], [avatar-profile
      * name="First.Last"], [popular-places max=5 include-hypergrid], [web-search], [new-avatars]...; [login-uri] ([login-uri
      * add-grid] with the button that adds the grid to a viewer), [getting-started title="..." content="..." footer="..."], [hypergrid-visit title="..."], [tp-link destination="..." label="..."], [base_url], [grid-name], [site-title], [site-slogan]. The
      * closing slash is free ([grid-info] or [grid-info /]).
@@ -619,9 +620,14 @@ class W4osPlugin extends Plugin
     public function onShortcodeHandlers(): void
     {
         $handlers = $this->grav['shortcode']->getHandlers();
-        // One shortcode by block, by the names of w4os-wp ([grid-info], [popular-places max=5]); the login URI, the address of the site
-        foreach (Site::BLOCK_SHORTCODES as $name => $block) {
-            $handlers->add($name, fn ($shortcode) => $this->block($block, Blocks::shortcodeArgs((array) $shortcode->getParameters())));
+        // The shortcodes of the blocks, as the engine says them: what is written in one becomes the arguments of its block by its rule
+        foreach ($this->site()->openApi()->shortcodesOf() as $said) {
+            foreach (isset($said['block']) ? [$said['name'], ...(array) $said['aliases']] : [] as $name) {
+                $handlers->add((string) $name, fn ($shortcode) => $this->block(
+                    str_replace('-', '_', (string) $said['block']),
+                    \W4OS\Engine\Api\Shortcodes::argumentsOf($said, (array) $shortcode->getParameters())
+                ));
+            }
         }
         // [login-uri]: the address alone, in a text; [login-uri add-grid]: with the button that adds the grid to a viewer
         $handlers->add('login-uri', fn ($shortcode) => array_key_exists('add-grid', (array) $shortcode->getParameters())
