@@ -8,6 +8,8 @@ use Grav\Common\Page\Medium\ImageMedium;
 use Grav\Common\Page\Medium\MediumFactory;
 use Grav\Common\Page\Page;
 use Grav\Common\User\Interfaces\UserInterface;
+use W4OS\Engine\Client\Engine;
+use W4OS\Engine\Client\EngineException;
 use W4OS\Engine\Http\Url;
 use W4OS\Engine\Hypergrid\Destination;
 use W4OS\Views\Access;

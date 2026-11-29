@@ -2,6 +2,8 @@
 
 namespace W4OS\Grav;
 
+use W4OS\Engine\Client\Engine;
+use W4OS\Engine\Client\EngineException;
 use W4OS\Views\AccountForm;
 
 /**

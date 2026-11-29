@@ -72,7 +72,7 @@ describe('the pages of the grid the site serves', function () {
     });
 
     test('are asked again when the engine cannot be reached or does not know them yet, kept as declared when it settled them', function () {
-        $engine = new W4OS\Grav\Engine('https://grid.example.org/api/', 'osk_test', 'demo', fn () => throw new RuntimeException('Connection refused'));
+        $engine = new W4OS\Engine\Client\Engine('https://grid.example.org/api/', 'osk_test', 'demo', fn () => throw new RuntimeException('Connection refused'));
         $failed = [];
         $done = Site::declareTo($engine, ['profile' => 'https://example.org/profile'], false, fn () => '', function (string $page, string $why) use (&$failed) {
             $failed[] = "$page: $why";

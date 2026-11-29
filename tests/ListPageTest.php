@@ -5,7 +5,7 @@ use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
-use W4OS\Grav\Lists;
+use W4OS\Views\Lists;
 use W4OS\Views\Contract as OpenApi;
 
 /** The list of a page of the admin, rendered by its template with the plugin's functions as plain stubs. */

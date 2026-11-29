@@ -1,6 +1,6 @@
 <?php
 
-use W4OS\Grav\Engine;
+use W4OS\Engine\Client\Engine;
 use W4OS\Grav\FormError;
 use W4OS\Grav\Forms;
 use W4OS\Grav\SessionCookies;
@@ -35,7 +35,7 @@ describe('an engine the site cannot work with', function () {
     });
 
     test('is said on Health instead of the engine\'s words, and on the dashboard, with a link to Health', function () {
-        $failed = fn () => throw new W4OS\Grav\EngineException(401, 'Error 401');
+        $failed = fn () => throw new W4OS\Engine\Client\EngineException(401, 'Error 401');
         $said = fn (Throwable $e) => Site::trouble($e) ?? $e->getMessage();
 
         expect(Site::healthReport($failed, true, $said))->toBe(['health' => null, 'error' => 'w4os.admin_engine_key_refused', 'refreshError' => 'w4os.admin_engine_key_refused'])

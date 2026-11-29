@@ -3,7 +3,7 @@
 use W4OS\Engine\Api\Contract;
 use W4OS\Engine\Models\Avatar;
 use W4OS\Grav\Items;
-use W4OS\Grav\Lists;
+use W4OS\Views\Lists;
 use W4OS\Views\Contract as OpenApi;
 use W4OS\Grav\Site;
 

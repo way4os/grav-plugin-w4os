@@ -1,6 +1,6 @@
 <?php
 
-use W4OS\Grav\EngineException;
+use W4OS\Engine\Client\EngineException;
 use W4OS\Grav\Failure;
 
 describe('a failure', function () {

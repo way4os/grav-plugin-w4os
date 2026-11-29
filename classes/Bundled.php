@@ -4,15 +4,16 @@ namespace W4OS\Grav;
 
 use W4OS\Engine\Api\Api;
 use W4OS\Engine\Api\Router;
+use W4OS\Engine\Client\EngineException;
 use W4OS\Engine\Config\ConnectionString;
 use W4OS\Engine\Config\Layout;
-use W4OS\Helpers\View\View;
 use W4OS\Engine\Models\Grid;
 use W4OS\Engine\Models\SiteDescription;
 use W4OS\Engine\Provisioning\GridConf;
 use W4OS\Engine\Provisioning\Presets;
 use W4OS\Engine\Provisioning\RemoteGridPlanner;
 use W4OS\Engine\Runtime\Environment;
+use W4OS\Helpers\View\View;
 
 /**
  * The engine and the helpers the plugin bundles (its vendor folder), used as libraries: no package of the system, nothing read from
