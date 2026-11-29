@@ -20,17 +20,14 @@ use W4OS\Grav\RememberTokens;
 use W4OS\Grav\SessionCookies;
 use W4OS\Grav\Site;
 
-require_once __DIR__.'/classes/EngineException.php';
-require_once __DIR__.'/classes/Engine.php';
+// The libraries of the plugin first: the client of the engine (its package) and the view models (w4os-views) its classes use
+is_file(__DIR__.'/vendor/autoload.php') && require_once __DIR__.'/vendor/autoload.php';
 require_once __DIR__.'/classes/FormError.php';
 require_once __DIR__.'/classes/Forms.php';
 require_once __DIR__.'/classes/Blocks.php';
-require_once __DIR__.'/classes/Lists.php';
 require_once __DIR__.'/classes/Items.php';
 require_once __DIR__.'/classes/Bundled.php';
 require_once __DIR__.'/classes/Site.php';
-// The libraries of the plugin (the view models of w4os-views, the engine and the helpers when it bundles them)
-is_file(__DIR__.'/vendor/autoload.php') && require_once __DIR__.'/vendor/autoload.php';
 
 /**
  * The website of an OpenSimulator grid, as a thin bridge to the engine API: avatars register (with a model, confirming their

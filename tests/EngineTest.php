@@ -28,3 +28,15 @@ describe('the contract of the engine', function () {
             ->and(W4OS\Grav\Site::contractKey(''))->toBe('openapi');
     });
 });
+
+describe('the file of the plugin', function () {
+    test('loads its libraries first, then only classes it has: the client of the engine and the lists are the shared ones', function () {
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+        preg_match_all("#require_once __DIR__\\.'(/[^']+)'#", $plugin, $required);
+
+        expect($required[1])->not->toBe([])
+            ->and($required[1][0])->toBe('/vendor/autoload.php')
+            ->and(array_values(array_filter($required[1], fn (string $file) => $file !== '/vendor/autoload.php' && ! is_file(dirname(__DIR__).$file))))->toBe([])
+            ->and($required[1])->not->toContain('/classes/Engine.php', '/classes/EngineException.php', '/classes/Lists.php');
+    });
+});
