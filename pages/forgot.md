@@ -6,12 +6,8 @@ visible: false
 form:
   name: w4os-forgot
   classes: w4os-form
-  fields:
-    login:
-      type: text
-      label: w4os.login
-      autocomplete: username
-      validate: { required: true }
+  # Its fields are the engine's (x-account, forgot), set when the form is made
+  fields: {}
   buttons:
     - { type: submit, value: w4os.forgot_button, classes: 'button primary' }
   process:

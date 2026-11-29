@@ -6,12 +6,8 @@ visible: false
 form:
   name: w4os-resend
   classes: w4os-form
-  fields:
-    name:
-      type: text
-      label: w4os.avatar_name
-      placeholder: 'First Last'
-      validate: { required: true }
+  # Its fields are the engine's (x-account, the resend of confirm), set when the form is made
+  fields: {}
   buttons:
     - { type: submit, value: w4os.resend_button, classes: 'button' }
   process:

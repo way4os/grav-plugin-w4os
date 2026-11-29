@@ -8,6 +8,12 @@ function forms(array $answers, ?array &$log = null, array $config = []): Forms
     return new Forms(fakeEngine($answers, $log), $config, fn (string $type) => "https://site.example.org/$type");
 }
 
+/** A form of the account of a visitor as the engine describes it, for a site that has these pages. */
+function accountForm(string $name, array $pages = []): array
+{
+    return W4OS\Views\AccountForm::of(new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()), $name, $pages);
+}
+
 function formError(callable $call): string
 {
     try {
@@ -20,14 +26,16 @@ function formError(callable $call): string
 }
 
 describe('register', function () {
-    $fields = ['first_name' => 'Ada', 'last_name' => 'Love', 'email' => 'ada@example.org', 'password' => 'secret12', 'password_confirm' => 'secret12', 'model' => 'Default Ruth'];
+    $fields = ['firstName' => 'Ada', 'lastName' => 'Love', 'email' => 'ada@example.org', 'password' => 'secret12', 'passwordConfirm' => 'secret12', 'model' => 'Default Ruth'];
 
     test('asks for a registration that confirms its email, nothing made until then', function () use ($fields) {
-        $result = forms([[202, registrationDocument(['emailConfirmation' => 'sent'])]], $log)->register($fields);
+        $said = forms([[202, registrationDocument(['emailConfirmation' => 'sent'])]], $log)->account(accountForm('register'), $fields);
 
-        expect($result['confirm'])->toBeTrue()
-            ->and($result['avatar']['name'])->toBe('Ada Love')
-            ->and($result['sent'])->toBeTrue()
+        expect($said)->toMatchArray(['outcome' => 'confirm', 'key' => 'registered_confirm', 'params' => ['Ada Love', '']])
+            ->and($said['avatar']['name'])->toBe('Ada Love')
+            ->and($log[0]['method'])->toBe('POST')
+            ->and($log[0]['url'])->toEndWith('/avatars')
+            ->and($log[0]['body']['data']['type'])->toBe('avatars')
             ->and($log[0]['body']['data']['attributes'])->toBe([
                 'firstName' => 'Ada', 'lastName' => 'Love', 'email' => 'ada@example.org', 'password' => 'secret12',
                 'model' => 'Default Ruth', 'confirmEmail' => true, 'link' => 'https://site.example.org/confirm?token={token}',
@@ -35,19 +43,31 @@ describe('register', function () {
     });
 
     test('makes an active avatar when the email is not confirmed', function () use ($fields) {
-        forms([[201, avatarDocument()]], $log, ['register' => ['confirm_email' => false]])->register($fields);
+        $said = forms([[201, avatarDocument()]], $log, ['register' => ['confirm_email' => false]])->account(accountForm('register'), $fields);
 
-        expect($log[0]['body']['data']['attributes'])->toHaveKey('active', true)->not->toHaveKey('confirmEmail');
+        expect($log[0]['body']['data']['attributes'])->toHaveKey('active', true)->not->toHaveKey('confirmEmail')
+            ->and($said)->toMatchArray(['outcome' => 'made', 'key' => 'registered']);
     });
 
-    test('refuses two different passwords without asking the engine', function () use ($fields) {
+    test('refuses two different passwords, or terms not agreed, without asking the engine', function () use ($fields) {
         $forms = forms([], $log);
-        expect(formError(fn () => $forms->register(['password_confirm' => 'other'] + $fields)))->toBe('w4os.error_password_match')
+        expect(formError(fn () => $forms->account(accountForm('register'), ['passwordConfirm' => 'other'] + $fields)))->toBe('w4os.error_password_match')
+            ->and(formError(fn () => $forms->account(accountForm('register'), ['email' => ''] + $fields)))->toBe('w4os.error_required')
             ->and($log)->toBe([]);
+
+        try {
+            $forms->account(accountForm('register', ['terms']), $fields, ['terms' => '<a href="/terms">/terms</a>']);
+        } catch (FormError $e) {
+        }
+        expect($e->key)->toBe('w4os.error_terms')
+            ->and($e->vars)->toBe(['<a href="/terms">/terms</a>'])
+            ->and($log)->toBe([])
+            // Agreed: asked
+            ->and(formError(fn () => forms([[202, registrationDocument()]])->account(accountForm('register', ['terms']), ['terms' => '1'] + $fields)))->toBe('none');
     });
 
     test('tells what the engine refuses by its code, in the language of the site', function () use ($fields) {
-        $refused = fn (string $code) => formError(fn () => forms([[400, problem(400, 'refused', $code)]])->register($fields));
+        $refused = fn (string $code) => formError(fn () => forms([[400, problem(400, 'refused', $code)]])->account(accountForm('register'), $fields));
 
         expect($refused('name-taken'))->toBe('w4os.error_name_taken')
             ->and($refused('name-reserved'))->toBe('w4os.error_name_reserved')
@@ -57,7 +77,7 @@ describe('register', function () {
 
     test('keeps what the engine says, for the log', function () use ($fields) {
         try {
-            forms([[400, problem(400, "'x' is not a UUID", 'invalid-request')]])->register($fields);
+            forms([[400, problem(400, "'x' is not a UUID", 'invalid-request')]])->account(accountForm('register'), $fields);
         } catch (FormError $e) {
         }
 
@@ -67,17 +87,16 @@ describe('register', function () {
     test('gives what the engine says it did (its notice), none when it says nothing', function () use ($fields) {
         $notice = ['code' => 'registered-confirm', 'params' => ['email' => 'ada@example.org'], 'detail' => 'A link is on its way.'];
 
-        expect(forms([[202, registrationDocument(['emailConfirmation' => 'sent', 'notice' => $notice])]])->register($fields)['notice'])->toBe($notice)
-            ->and(forms([[202, registrationDocument(['emailConfirmation' => 'sent'])]])->register($fields)['notice'])->toBeNull();
+        expect(forms([[202, registrationDocument(['emailConfirmation' => 'sent', 'notice' => $notice])]])->account(accountForm('register'), $fields)['notice'])->toBe($notice)
+            ->and(forms([[202, registrationDocument(['emailConfirmation' => 'sent'])]])->account(accountForm('register'), $fields)['notice'])->toBeNull();
     });
 
     test('on a test site, mails nothing and gives the link', function () use ($fields) {
         $answer = registrationDocument(['emailConfirmation' => 'given', 'confirmation' => ['token' => 't', 'link' => 'https://site.example.org/confirm?token=t']]);
-        $result = forms([[202, $answer]], $log, ['send_mail' => false])->register($fields);
+        $said = forms([[202, $answer]], $log, ['send_mail' => false])->account(accountForm('register'), $fields);
 
         expect($log[0]['body']['data']['attributes'])->toHaveKey('send', false)
-            ->and($result['sent'])->toBeFalse()
-            ->and($result['link'])->toBe('https://site.example.org/confirm?token=t');
+            ->and($said)->toMatchArray(['outcome' => 'test', 'key' => 'registered_test', 'params' => ['Ada Love', 'https://site.example.org/confirm?token=t'], 'link' => 1]);
     });
 });
 
@@ -94,31 +113,48 @@ describe('sign-in and passwords', function () {
 
     test('the forgotten password mails a link to the reset page, and says what the engine says of it', function () {
         $notice = ['code' => 'mail-sent-if-known', 'params' => [], 'detail' => 'If an avatar has this name or email, a link is on its way.'];
-        $said = forms([[202, ['meta' => ['message' => $notice['detail'], 'notice' => $notice]]]], $log)->forgot(['login' => 'ada@example.org']);
-        $older = forms([[202, ['meta' => ['message' => 'sent']]]])->forgot(['login' => 'ada@example.org']);
+        $said = forms([[202, ['meta' => ['message' => $notice['detail'], 'notice' => $notice]]]], $log)->account(accountForm('forgot'), ['name' => 'ada@example.org']);
+        $older = forms([[202, ['meta' => ['message' => 'sent']]]])->account(accountForm('forgot'), ['name' => 'ada@example.org']);
 
-        expect($log[0]['body']['data']['attributes'])->toBe(['email' => 'ada@example.org', 'link' => 'https://site.example.org/reset?token={token}'])
-            ->and($said)->toBe($notice)
-            ->and($older)->toBeNull();
+        expect($log[0]['url'])->toEndWith('/password-resets')
+            ->and($log[0]['body']['data'])->toBe(['type' => 'password-resets', 'attributes' => ['name' => 'ada@example.org', 'link' => 'https://site.example.org/reset?token={token}']])
+            ->and($said)->toMatchArray(['outcome' => 'sent', 'key' => 'forgot_sent', 'notice' => $notice])
+            ->and($older['notice'])->toBeNull();
     });
 
     test('a new confirmation link is mailed, and says what the engine says of it; on a test site, the link', function () {
         $notice = ['code' => 'mail-sent', 'params' => [], 'detail' => 'The mail is sent.'];
+        $said = forms([[202, ['meta' => ['message' => $notice['detail'], 'notice' => $notice]]]], $log)->account(accountForm('resend'), ['avatar' => 'Ada Love']);
 
-        expect(forms([[202, ['meta' => ['message' => $notice['detail'], 'notice' => $notice]]]])->resendConfirmation('Ada Love'))->toBe(['link' => null, 'notice' => $notice])
-            ->and(forms([[200, ['data' => [['attributes' => ['link' => 'https://site.example.org/confirm?token=t']]]]]], config: ['send_mail' => false])->resendConfirmation('Ada Love'))
-            ->toBe(['link' => 'https://site.example.org/confirm?token=t', 'notice' => null]);
+        expect($log[0]['body']['data'])->toBe(['type' => 'email-confirmations', 'attributes' => ['avatar' => 'Ada Love', 'link' => 'https://site.example.org/confirm?token={token}']])
+            ->and($said)->toMatchArray(['outcome' => 'sent', 'key' => 'confirm_resent', 'notice' => $notice])
+            ->and(forms([[200, ['data' => [['attributes' => ['link' => 'https://site.example.org/confirm?token=t']]]]]], config: ['send_mail' => false])->account(accountForm('resend'), ['avatar' => 'Ada Love']))
+            ->toMatchArray(['outcome' => 'test', 'key' => 'confirm_resent_test', 'params' => ['https://site.example.org/confirm?token=t'], 'link' => 0, 'notice' => null]);
     });
 
     test('on a test site, the forgotten password mails nothing and shows nothing', function () {
-        forms([[200, ['data' => [['attributes' => ['token' => 't']]]]], [404, problem(404, 'nobody', 'not-found')]], $log, ['send_mail' => false])->forgot(['login' => 'Ada Love']);
+        $said = forms([[200, ['data' => [['attributes' => ['token' => 't']]]]]], $log, ['send_mail' => false])->account(accountForm('forgot'), ['name' => 'Ada Love']);
 
         expect($log[0]['body']['data']['attributes'])->toHaveKey('send', false)
-            ->and(formError(fn () => forms([[404, problem(404, 'nobody', 'not-found')]], config: ['send_mail' => false])->forgot(['login' => 'Nobody'])))->toBe('none');
+            ->and($said)->toMatchArray(['outcome' => 'test', 'key' => 'forgot_test', 'link' => null])
+            // Nobody has this name: the visitor is told the same
+            ->and(forms([[404, problem(404, 'nobody', 'not-found')]], config: ['send_mail' => false])->account(accountForm('forgot'), ['name' => 'Nobody']))->toMatchArray(['outcome' => 'test', 'key' => 'forgot_test'])
+            // Another form says it
+            ->and(formError(fn () => forms([[404, problem(404, 'nobody', 'not-found')]], config: ['send_mail' => false])->account(accountForm('resend'), ['avatar' => 'Nobody'])))->toBe('w4os.error_not_found');
+    });
+
+    test('a new password is sent with the token of its link, never typed twice to the engine', function () {
+        $said = forms([[200, avatarDocument()]], $log)->account(accountForm('reset'), ['token' => 't', 'password' => 'a', 'passwordConfirm' => 'a']);
+
+        expect($log[0]['url'])->toEndWith('/password-resets/complete')
+            ->and($log[0]['body']['data']['attributes'])->toBe(['token' => 't', 'password' => 'a'])
+            ->and($said)->toMatchArray(['outcome' => 'done', 'key' => 'reset_done'])
+            ->and(formError(fn () => forms([])->account(accountForm('reset'), ['token' => 't', 'password' => 'a', 'passwordConfirm' => 'b'])))->toBe('w4os.error_password_match')
+            ->and(formError(fn () => forms([])->account(accountForm('reset'), ['password' => 'a', 'passwordConfirm' => 'a'])))->toBe('w4os.reset_no_token');
     });
 
     test('a token refused is told so', function () {
-        expect(formError(fn () => forms([[403, problem(403, 'expired', 'token-refused')]])->reset(['token' => 't', 'password' => 'a', 'password_confirm' => 'a'])))->toBe('w4os.error_token_refused')
+        expect(formError(fn () => forms([[403, problem(403, 'expired', 'token-refused')]])->account(accountForm('reset'), ['token' => 't', 'password' => 'a', 'passwordConfirm' => 'a'])))->toBe('w4os.error_token_refused')
             ->and(formError(fn () => forms([[403, problem(403, 'expired', 'token-refused')]])->confirm('t')))->toBe('w4os.error_token_refused');
     });
 

@@ -6,22 +6,8 @@ visible: false
 form:
   name: w4os-reset
   classes: w4os-form
-  fields:
-    token:
-      type: hidden
-      evaluate: true
-      default: "uri.query('token')"
-    password:
-      type: password
-      label: w4os.new_password
-      description: w4os.password_help
-      autocomplete: new-password
-      validate: { required: true }
-    password_confirm:
-      type: password
-      label: w4os.password_confirm
-      autocomplete: new-password
-      validate: { required: true }
+  # Its fields are the engine's (x-account, reset), set when the form is made: the token of the link, the new password twice
+  fields: {}
   buttons:
     - { type: submit, value: w4os.reset_button, classes: 'button primary' }
   process:

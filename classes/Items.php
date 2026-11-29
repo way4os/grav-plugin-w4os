@@ -87,6 +87,19 @@ final class Items
     }
 
     /**
+     * The fields of a form of the account of a visitor (x-account of the engine, AccountForm::of()) for Grav's Form plugin: each
+     * of its fields in its order, changed by whoever fills it.
+     *
+     * @param array<string,mixed> $form
+     * @param ?\Closure(string): string $translate the text of a key of the catalog
+     * @return array<string,array<string,mixed>>
+     */
+    public static function account(array $form, ?\Closure $translate = null): array
+    {
+        return array_diff_key(self::fields(FormView::of($form, [], null, true, PHP_INT_MAX), false, $translate), ['id' => 1]);
+    }
+
+    /**
      * An input hidden for now (shown by the script of the form as the values change): a field, its line; a fieldset (a database),
      * whole.
      *
@@ -282,6 +295,14 @@ final class Items
         if ($field['type'] === 'note') {
             return ['type' => 'display', 'label' => 'w4os.'.$field['label'], 'content' => $help ?? '', 'markdown' => true];
         }
+        // What comes with the address of the page (the token of a link): never typed
+        if ($field['type'] === 'hidden') {
+            return ['type' => 'hidden'];
+        }
+        // About a page of the site (its terms): the field of the site, which shows its link; why it is refused is said by the form
+        if (($field['site'] ?? '') === 'terms') {
+            return ['type' => 'w4os_terms', 'validate' => ['type' => 'bool']];
+        }
         // A database: its parts, each its input (data[<name>][<part>])
         if ($field['type'] === 'connection-string') {
             $parts = [];
@@ -330,7 +351,7 @@ final class Items
                 ? ['type' => 'radio', 'options' => self::options($field), 'wrapper_classes' => 'form-check form-check-inline']
                 : ['type' => 'select', 'options' => self::options($field)],
             'checkboxes' => ['type' => 'checkboxes', 'options' => self::options($field)],
-            'secret' => ['type' => 'password', 'autocomplete' => 'new-password'],
+            'secret' => ['type' => 'password', 'autocomplete' => (string) ($field['autocomplete'] ?? 'new-password')],
             'url' => ['type' => 'url'],
             'email' => ['type' => 'email'],
             'avatar' => ['type' => 'w4os_avatar'],
@@ -338,6 +359,8 @@ final class Items
         };
         // The avatar models to choose from, as pictures (the choice of a new avatar), none for the default outfit
         str_ends_with((string) ($field['source']['path'] ?? ''), '/avatar-models') && $input = ['type' => 'w4os_models', 'validate' => ['type' => 'radio']];
+        // What a browser fills it with, as the engine says
+        isset($field['autocomplete']) && in_array($input['type'], ['text', 'email'], true) && $input['autocomplete'] = (string) $field['autocomplete'];
         // What a value must be: its length, its form (the names the viewers take)
         isset($field['maxLength']) && in_array($input['type'], ['text', 'email', 'password', 'url'], true) && $input['maxlength'] = (int) $field['maxLength'];
 

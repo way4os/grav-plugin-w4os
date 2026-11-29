@@ -42,6 +42,9 @@ is_file(__DIR__.'/vendor/autoload.php') && require_once __DIR__.'/vendor/autoloa
  */
 class W4osPlugin extends Plugin
 {
+    /** The forms of the account of a visitor the engine describes (x-account), by the name of their form on the pages of the plugin. */
+    private const ACCOUNT_FORMS = ['w4os-register' => 'register', 'w4os-forgot' => 'forgot', 'w4os-reset' => 'reset', 'w4os-resend' => 'resend'];
+
     private ?Site $site = null;
 
     /** The avatar signed in, read once per request (the account page). */
@@ -801,6 +804,11 @@ class W4osPlugin extends Plugin
 
             return;
         }
+        if (isset(self::ACCOUNT_FORMS[$form->getName()])) {
+            $this->accountFields($form, self::ACCOUNT_FORMS[$form->getName()]);
+
+            return;
+        }
         if ($form->getName() === 'w4os-new') {
             // The fields of a new avatar as the engine describes them (x-form of its creation), its button
             $creation = $this->creation();
@@ -899,38 +907,26 @@ class W4osPlugin extends Plugin
         try {
             switch ((string) $event['params']) {
                 case 'register':
-                    ($minutes = $this->registrationsLimited()) === null || throw new FormError('w4os.error_too_many_registrations', vars: [$minutes]);
-                    if (($site->config()['register']['terms'] ?? '') !== '' && empty($data['terms'])) {
-                        throw new FormError('w4os.error_terms', vars: [$this->termsLink()]);
-                    }
-                    $result = $forms->register($data);
-                    $name = (string) $result['avatar']['name'];
-                    $site->forgetProfile($name);
-                    // What the engine says it did, in the language of the page; the site's own text with an engine that says nothing
-                    $said = $result['notice'] === null ? null : $site->notice($result['notice']);
-                    if ($result['confirm']) {
-                        $key = $result['link'] ? 'w4os.registered_test' : ($result['sent'] ? 'w4os.registered_confirm' : 'w4os.registered_not_sent');
-                        $this->done($key, $routes['confirm'], [$name, $this->link($result['link'])], text: $result['link'] ? null : $said);
-                    }
-                    $this->done('w4os.registered', $login, [$name], text: $said);
-                    // no break: done() redirects
                 case 'resend':
-                    // What the engine says it did, in the language of the page; the site's own text with an engine that says nothing
-                    $resent = $forms->resendConfirmation((string) ($data['name'] ?? ''));
-                    $resent['link']
-                        ? $this->done('w4os.confirm_resent_test', $routes['confirm'], [$this->link($resent['link'])])
-                        : $this->done('w4os.confirm_resent', $routes['confirm'], text: $resent['notice'] === null ? null : $site->notice($resent['notice']));
-                    // no break
                 case 'forgot':
-                    $notice = $forms->forgot($data);
-                    $forms->sends()
-                        ? $this->done('w4os.forgot_sent', $routes['forgot'], text: $notice === null ? null : $site->notice($notice))
-                        : $this->done('w4os.forgot_test', $routes['forgot']);
-                    // no break
                 case 'reset':
-                    $forms->reset($data);
-                    $this->done('w4os.reset_done', $login);
-                    // no break
+                    // A form of the account as the engine describes it: sent to its operation, the visitor told what it says
+                    // for the outcome, on the page that goes with it
+                    $name = (string) $event['params'];
+                    $name !== 'register' || ($minutes = $this->registrationsLimited()) === null || throw new FormError('w4os.error_too_many_registrations', vars: [$minutes]);
+                    $described = $this->accountForm($name) ?? throw new FormError('w4os.error_channel_unavailable');
+                    $said = $forms->account($described, $data, ['terms' => $this->termsLink()]);
+                    $name === 'register' && $site->forgetProfile((string) ($said['avatar']['name'] ?? ''));
+                    $vars = $said['params'];
+                    $said['link'] === null || $vars[$said['link']] = $this->link($vars[$said['link']]);
+                    // What the engine says it did, in the language of the page; the text of the form with an engine that says nothing
+                    $this->done('w4os.'.$said['key'], match ($name) {
+                        'register' => $said['outcome'] === 'made' ? $login : $routes['confirm'],
+                        'resend' => $routes['confirm'],
+                        'forgot' => $routes['forgot'],
+                        default => $login,
+                    }, $vars, text: $said['notice'] === null ? null : $site->notice($said['notice']));
+                    // no break: done() redirects
                 case 'profile':
                     $avatar = $this->requireAvatar();
                     // A new password first: a wrong current one changes nothing
@@ -1524,6 +1520,36 @@ class W4osPlugin extends Plugin
         } catch (FormError $e) {
             $this->grav['messages']->add(\W4OS\Views\Notice::html($this->errorText($e)), 'error');
         }
+    }
+
+    /**
+     * A form of the account of a visitor as the engine describes it (x-account: register, forgot, reset, resend), the site's part
+     * done: its terms asked when the site has a terms page. Null for a form the engine has not.
+     *
+     * @return ?array<string,mixed>
+     */
+    private function accountForm(string $name): ?array
+    {
+        $terms = (string) ($this->site()->config()['register']['terms'] ?? '') !== '';
+
+        return \W4OS\Views\AccountForm::of($this->site()->openApi(), $name, $terms ? ['terms'] : []);
+    }
+
+    /**
+     * A form of the account on its page: the fields the engine describes after the page's own (its honeypot), what its address
+     * gives (the token of a link) filled in, its button.
+     */
+    private function accountFields($form, string $name): void
+    {
+        if (($described = $this->accountForm($name)) === null) {
+            return;
+        }
+        $own = array_filter((array) $form->get('fields'), fn ($field) => is_array($field) && ($field['type'] ?? '') === 'honeypot');
+        $form->setFields($own + Items::account($described, fn (string $key) => $this->site()->translate($key)));
+        foreach (\W4OS\Views\AccountForm::fromQuery($described) as $field) {
+            $form->getData()->get($field) === null && $form->setData($field, (string) ($this->grav['uri']->query($field) ?? ''));
+        }
+        $form->set('buttons', array_map(fn (array $button) => ['value' => 'w4os.'.$described['submit']] + $button, (array) $form->get('buttons')));
     }
 
     /** The link of the terms page of the registration. */
@@ -2165,17 +2191,6 @@ class W4osPlugin extends Plugin
         }
 
         return self::$current ?: null;
-    }
-
-    /** The options of the model field of the registration form (data-options@ of pages/register.md): name => label. */
-    public static function modelOptions(): array
-    {
-        $options = [];
-        foreach ((new Site(\Grav\Common\Grav::instance()))->models() as $model) {
-            $options[(string) $model['name']] = (string) ($model['label'] ?? $model['name']);
-        }
-
-        return $options;
     }
 
     /** The placeholder of the API key on the settings page: whether one is kept (data-placeholder@ of blueprints.yaml). */

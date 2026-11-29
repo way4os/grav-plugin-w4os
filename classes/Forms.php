@@ -2,6 +2,8 @@
 
 namespace W4OS\Grav;
 
+use W4OS\Views\AccountForm;
+
 /**
  * What the forms of the site ask of the engine: register an avatar, confirm its email, forgotten password, the account of the
  * avatar signed in, the avatars for the managers of the grid. The rules of the names, the passwords and the models are the
@@ -39,37 +41,36 @@ final class Forms
     }
 
     /**
-     * Register an avatar: First and last name, email, password (twice), model.
+     * A form of the account of a visitor (x-account of the engine: register, forgot, reset, resend) sent to its operation: what
+     * the form has the site check and add (AccountForm::sent()), then what it says for the outcome (AccountForm::outcome()).
      *
-     * @param array<string,mixed> $data the fields of the form
-     * @return array{avatar: array<string,mixed>, confirm: bool, sent: bool, link: ?string, notice: ?array<string,mixed>} the
-     *     avatar, whether it must confirm its email, whether the mail left, the link of the confirmation when it was not mailed
-     *     (test site), what the engine says it did (its notice)
+     * @param array<string,mixed> $form the form (AccountForm::of())
+     * @param array<string,mixed> $data what was posted
+     * @param array<string,string> $pages the link of each page of the site a field is about (`terms`), for the text of its refusal
+     * @return array{outcome: string, key: string, params: list<string>, link: ?int, level: string, avatar: array<string,mixed>, notice: ?array<string,mixed>}
      */
-    public function register(array $data): array
+    public function account(array $form, array $data, array $pages = []): array
     {
-        $this->samePassword($data);
-        $confirm = (bool) ($this->config['register']['confirm_email'] ?? true);
-        $attributes = [
-            'firstName' => trim((string) ($data['first_name'] ?? '')),
-            'lastName' => trim((string) ($data['last_name'] ?? '')),
-            'email' => trim((string) ($data['email'] ?? '')),
-            'password' => (string) ($data['password'] ?? ''),
-            'model' => (string) ($data['model'] ?? ''),
-        ];
-        if ($attributes['firstName'] === '' || $attributes['lastName'] === '' || $attributes['email'] === '' || $attributes['password'] === '') {
-            throw new FormError('w4os.error_required');
+        $sent = AccountForm::sent($form, $data, [
+            'link' => fn (string $page) => $this->tokenLink($page),
+            'sends' => $this->sends(),
+            'confirm' => (bool) ($this->config['register']['confirm_email'] ?? true),
+        ]);
+        if ($sent['refused'] !== null) {
+            throw new FormError('w4os.'.$sent['refused']['key'], vars: isset($sent['refused']['site']) ? [(string) ($pages[$sent['refused']['site']] ?? '')] : []);
         }
-        $attributes += $confirm ? ['confirmEmail' => true, 'link' => $this->tokenLink('confirm')] + ($this->sends() ? [] : ['send' => false]) : ['active' => true];
-        [$avatar, $meta] = $this->ask(fn () => $this->engine->createAvatar($attributes));
+        $request = AccountForm::request($form);
+        try {
+            $document = $this->engine->call($request['method'], $request['path'], ['type' => $request['type'], 'attributes' => $sent['attributes']]);
+        } catch (EngineException $e) {
+            // Nobody has this name or email: said only when nothing is mailed, the visitor is not told
+            if (($form['operation'] ?? '') !== 'requestPasswordReset' || $e->problemCode !== 'not-found') {
+                throw $this->error($e);
+            }
+            $document = [];
+        }
 
-        return [
-            'avatar' => $avatar,
-            'confirm' => $confirm,
-            'sent' => ($meta['emailConfirmation'] ?? '') === 'sent',
-            'link' => $meta['confirmation']['link'] ?? null,
-            'notice' => is_array($meta['notice'] ?? null) && isset($meta['notice']['code']) ? $meta['notice'] : null,
-        ];
+        return AccountForm::outcome($form, $document, $this->sends());
     }
 
     /**
@@ -92,51 +93,6 @@ final class Forms
     public function confirm(string $token): array
     {
         return $this->ask(fn () => $this->engine->confirmEmail(trim($token)));
-    }
-
-    /**
-     * Mail a new confirmation link to an avatar that waits for it (by name).
-     *
-     * @return array{link: ?string, notice: ?array<string,mixed>} the link, when it is not mailed (test site); what the engine says
-     *     it did, when it is
-     */
-    public function resendConfirmation(string $name): array
-    {
-        $given = $this->ask(fn () => $this->engine->requestEmailConfirmation(trim($name), $this->tokenLink('confirm'), $this->sends()));
-
-        return ['link' => $given['link'] ?? null, 'notice' => $given['notice'] ?? null];
-    }
-
-    /**
-     * Mail a link to choose a new password. The answer is the same whether the name or the email is someone's or not; on a test
-     * site nothing is mailed and the link is not shown (it opens the account of anyone): the API gives the token.
-     *
-     * @return ?array<string,mixed> what the engine says it did (its notice), null when it says nothing
-     */
-    public function forgot(array $data): ?array
-    {
-        $login = trim((string) ($data['login'] ?? ''));
-        if ($login === '') {
-            throw new FormError('w4os.error_required');
-        }
-        try {
-            return $this->engine->requestPasswordReset($login, $this->tokenLink('reset'), $this->sends());
-        } catch (EngineException $e) {
-            // Nobody has this name or email: said only when nothing is mailed, the visitor is not told
-            if ($e->problemCode !== 'not-found') {
-                throw $this->error($e);
-            }
-
-            return null;
-        }
-    }
-
-    /** @return array<string,mixed> the avatar whose password changed */
-    public function reset(array $data): array
-    {
-        $this->samePassword($data);
-
-        return $this->ask(fn () => $this->engine->resetPassword(trim((string) ($data['token'] ?? '')), (string) $data['password']));
     }
 
     /**

@@ -36,7 +36,15 @@ describe('a session that comes back by its remember-me token', function () {
 describe('a password typed in a form of the site', function () {
     test('takes whatever OpenSim takes: no length nor pattern, required where it is asked for', function () {
         $fields = [];
-        foreach (['register', 'account', 'edit', 'reset'] as $page) {
+        // The forms the engine describes, as the site draws them
+        $contract = new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document());
+        foreach (['register', 'reset'] as $form) {
+            foreach (W4OS\Grav\Items::account(W4OS\Views\AccountForm::of($contract, $form)) as $key => $value) {
+                ($value['type'] ?? '') === 'password' && $fields["$form.$key"] = $value;
+            }
+        }
+        // The forms of the pages of the site
+        foreach (['account', 'edit'] as $page) {
             $text = (string) file_get_contents(dirname(__DIR__)."/pages/$page.md");
             $header = Symfony\Component\Yaml\Yaml::parse(explode("---\n", $text)[1]);
             $find = function (array $node) use (&$find, &$fields, $page) {
@@ -50,7 +58,7 @@ describe('a password typed in a form of the site', function () {
             $find($header);
         }
 
-        expect(array_keys($fields))->toBe(['register.password', 'register.password_confirm', 'account.password', 'account.password_confirm', 'edit.password', 'edit.password_confirm', 'reset.password', 'reset.password_confirm']);
+        expect(array_keys($fields))->toBe(['register.password', 'register.passwordConfirm', 'reset.password', 'reset.passwordConfirm', 'account.password', 'account.password_confirm', 'edit.password', 'edit.password_confirm']);
         foreach ($fields as $name => $field) {
             expect(array_intersect_key($field, ['minlength' => 1, 'maxlength' => 1, 'pattern' => 1]))->toBe([], $name)
                 ->and(array_diff(array_keys((array) ($field['validate'] ?? [])), ['required']))->toBe([], $name);
