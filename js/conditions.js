@@ -9,7 +9,11 @@ document.querySelectorAll('form[data-w4os-conditions]').forEach((form) => {
     } catch {
         return;
     }
-    const inputs = (name) => form.querySelectorAll(`[name="data[${name}]"], [name="data[${name}][]"]`);
+    // The inputs of a field, or of a part of it (welcomePage.way: the way an address is given in, data[welcomePage][way])
+    const inputs = (name) => {
+        const key = name.split('.').join('][');
+        return form.querySelectorAll(`[name="data[${key}]"], [name="data[${key}][]"]`);
+    };
     const values = (name) => [...inputs(name)].flatMap((input) => {
         // A box alone is a yes or a no (a condition on it is true or false); a box of a list, its value
         if (input.type === 'checkbox' && !input.name.endsWith('[]')) {

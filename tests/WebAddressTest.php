@@ -27,7 +27,7 @@ describe('the address of a page of the grid for people', function () {
 
         expect($field)->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_profile_page', 'classes' => 'w4os-web-address'])
             ->and(array_keys($parts))->toBe(['webProfileUrl.way', 'webProfileUrl.page', 'webProfileUrl.path', 'webProfileUrl.url'])
-            ->and($parts['webProfileUrl.way'])->toMatchArray(['type' => 'radio', 'options' => ['page' => 'w4os.web_address_page', 'helpers' => 'w4os.web_address_helpers', 'url' => 'w4os.web_address_url']])
+            ->and($parts['webProfileUrl.way'])->toMatchArray(['type' => 'radio', 'options' => ['helpers' => 'w4os.web_address_helpers', 'page' => 'w4os.web_address_page', 'url' => 'w4os.web_address_url']])
             // Each way its input, shown when its way is chosen
             ->and($parts['webProfileUrl.page'])->toMatchArray(['type' => 'select', 'options' => ['' => ''] + $pages, 'outerclasses' => 'w4os-way w4os-way-page'])
             ->and($parts['webProfileUrl.path'])->toMatchArray(['type' => 'w4os_path', 'base' => 'https://example.org/helpers/', 'placeholder' => 'profile', 'outerclasses' => 'w4os-way w4os-way-helpers'])
@@ -92,8 +92,9 @@ describe('the splash page of the grid', function () {
     test('has its page of settings under the services of the admin, as the engine places it, with the address of the page and the blocks of the helpers', function () {
         $routes = Site::adminRoutes(['admin' => '/w4os'], []);
         $form = (new Contract(EngineContract::document()))->settingsOf('splash');
-        $fields = Items::fields(FormView::of($form, ['welcomePage' => ['way' => 'helpers', 'url' => 'https://example.org/helpers/splash', 'path' => 'splash', 'base' => 'https://example.org/helpers/'],
-            'splashBlocks' => ['logo', 'motd']], null, true, 250), shown: true);
+        $view = FormView::of($form, ['welcomePage' => ['way' => 'helpers', 'url' => 'https://example.org/helpers/splash', 'path' => 'splash', 'base' => 'https://example.org/helpers/'],
+            'splashBlocks' => ['logo', 'motd']], null, true, 250);
+        $fields = Items::fields($view, shown: true);
         $page = Symfony\Component\Yaml\Yaml::parse(explode('---', (string) file_get_contents(dirname(__DIR__).'/pages/settings_splash.md'))[1]);
 
         expect($routes['settings_splash'])->toBe('/w4os/splash')
@@ -102,7 +103,10 @@ describe('the splash page of the grid', function () {
             ->and(Site::ADMIN_OPERATIONS['settings_splash'])->toBe(['get', '/grids/{grid}/settings/splash'])
             ->and($page)->toMatchArray(['template' => 'w4os-admin', 'w4os' => 'settings_splash'])
             ->and($page['form']['name'])->toBe('w4os-service')
-            ->and($fields['welcomePage'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_welcome', 'classes' => 'w4os-web-address'])
+            ->and($fields['welcomePage'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.settings_splash', 'classes' => 'w4os-web-address'])
+            // The helpers first, as the engine offers the ways; the blocks with the page of the helpers alone
+            ->and(array_keys($fields['welcomePage']['fields']['welcomePage.way']['options']))->toBe(['helpers', 'page', 'url'])
+            ->and(Items::conditions($view)['splashBlocks'] ?? null)->toBe(['welcomePage.way' => ['helpers']])
             ->and($fields['welcomePage']['fields']['welcomePage.path'])->toMatchArray(['base' => 'https://example.org/helpers/', 'placeholder' => 'splash'])
             ->and($fields['splashBlocks'])->toMatchArray(['type' => 'checkboxes', 'label' => 'w4os.setting_splash_blocks'])
             ->and(array_keys($fields['splashBlocks']['options']))->toBe(['logo', 'grid-status', 'grid-info', 'popular-places', 'motd']);

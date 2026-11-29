@@ -79,7 +79,9 @@ describe('the settings pages of the services of the grid', function () {
 
         expect($fields['gloebitDatabase'])->toMatchArray(['type' => 'fieldset', 'id' => 'w4os-field-gloebitDatabase', 'classes' => 'w4os-database w4os-unmet'])
             ->and($fields['gloebitDatabase'])->not->toHaveKey('outerclasses')
-            ->and((string) file_get_contents(dirname(__DIR__).'/js/conditions.js'))->toContain('w4os-field-${name}');
+            ->and((string) file_get_contents(dirname(__DIR__).'/js/conditions.js'))->toContain('w4os-field-${name}')
+            // A condition on a part of a field (the way of an address) reads the input of that part
+            ->toContain("name.split('.').join('][')");
     });
 
     $render = function (array $service) {
