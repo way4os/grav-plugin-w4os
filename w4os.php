@@ -838,7 +838,10 @@ class W4osPlugin extends Plugin
                 $site = rtrim((string) ($service['meta']['service']['base'] ?? '') ?: (string) $this->grav['uri']->rootUrl(true), '/');
                 $bases = (string) ($service['meta']['service']['prefix'] ?? '')
                     ?: ['site' => $site, 'helpers' => rtrim((string) ($service['meta']['service']['helpers'] ?? '') ?: "$site/helpers", '/')];
-                $this->viewForm($form, $service['view'], true, $bases, (array) ($service['meta']['fixed'] ?? []));
+                // The pages of the site, for an address of the grid that is one of them
+                $pages = array_filter($service['view']->fields, fn (array $field) => ($field['type'] ?? '') === 'web-address') === [] ? []
+                    : Site::pageChoices($this->grav['pages']->all()->routable()->published(), (string) $this->grav['uri']->rootUrl(true));
+                $this->viewForm($form, $service['view'], true, $bases, (array) ($service['meta']['fixed'] ?? []), $pages);
                 $form->set('buttons', $service['changeable'] ? array_map(fn (array $button) => ['value' => 'w4os.'.$service['submit']] + $button, (array) $form->get('buttons')) : []);
             }
 
@@ -2022,10 +2025,10 @@ class W4osPlugin extends Plugin
      * A form of the site from the form of the viewer (w4os-views FormView): its fields, filled with the values of the item, and the
      * conditions its script shows or hides them by as it is changed (js/conditions.js).
      */
-    private function viewForm($form, \W4OS\Views\FormView $view, bool $shown = false, string|array $base = '', array $fixed = []): void
+    private function viewForm($form, \W4OS\Views\FormView $view, bool $shown = false, string|array $base = '', array $fixed = [], array $pages = []): void
     {
         $base = $base !== '' ? $base : rtrim((string) $this->grav['uri']->rootUrl(true), '/');
-        $fields = Items::fields($view, $shown, fn (string $key) => $this->site()->translate($key), $base, $fixed);
+        $fields = Items::fields($view, $shown, fn (string $key) => $this->site()->translate($key), $base, $fixed, $pages);
         $form->setFields($fields);
         foreach (Items::values($fields, $view->values) as $key => $value) {
             $form->getData()->get($key) === null && $form->setData($key, $value);

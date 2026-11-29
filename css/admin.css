@@ -153,6 +153,11 @@
 .w4os-admin :is(.w4os-database, .w4os-defaulted) > legend { margin-bottom: 0; }
 .w4os-admin .w4os-database .w4os-fieldset-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: 0 1rem; align-content: start; }
 .w4os-admin .w4os-fieldset-parts > .form-field.row:not(.w4os-unmet) { display: block; margin: 0 0 .75rem; }
+/* The address of a page for people: the input of the way chosen only */
+.w4os-admin .w4os-web-address .w4os-fieldset-parts > .form-field.row.w4os-way { display: none; }
+.w4os-admin .w4os-web-address:has(input[value="page"]:checked) .w4os-fieldset-parts > .form-field.row.w4os-way-page,
+.w4os-admin .w4os-web-address:has(input[value="helpers"]:checked) .w4os-fieldset-parts > .form-field.row.w4os-way-helpers,
+.w4os-admin .w4os-web-address:has(input[value="url"]:checked) .w4os-fieldset-parts > .form-field.row.w4os-way-url { display: block; }
 .w4os-admin .w4os-fieldset-parts > .form-field.row > [class*="col-"] { width: auto; margin-left: 0; padding: 0; }
 .w4os-admin .w4os-fieldset-parts > :is(.form-field:has([data-grav-field=checkbox]), .form-description) { grid-column: 1 / -1; }
 .w4os-admin .w4os-fieldset-parts .col-form-label:has(> .form-label:empty) { display: none; }

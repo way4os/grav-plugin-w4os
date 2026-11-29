@@ -690,6 +690,10 @@ w4os:
   setting_grid_status_rss_help: "Ffrwd statws y grid y mae'r viewers yn ei darllen (RSS)."
   setting_web_profile: 'Proffil afatar'
   setting_web_profile_help: 'Yr URL sylfaenol ar gyfer proffiliau gwe afatar.'
+  web_profile_tags_help: 'The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it.'
+  web_address_page: 'Dewiswch dudalen'
+  web_address_helpers: 'Provided by the helpers'
+  web_address_url: 'URL Personol'
   setting_web_search: 'Chwiliad Gwe'
   setting_web_search_help: "Tab gwe ffenestri chwilio'r viewer. Yn berthnasol os oes gen ti dudalen chwilio sy'n darparu cynnwys o'r grid."
   setting_destination_guide: 'Canllaw Cyrchfannau'

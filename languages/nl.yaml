@@ -690,6 +690,10 @@ w4os:
   setting_grid_status_rss_help: 'De feed met de status van het grid die de viewers lezen (RSS).'
   setting_web_profile: Avatarprofiel
   setting_web_profile_help: 'De basis-URL voor de webprofielen van de avatars.'
+  web_profile_tags_help: 'The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it.'
+  web_address_page: 'Selecteer een pagina'
+  web_address_helpers: 'Provided by the helpers'
+  web_address_url: 'Aangepaste URL'
   setting_web_search: 'Zoeken op het web'
   setting_web_search_help: 'Webtabblad van de zoekvensters van de viewer. Relevant als je een zoekpagina hebt met inhoud uit het grid.'
   setting_destination_guide: 'Gids voor bestemmingen'

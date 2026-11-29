@@ -690,6 +690,10 @@ w4os:
   setting_grid_status_rss_help: 'Der Feed mit dem Status des Grids, den die Viewer lesen (RSS).'
   setting_web_profile: Avatar-Profil
   setting_web_profile_help: 'Die Basis-URL für Avatar-Webprofile.'
+  web_profile_tags_help: 'The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it.'
+  web_address_page: 'Wähle eine Seite'
+  web_address_helpers: 'Provided by the helpers'
+  web_address_url: 'Benutzerdefinierte URL'
   setting_web_search: Web-Suche
   setting_web_search_help: 'Web-Registerkarte der Viewer-Suchfenster. Relevant, wenn du eine Suchseite hast, die Inhalte aus dem Grid bereitstellt.'
   setting_destination_guide: 'Reiseführer für Ziele'

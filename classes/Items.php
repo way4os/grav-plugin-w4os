@@ -22,9 +22,10 @@ final class Items
      * @param ?\Closure(string): string $translate the text of a key of the catalog
      * @param array<string,array{reason: string|array<string,mixed>, file: ?string, text: string}> $fixed the settings this site cannot write, by field: why (a notice of the engine),
      *     and the line to add by hand in that file (meta.fixed of the engine)
+     * @param array<string,string> $pages the pages of the site the address of a page of the grid is chosen among: address => title
      * @return array<string,array<string,mixed>>
      */
-    public static function fields(FormView $view, bool $shown = false, ?\Closure $translate = null, string|array $base = '', array $fixed = []): array
+    public static function fields(FormView $view, bool $shown = false, ?\Closure $translate = null, string|array $base = '', array $fixed = [], array $pages = []): array
     {
         $changed = array_column($view->fields, 'name');
         $readOnly = $shown ? array_column($view->shown, 'name') : [];
@@ -41,6 +42,7 @@ final class Items
                     $input['fields'][$name] = ['disabled' => true] + array_diff_key($part, ['validate' => 1]);
                 }
                 $input = ['disabled' => true, 'help' => $reason] + $input;
+                ($field['type'] ?? '') === 'web-address' && $input = self::withPages($input, (string) $field['name'], (array) ($view->item[$field['name']] ?? []), $pages);
                 $groups[$field['group']][$field['name']] = FormView::met($field, $view->item) ? $input : self::hidden($input);
                 $groups[$field['group']][$field['name'].'_fixed'] = ['type' => 'display', 'label' => self::snippetLabel(['file' => (string) ($line['file'] ?? '')], $translate),
                     'content' => "```ini\n".rtrim((string) ($line['text'] ?? ''))."\n```", 'markdown' => true,
@@ -71,6 +73,9 @@ final class Items
             } else {
                 continue;
             }
+            // The address of a page for people: the pages of the site to choose from, the base of the helpers its path is under
+            ($field['type'] ?? '') === 'web-address' && $groups[$field['group']][$field['name']] = self::withPages(
+                $groups[$field['group']][$field['name']], (string) $field['name'], (array) ($view->item[$field['name']] ?? []), $pages);
         }
         $fields = ['id' => ['type' => 'hidden']];
         $shown = array_values(array_filter((array) ($view->form['groups'] ?? []), fn ($group) => isset($groups[$group['name']])));
@@ -97,6 +102,37 @@ final class Items
     public static function account(array $form, ?\Closure $translate = null): array
     {
         return array_diff_key(self::fields(FormView::of($form, [], null, true, PHP_INT_MAX), false, $translate), ['id' => 1]);
+    }
+
+    /**
+     * The input of the address of a page for people (a field `web-address`) for the value the grid has: the pages of the site to
+     * choose from, the one the grid has chosen (kept as it is when it is none of them); its path under the base of the helpers,
+     * and no way through them for a grid without helpers.
+     *
+     * @param array<string,mixed> $input
+     * @param array<string,mixed> $value the address as the engine gives it (way, url, path, base)
+     * @param array<string,string> $pages address => title
+     * @return array<string,mixed>
+     */
+    private static function withPages(array $input, string $name, array $value, array $pages): array
+    {
+        if (isset($input['fields'][$name.'.page'])) {
+            $chosen = ($value['way'] ?? '') === 'page' ? rtrim((string) ($value['url'] ?? ''), '/') : '';
+            foreach (array_keys($pages) as $address) {
+                rtrim((string) $address, '/') === $chosen && $chosen !== '' && $chosen = (string) $address;
+            }
+            $input['fields'][$name.'.page']['options'] = ['' => ''] + $pages + ($chosen === '' ? [] : [$chosen => $pages[$chosen] ?? $chosen]);
+            $chosen === '' || $input['fields'][$name.'.page']['default'] = $chosen;
+        }
+        if (isset($input['fields'][$name.'.path'])) {
+            if ((string) ($value['base'] ?? '') === '') {
+                unset($input['fields'][$name.'.path'], $input['fields'][$name.'.way']['options']['helpers']);
+            } else {
+                $input['fields'][$name.'.path']['base'] = (string) $value['base'];
+            }
+        }
+
+        return $input;
     }
 
     /**
@@ -302,6 +338,18 @@ final class Items
         // About a page of the site (its terms): the field of the site, which shows its link; why it is refused is said by the form
         if (($field['site'] ?? '') === 'terms') {
             return ['type' => 'w4os_terms', 'validate' => ['type' => 'bool']];
+        }
+        // The address of a page for people: the choice of its way, then the input of each (data[<name>][way], [page], [path], [url]),
+        // shown when its way is chosen
+        if ($field['type'] === 'web-address') {
+            $name = (string) $field['name'];
+            $ways = array_map(fn ($key) => 'w4os.'.$key, (array) ($field['ways'] ?? []));
+            $parts = [$name.'.way' => ['type' => 'radio', 'label' => false, 'options' => $ways, 'wrapper_classes' => 'form-check form-check-inline']];
+            isset($ways['page']) && $parts[$name.'.page'] = ['type' => 'select', 'label' => false, 'options' => ['' => ''], 'outerclasses' => 'w4os-way w4os-way-page'];
+            isset($ways['helpers']) && $parts[$name.'.path'] = ['type' => 'w4os_path', 'label' => false, 'base' => '', 'placeholder' => (string) ($field['helpersPath'] ?? ''), 'outerclasses' => 'w4os-way w4os-way-helpers'];
+            isset($ways['url']) && $parts[$name.'.url'] = ['type' => 'url', 'label' => false, 'outerclasses' => 'w4os-way w4os-way-url'];
+
+            return ['type' => 'fieldset', 'id' => 'w4os-field-'.$name, 'label' => 'w4os.'.$field['label'], 'classes' => 'w4os-web-address', 'fields' => $parts] + $words;
         }
         // A database: its parts, each its input (data[<name>][<part>])
         if ($field['type'] === 'connection-string') {

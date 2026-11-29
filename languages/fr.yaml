@@ -690,6 +690,10 @@ w4os:
   setting_grid_status_rss_help: 'Le flux de l’état de la grille que lisent les viewers (RSS).'
   setting_web_profile: "Profil d'avatar"
   setting_web_profile_help: "La base d'URL pour les profils d'avatars."
+  web_profile_tags_help: 'The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it.'
+  web_address_page: 'Sélectionnez une page'
+  web_address_helpers: 'Provided by the helpers'
+  web_address_url: 'URL personnalisée'
   setting_web_search: 'Recherche web'
   setting_web_search_help: 'Onglet web de la fenêtre de recherche du viewer. Utile si tu as une page de recherche qui donne des résultats pour la grille.'
   setting_destination_guide: 'Guide des destinations'

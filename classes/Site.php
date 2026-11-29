@@ -1147,6 +1147,25 @@ final class Site
     public const SITE_PAGES_FILE = 'user-data://w4os/site-pages.json';
 
     /**
+     * The pages of the site the address of a page of the grid is chosen among: the address of each at the base of the site (no
+     * language: the grid gives it to every viewer) => its title and its route, in the order of their addresses.
+     *
+     * @param iterable<object> $pages the pages of the site (their route() and title())
+     * @return array<string,string>
+     */
+    public static function pageChoices(iterable $pages, string $base): array
+    {
+        $choices = [];
+        foreach ($pages as $page) {
+            $route = '/'.trim((string) $page->route(), '/');
+            $choices[rtrim(rtrim($base, '/').$route, '/')] = trim((string) $page->title())." ($route)";
+        }
+        ksort($choices);
+
+        return $choices;
+    }
+
+    /**
      * The address of each page of the grid the site serves, by page: its route at the base of the site (no language: the grid gives
      * it to every viewer); none for a page it has no route for.
      *
