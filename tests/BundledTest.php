@@ -210,3 +210,16 @@ describe('the helpers the site serves', function () {
             ->and(method_exists(W4OS\Helpers\Embedded::class, 'serve'))->toBeTrue();
     });
 });
+
+describe('the engine the site bundles, with no API of the grid to ask', function () {
+    test('is made without asking the engine anything: the route of its pictures is read from the settings, never from the routes of the site, which ask the engine', function () {
+        $site = (string) file_get_contents(dirname(__DIR__).'/classes/Site.php');
+        preg_match('/public function engine\\(\\): Engine\\n    \\{(.*?)\\n    \\}\\n/s', $site, $engine);
+
+        // Asking the routes there asked whether the registration is open, which asked the engine, which was being made: every page failed
+        expect($engine[1] ?? '')->toContain("self::routeOf(\$this->config(), 'assets')")
+            ->not->toContain("\$this->path(", "\$this->routes()", "\$this->url(")
+            ->and(W4OS\Grav\Site::routeOf(['routes' => ['assets' => 'grid-assets/']], 'assets'))->toBe('/grid-assets')
+            ->and(W4OS\Grav\Site::routeOf([], 'assets'))->toBe('/');
+    });
+});

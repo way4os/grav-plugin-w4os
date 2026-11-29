@@ -225,8 +225,10 @@ final class Site
             return $this->engine;
         }
         if (self::engineChannel($this->config(), $this->apiKey() !== '') === 'bundled' && ($bundled = $this->bundled())) {
-            // Its version is known at once: it is the plugin's own copy
-            return $this->engine = new Engine('', '', $bundled->nick(), fn ($method, $url, $headers, $body) => $bundled->route($method, $url, $body), true, $this->path('assets'),
+            // Its version is known at once: it is the plugin's own copy. Its pictures at the route the settings give, read as it
+            // is: the routes of the site ask the engine (whether the registration is open), which is not made yet
+            return $this->engine = new Engine('', '', $bundled->nick(), fn ($method, $url, $headers, $body) => $bundled->route($method, $url, $body), true,
+                $this->links(false, false)->build(self::routeOf($this->config(), 'assets')),
                 class_exists(\W4OS\Engine\Support\Versions::class) ? \W4OS\Engine\Support\Versions::engine() : null);
         }
         $config = $this->config();
@@ -1441,6 +1443,17 @@ final class Site
     public function path(string $type, bool $language = false): string
     {
         return $this->links(false, $language)->build($this->routes()[$type] ?? '/');
+    }
+
+    /**
+     * The route of a page of the plugin as the settings give it, never asking the engine (routes() does, for the registration):
+     * `/` for one they do not name.
+     *
+     * @param array<string,mixed> $config the settings of the plugin
+     */
+    public static function routeOf(array $config, string $type): string
+    {
+        return '/'.trim((string) ($config['routes'][$type] ?? ''), '/');
     }
 
     /** The absolute address of a page of the plugin, in the language of the visitor (or none: the pictures). */
