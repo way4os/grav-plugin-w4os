@@ -2299,6 +2299,21 @@ final class Site
         return ['kind' => 'dashboard', 'notices' => array_values((array) ($part['notices'] ?? [])), 'cards' => array_values((array) ($part['cards'] ?? []))];
     }
 
+    /**
+     * The page of the plugin where the setting of a row of the health is changed: the one that shows the part the engine says
+     * for it (`part`, a part as the admin has them); null for a row without one, or one no page of the plugin shows.
+     *
+     * @param list<array<string,mixed>> $pages the pages of the engine (`x-admin`)
+     * @param array<string,mixed> $row a row of the health
+     */
+    public static function settingPage(array $pages, array $row): ?string
+    {
+        $part = $row['part'] ?? null;
+        $path = is_array($part) ? \W4OS\Views\AdminMenu::where($pages, $part) : null;
+
+        return $path === null ? null : self::ADMIN_PLACES[$path] ?? null;
+    }
+
     /** The page of the plugin that lists a type of the engine (avatars: manage), null when it has none. */
     public static function listPage(string $type): ?string
     {

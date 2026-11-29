@@ -1419,9 +1419,12 @@ class W4osPlugin extends Plugin
             $addresses = null;
         }
 
-        // Each group its title, as the engine names it, in the language of the page
+        // Each group its title, as the engine names it, in the language of the page; each row the page where its setting is changed
         foreach ((array) ($report['health']['groups'] ?? []) as $g => $group) {
             $report['health']['groups'][$g]['heading'] = Site::healthTitle((array) $group, fn (string $key) => $this->site()->translate($key));
+            foreach ((array) ($group['rows'] ?? []) as $r => $row) {
+                $report['health']['groups'][$g]['rows'][$r] = $this->placed((array) $row);
+            }
         }
 
         return $report + ['addresses' => Site::addressesByPlace($addresses), 'problems' => Site::healthProblems((array) ($report['health'] ?? []))];
@@ -2040,6 +2043,23 @@ class W4osPlugin extends Plugin
     }
 
     /**
+     * A row of the health with the address of the page where its setting is changed (`settingUrl`), for a visitor who may open
+     * that page; the row as it is otherwise.
+     *
+     * @param array<string,mixed> $row
+     * @return array<string,mixed>
+     */
+    private function placed(array $row): array
+    {
+        $site = $this->site();
+        $type = isset($row['part']) && is_array($row['part']) && $site->sees($row['part'])
+            ? Site::settingPage($site->openApi()->adminOf()['pages'], $row)
+            : null;
+
+        return $type !== null && isset($site->routes()[$type]) ? $row + ['settingUrl' => $site->url($type)] : $row;
+    }
+
+    /**
      * One line of the health checked again now (the engine's check of that line), as the page draws it, for whom reads the health
      * (js/health.js); why it could not be checked, as text, with a 502.
      */
@@ -2048,7 +2068,7 @@ class W4osPlugin extends Plugin
         $this->site()->canOperation('health') || (http_response_code(403) && exit);
         header('Cache-Control: no-store');
         try {
-            $row = ['id' => $id] + Site::rowSaid($this->site()->engine()->healthCheck($id), $this->said(...));
+            $row = $this->placed(['id' => $id] + Site::rowSaid($this->site()->engine()->healthCheck($id), $this->said(...)));
         } catch (\Throwable $e) {
             http_response_code(502);
             header('Content-Type: text/plain; charset=utf-8');

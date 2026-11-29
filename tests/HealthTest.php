@@ -42,6 +42,26 @@ describe('the health page of the admin', function () {
             ->and($html)->toContain('motd', 'config', '[w4os.admin_health_check]');
     });
 
+    test('leads from a row to the page where its setting is changed, when the engine says a part the admin shows', function () {
+        $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
+        $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key]"));
+        $twig->addFunction(new \Twig\TwigFunction('w4os_time', fn ($value) => '', ['is_safe' => ['html']]));
+        $row = ['id' => 'x', 'label' => 'SRV_ProfileServerURI', 'kind' => 'address', 'url' => 'http://example.org/profile', 'level' => 'error', 'status' => '404'];
+        $with = $twig->render('w4os/health-row.html.twig', ['row' => $row + ['settingUrl' => '/w4os/grid/connection']]);
+
+        // The page of the plugin that shows the part: the section of the grid form where it is, the page of a service
+        expect(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('settings_connection')
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'gridName']))->toBe('settings_grid')
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]]))->toBe('settings_avatars')
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'path']))->toBe('settings_search')
+            // No part, or one no page shows: no link
+            ->and(Site::settingPage($pages, ['label' => 'welcome']))->toBeNull()
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'nothing']]))->toBeNull()
+            ->and($with)->toContain('href="&#x2F;w4os&#x2F;grid&#x2F;connection"', '[w4os.action_edit]')
+            ->and($twig->render('w4os/health-row.html.twig', ['row' => $row]))->not->toContain('w4os.action_edit');
+    });
+
     test('is checked again when asked, else the last report; a check that cannot run says why, with the last report', function () {
         $read = fn (bool $refresh) => $refresh ? throw new RuntimeException('Idle timeout reached') : ['level' => 'error', 'checkedAt' => 1795058400];
 
