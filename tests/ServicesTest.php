@@ -22,7 +22,7 @@ describe('the settings pages of the services of the grid', function () {
         expect(array_slice($pages, array_search('settings_avatars', $pages, true) + 1, 6))->toBe(['settings_helpers', ...array_keys($services)])
             ->and(Site::ADMIN_PAGES['settings_helpers']['parent'])->toBe('services')
             ->and($routes['settings_helpers'])->toBe('/w4os/helpers')
-            ->and($routes['settings_connection'])->toBe('/w4os/connection')
+            ->and($routes['settings_connection'])->toBe('/w4os/grid/connection')
             ->and(array_unique(array_column(array_intersect_key(Site::ADMIN_PAGES, $services), 'parent')))->toBe(['services'])
             ->and(Site::serviceGroup('models'))->toBeNull();
     });

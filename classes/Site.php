@@ -1292,7 +1292,7 @@ final class Site
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_offline' => '/offline',
-        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/connection', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_map' => '/regions/map',
+        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_map' => '/regions/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -2166,7 +2166,7 @@ final class Site
     public const ADMIN_PAGES = [
         'dashboard' => ['label' => 'w4os.dashboard_title', 'icon' => 'ti ti-layout-dashboard'],
         'settings_grid' => ['label' => 'w4os.settings_menu_grid', 'icon' => 'ti ti-world-cog'],
-        'settings_connection' => ['label' => 'w4os.admin_connection', 'icon' => 'ti ti-plug-connected'],
+        'settings_connection' => ['label' => 'w4os.admin_connection', 'icon' => 'ti ti-plug-connected', 'parent' => 'settings_grid'],
         'simulators' => ['label' => 'w4os.simulators_title', 'icon' => 'ti ti-server'],
         'regions' => ['label' => 'w4os.regions_title', 'icon' => 'ti ti-map'],
         'settings_map' => ['label' => 'w4os.settings_menu_map', 'icon' => 'ti ti-map-2', 'parent' => 'regions'],
@@ -2247,7 +2247,7 @@ final class Site
      */
     public const ADMIN_PLACES = [
         'dashboard' => 'dashboard',
-        'grid' => 'settings_grid', 'connection' => 'settings_connection',
+        'grid' => 'settings_grid', 'grid/connection' => 'settings_connection',
         'simulators' => 'simulators',
         'regions' => 'regions', 'regions/map' => 'settings_map',
         'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',

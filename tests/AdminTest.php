@@ -98,7 +98,7 @@ describe('the admin the engine says', function () {
             // The order and the parents of the pages are the engine's: the table of the plugin (its icons, the menu of the site) says the same
             ->and(array_values(array_diff(array_keys(Site::ADMIN_PAGES), ['settings'])))->toBe(array_column($items, 'type'))
             ->and($parents)->toBe(array_filter(array_map(fn (array $page) => $page['parent'] ?? null, array_diff_key(Site::ADMIN_PAGES, ['settings' => 1]))))
-            ->and($parents)->toBe(['settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
+            ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
                 'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
                 'shortcodes' => 'site'])
             // An entry is named as its page; how the first one under a parent is named is the menu's own (menuTree())
@@ -162,7 +162,7 @@ describe('a page of the admin that shows several parts', function () {
             ->and(Site::partsAt($pages, 'manage'))->toBe([])
             ->and(Site::partsAt($pages, 'nothing'))->toBe([])
             // Every page of forms the engine says has its page in the plugin
-            ->and(array_keys(Site::ADMIN_PLACES))->toContain('connection', 'services/helpers', 'avatars/settings');
+            ->and(array_keys(Site::ADMIN_PLACES))->toContain('grid/connection', 'services/helpers', 'avatars/settings');
     });
 
     test('is one form: the fields of the site named apart from the ones of the grid, each section kept, a condition following its field', function () use ($contract) {
