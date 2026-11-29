@@ -102,8 +102,8 @@ describe('the message of the day', function () {
     test('welcomes the avatar signed in by its name, asked of the helpers with the block (its own copy kept for it)', function () {
         $php = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
-        expect($php)->toContain("'avatar' => \\W4OS\\Grav\\Blocks::name(\$name) === 'motd' ? (\$this->site()->avatar()['name'] ?? null) : null,")
-            ->and((string) file_get_contents(dirname(__DIR__).'/classes/Blocks.php'))->toContain("'include_landsales', 'avatar', 'map_tiles', 'fill', 'guide_page']");
+        expect($php)->toContain("'avatar' => \\W4OS\\Views\\Blocks::name(\$name) === 'motd' ? (\$this->site()->avatar()['name'] ?? null) : null,")
+            ->and((string) file_get_contents((new ReflectionClass(W4OS\Views\Blocks::class))->getFileName()))->toContain("'include_landsales', 'avatar', 'map_tiles', 'fill', 'guide_page']");
     });
 
     test('is on the right of the splash page, what the grid is on the left', function () {

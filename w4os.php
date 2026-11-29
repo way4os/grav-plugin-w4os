@@ -8,9 +8,9 @@ use Grav\Events\PluginsLoadedEvent;
 use Grav\Plugin\Login\Events\UserLoginEvent;
 use RocketTheme\Toolbox\Event\Event;
 use W4OS\Grav\Backdrop;
-use W4OS\Grav\Blocks;
+use W4OS\Views\Blocks;
 use W4OS\Engine\Client\EngineException;
-use W4OS\Grav\Failure;
+use W4OS\Views\Failure;
 use W4OS\Grav\FormError;
 use W4OS\Grav\Forms;
 use W4OS\Grav\Items;
@@ -24,7 +24,6 @@ use W4OS\Grav\Site;
 is_file(__DIR__.'/vendor/autoload.php') && require_once __DIR__.'/vendor/autoload.php';
 require_once __DIR__.'/classes/FormError.php';
 require_once __DIR__.'/classes/Forms.php';
-require_once __DIR__.'/classes/Blocks.php';
 require_once __DIR__.'/classes/Items.php';
 require_once __DIR__.'/classes/Bundled.php';
 require_once __DIR__.'/classes/Site.php';
@@ -1738,18 +1737,18 @@ class W4osPlugin extends Plugin
             // The category of the guide its cards open (?category=)
             'category' => $name === 'destination_guide' ? $uri->query('category') : null,
             // The page of the guide its categories open on, wherever the block is (the home)
-            'guide_page' => \W4OS\Grav\Blocks::name($name) === 'destination_guide' && isset($this->site()->routes()['guide']) ? $this->site()->path('guide', true) : null,
+            'guide_page' => \W4OS\Views\Blocks::name($name) === 'destination_guide' && isset($this->site()->routes()['guide']) ? $this->site()->path('guide', true) : null,
             // The map: its tiles on the site (Site::mapTile())
-            'map_tiles' => \W4OS\Grav\Blocks::name($name) === 'map' ? $this->site()->path('map_tiles') : null,
+            'map_tiles' => \W4OS\Views\Blocks::name($name) === 'map' ? $this->site()->path('map_tiles') : null,
             // The message of the day welcomes the avatar signed in on the site by its name (the grid's own welcome otherwise)
-            'avatar' => \W4OS\Grav\Blocks::name($name) === 'motd' ? ($this->site()->avatar()['name'] ?? null) : null,
+            'avatar' => \W4OS\Views\Blocks::name($name) === 'motd' ? ($this->site()->avatar()['name'] ?? null) : null,
             // The class of the visitor, as the engine tells it (viewer or browser): the links of the block are the ones it takes (the
             // helpers see the site, not the visitor); one copy of a block per class is kept
             'client' => $this->site()->client(),
         ]);
         // A search: every parameter of its form the helpers list (Blocks::searchParameters()), as the page has them
-        if (\W4OS\Grav\Blocks::name($name) === 'search') {
-            foreach (\W4OS\Grav\Blocks::searchParameters() as $parameter) {
+        if (\W4OS\Views\Blocks::name($name) === 'search') {
+            foreach (\W4OS\Views\Blocks::searchParameters() as $parameter) {
                 $args[$parameter] ??= $uri->query($parameter);
             }
         }
@@ -1766,7 +1765,7 @@ class W4osPlugin extends Plugin
             $args['name'] = str_replace(' ', '.', $avatar['name']);
         }
 
-        $asked = \W4OS\Grav\Blocks::asked($name, $args);
+        $asked = \W4OS\Views\Blocks::asked($name, $args);
         if ($asked === null) {
             return '';
         }
@@ -1792,7 +1791,7 @@ class W4osPlugin extends Plugin
         }
         foreach ($asked === [] ? [] : $this->site()->takeBlocks($asked) as $marker => $taken) {
             $name = $asked[$marker][0];
-            if ($taken instanceof \W4OS\Grav\BlockUnavailable) {
+            if ($taken instanceof \W4OS\Views\BlockUnavailable) {
                 $this->blockUnavailable($name, $taken->reason(fn (string $key, array $vars) => $this->site()->translate($key, $vars)), $taken->getMessage());
                 $taken = '';
             }
@@ -1810,7 +1809,7 @@ class W4osPlugin extends Plugin
     {
         $block = (string) ($this->grav['page']->header()->w4os_block ?? '');
 
-        return $block === '' ? null : \W4OS\Grav\Blocks::name($block);
+        return $block === '' ? null : \W4OS\Views\Blocks::name($block);
     }
 
     /**
@@ -1840,7 +1839,7 @@ class W4osPlugin extends Plugin
      */
     private function blockUnavailable(string $name, string $reason, string $logged): void
     {
-        $name = \W4OS\Grav\Blocks::name($name);
+        $name = \W4OS\Views\Blocks::name($name);
         if (! isset($this->blockFailures[$name])) {
             $this->grav['log']->warning("w4os: the block $name of the helpers cannot be read: $logged");
             $this->blockFailures[$name] = $reason;
@@ -1856,7 +1855,7 @@ class W4osPlugin extends Plugin
         $site = $this->site();
         $manager = $site->isManager();
         $health = $manager && isset($site->routes()['health']) && $site->canOperation('health') ? $site->path('health', true) : null;
-        foreach (\W4OS\Grav\Blocks::notices($this->blockFailures, $manager, $this->pageBlock(), $health, fn (string $key, array $vars) => $site->translate($key, $vars)) as $notice) {
+        foreach (\W4OS\Views\Blocks::notices($this->blockFailures, $manager, $this->pageBlock(), $health, fn (string $key, array $vars) => $site->translate($key, $vars)) as $notice) {
             $this->grav['messages']->add($notice['text'], $notice['level']);
         }
         $this->blockFailures = [];
@@ -1879,7 +1878,7 @@ class W4osPlugin extends Plugin
             $assets->addJs(Site::helpersAsset($file), ['group' => 'bottom', 'loading' => 'defer']);
         }
         // The results of a search: a list with the detail of the item it selects, drawn by the views (ListHtml), their style and script
-        if (\W4OS\Grav\Blocks::name($name) === 'search' && class_exists(\W4OS\Views\ListDetailView::class)) {
+        if (\W4OS\Views\Blocks::name($name) === 'search' && class_exists(\W4OS\Views\ListDetailView::class)) {
             foreach (\W4OS\Views\ListDetailView::ASSETS['css'] as $file) {
                 $assets->addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file);
             }

@@ -110,7 +110,7 @@ describe('bundled engine', function () {
             describe: fn () => bundled_description(['Robust' => ['DatabaseService' => ['ConnectionString' => 'Data Source=;Database=demo_robust;']]]));
         W4OS\Engine\Data\Connections::using(static fn () => null);
 
-        expect(fn () => $bundled->rendered('profile', ['name' => 'Ada.Love']))->toThrow(W4OS\Grav\BlockUnavailable::class, 'cannot be reached');
+        expect(fn () => $bundled->rendered('profile', ['name' => 'Ada.Love']))->toThrow(W4OS\Views\BlockUnavailable::class, 'cannot be reached');
 
         W4OS\Engine\Data\Connections::using(null);
         exec('rm -rf '.escapeshellarg($root));

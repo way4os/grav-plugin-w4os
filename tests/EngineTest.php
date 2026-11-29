@@ -37,6 +37,6 @@ describe('the file of the plugin', function () {
         expect($required[1])->not->toBe([])
             ->and($required[1][0])->toBe('/vendor/autoload.php')
             ->and(array_values(array_filter($required[1], fn (string $file) => $file !== '/vendor/autoload.php' && ! is_file(dirname(__DIR__).$file))))->toBe([])
-            ->and($required[1])->not->toContain('/classes/Engine.php', '/classes/EngineException.php', '/classes/Lists.php');
+            ->and($required[1])->not->toContain('/classes/Engine.php', '/classes/EngineException.php', '/classes/Lists.php', '/classes/Blocks.php');
     });
 });

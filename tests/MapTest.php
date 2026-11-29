@@ -7,13 +7,13 @@ describe('the map of the grid', function () {
         $config = Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__).'/w4os.yaml');
         $page = Symfony\Component\Yaml\Yaml::parse(explode('---', (string) file_get_contents(dirname(__DIR__).'/pages/map.md'))[1]);
 
-        expect(W4OS\Grav\Blocks::NAMES)->toContain('map')
+        expect(W4OS\Views\Blocks::NAMES)->toContain('map')
             ->and(Site::blockShortcodes()['grid-map'])->toBe('map')
             ->and($config['routes'])->toMatchArray(['map' => '/map', 'map_tiles' => '/grid-map'])
             ->and($page)->toMatchArray(['template' => 'default', 'w4os' => 'map', 'w4os_block' => 'map', 'hide_title' => true])
             // The map is the page: the whole height left in the window
             ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("'map' => ['fill' => 'true'],")
-            ->and((string) file_get_contents(dirname(__DIR__).'/classes/Blocks.php'))->toContain("'map_tiles', 'fill', 'guide_page'];")
+            ->and((string) file_get_contents((new ReflectionClass(W4OS\Views\Blocks::class))->getFileName()))->toContain("'map_tiles', 'fill', 'guide_page'];")
             ->and(Site::titleKey('map'))->toBe('w4os.map_title')
             ->and(Site::typeAt('/map', $config['routes']))->toBe(['map', ''])
             // A grid without a map has no page /map (a 404), never a grid said not to answer
@@ -30,7 +30,7 @@ describe('the map of the grid', function () {
         $php = (string) file_get_contents(dirname(__DIR__).'/classes/Site.php');
         // The bundled engine locked, as the pictures of the grid: its open operation only
         expect($php)->toContain('->publicRoute(\'GET\', \'/grids/\'.rawurlencode($bundled->nick())."/map/$zoom/$x/$y.jpg")', '$this->engine()->mapTile($zoom, $x, $y)')
-            ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("'map_tiles' => \\W4OS\\Grav\\Blocks::name(\$name) === 'map' ? \$this->site()->path('map_tiles') : null,");
+            ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("'map_tiles' => \\W4OS\\Views\\Blocks::name(\$name) === 'map' ? \$this->site()->path('map_tiles') : null,");
     });
 
     test('draws on Leaflet from the vendor of the plugin, pinned and pruned as Tabler, for a browser alone', function () {

@@ -13,7 +13,11 @@ use W4OS\Engine\Client\EngineException;
 use W4OS\Engine\Http\Url;
 use W4OS\Engine\Hypergrid\Destination;
 use W4OS\Views\Access;
+use W4OS\Views\BlockUnavailable;
+use W4OS\Views\Blocks;
 use W4OS\Views\Contract;
+use W4OS\Views\Failure;
+use W4OS\Views\KeptBlocks;
 
 /**
  * The part that knows Grav: the settings and the secrets, the engine (the API of the grid through Grav's HTTP client, or the engine
