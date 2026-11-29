@@ -485,17 +485,13 @@ final class Site
     }
 
     /**
-     * Answers a request for the helpers of the grid, when the site serves them and the address is one of theirs (under the prefix of
-     * its setting `url`, Bundled::answers()); false otherwise.
+     * Answers a request for the helpers of the grid, when the site serves them, the address is under the prefix of its setting
+     * `url` (Bundled::answers()) and the helpers have a route for it; false otherwise, nothing sent: the site answers the
+     * address itself, with its own page for what is not found.
      */
     public function helpers(string $path): bool
     {
-        if (! $this->servesHelpers() || ! $this->bundled()->serves($path, trim((string) ($this->config()['url'] ?? '')))) {
-            return false;
-        }
-        $this->bundled()->serveHelpers();
-
-        return true;
+        return $this->servesHelpers() && $this->bundled()->serves($path, trim((string) ($this->config()['url'] ?? ''))) && $this->bundled()->serveHelpers();
     }
 
     /**

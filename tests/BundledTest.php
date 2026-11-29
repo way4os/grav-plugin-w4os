@@ -197,3 +197,16 @@ describe('the cache of the site', function () {
             ])->not->toContain($id);
     });
 });
+
+describe('the helpers the site serves', function () {
+    test('answer only the addresses they have a route for: the rest is the site\'s, with its own page for what is not found', function () {
+        $bundled = (string) file_get_contents(dirname(__DIR__).'/classes/Bundled.php');
+        $site = (string) file_get_contents(dirname(__DIR__).'/classes/Site.php');
+
+        // The helpers say whether the address is theirs (their Embedded), and the site goes on when it is not
+        expect($bundled)->toContain('public function serveHelpers(): bool', '\\W4OS\\Helpers\\Embedded::serve(')
+            ->and($bundled)->not->toContain('App::create(')
+            ->and($site)->toContain('&& $this->bundled()->serveHelpers();')
+            ->and(method_exists(W4OS\Helpers\Embedded::class, 'serve'))->toBeTrue();
+    });
+});
