@@ -93,13 +93,14 @@ describe('the dashboard', function () {
         $twig->addFunction(new \Twig\TwigFunction('w4os_zone', fn () => \W4OS\Grav\Site::zoneTag(), ['is_safe' => ['html']]));
         $html = $twig->render('w4os/dashboard.html.twig', ['page' => ['header' => []]]);
 
-        expect($problems)->toMatchArray(['count' => 2, 'warnings' => 1, 'labels' => ['SRV_ProfileServerURI', 'imagick JPEG 2000'], 'statuses' => ['404 Not Found', '']])
+        // The errors first, then the warnings
+        expect($problems)->toMatchArray(['count' => 2, 'warnings' => 1, 'labels' => ['SRV_ProfileServerURI', 'imagick JPEG 2000', 'intl'], 'statuses' => ['404 Not Found', '', '']])
             ->and(Site::healthProblems(['level' => 'ok', 'groups' => []]))->toMatchArray(['count' => 0, 'warnings' => 0])
             // Warnings only: their labels, orange
             ->and(Site::healthProblems(['groups' => [['rows' => [['label' => 'intl', 'level' => 'slow'], ['label' => 'gd', 'level' => 'warning']]]]]))->toMatchArray(['count' => 0, 'warnings' => 2, 'labels' => ['intl', 'gd']])
             ->and($html)->toContain('alert-danger', '[w4os.admin_health_errors_other:2], [w4os.admin_health_warnings_one:1]', 'href="&#x2F;w4os&#x2F;health"')
             // A list, a problem a line: its name, then what it answered when it answered something
-            ->and($html)->toMatch('~<ul[^>]*>\s*<li><code>SRV_ProfileServerURI</code>: 404 Not Found</li>\s*<li><code>imagick JPEG 2000</code></li>\s*</ul>~')
+            ->and($html)->toMatch('~<ul[^>]*>\s*<li><code>SRV_ProfileServerURI</code>: 404 Not Found</li>\s*<li><code>imagick JPEG 2000</code></li>\s*<li><code>intl</code></li>\s*</ul>~')
             ->and($html)->toContain('>[w4os.admin_health_link]</a>')
             // As many as the engine says for the notice, the rest said by a last line
             ->and(Site::healthProblems($health, 1))->toMatchArray(['count' => 2, 'labels' => ['SRV_ProfileServerURI']])

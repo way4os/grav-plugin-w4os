@@ -1,6 +1,6 @@
-{# A line of the health of the grid (row), in the columns of its kind (address, value, secret, requirement, folder, file, option):
-   its level, its key with what it is for, then what the kind says; nothing where a value means nothing, the reason of what is not
-   set. Its id for the script that checks it again (js/health.js), its own time where it is not the report's (checked), the full
+{# A line of the health of the grid (row), in the same columns whatever its kind (address, value, secret, requirement, folder,
+   file, option): its level, its key with what it is for, then its address or value, what it should be, what was found; nothing
+   where a column means nothing for it, the reason of what is not set. Its id for the script that checks it again (js/health.js), its own time where it is not the report's (checked), the full
    date as its tip; what an address answered at length (its detail) on a line of its own under it (w4os-health-detail), never a
    column of it; an address broken after its / and its . only. The page and the line checked again (?check=<id>) draw it the
    same. #}
@@ -19,6 +19,7 @@
         {% if row.settingUrl ?? false %}<a class="small" href="{{ row.settingUrl|e('html_attr') }}"><i class="ti ti-pencil" aria-hidden="true"></i> {{ 'w4os.action_edit'|t }}</a>{% endif %}
         {% if kind in ['folder', 'file'] and row.path ?? false %}<div class="small text-secondary text-break"><code>{{ row.path }}</code></div>{% endif %}
     </td>
+    {# The same columns for every kind, so that a section is one table: its address or its value, what it should be, what was found #}
     {% if kind == 'address' %}
         <td class="w4os-health-address">
             {%- if row.url ?? false %}<a href="{{ row.url|e('html_attr') }}" target="_blank" rel="noopener">{{ (row.display ?? row.url)|e|replace({'/': '/<wbr>', '.': '.<wbr>'})|raw }}</a>{% elseif row.reason ?? false %}<span class="text-secondary">{{ ('w4os.' ~ row.reason)|t }}</span>{% endif -%}
@@ -35,17 +36,26 @@
     {% elseif kind == 'value' %}
         <td class="text-break">{% if row.text ?? '' %}{{ row.text }}{% elseif row.reason ?? false %}<span class="text-secondary">{{ ('w4os.' ~ row.reason)|t }}</span>{% endif %}</td>
         <td class="text-break">{{ row.expected ?? '' }}{% if row.snippet ?? false %}<pre class="mb-0 small"><code>{{ row.snippet }}</code></pre>{% endif %}</td>
+        <td>{{ row.status ?? '' }}</td>
     {% elseif kind == 'secret' %}
-        <td>{{ row.set ? yes : no }}{% if not row.set and row.reason ?? false %}<div class="small text-secondary">{{ ('w4os.' ~ row.reason)|t }}</div>{% endif %}</td>
+        <td>{{ 'w4os.admin_health_set'|t }}: {{ row.set ? yes : no }}{% if not row.set and row.reason ?? false %}<div class="small text-secondary">{{ ('w4os.' ~ row.reason)|t }}</div>{% endif %}</td>
+        <td></td>
+        <td></td>
     {% elseif kind == 'requirement' %}
-        <td>{{ row.installed ? 'w4os.admin_health_installed'|t : 'w4os.admin_health_missing'|t }}{% if row.detail ?? false %}<div class="small text-secondary">{{ row.detail }}</div>{% endif %}</td>
         <td>{{ row.version ?? '' }}</td>
+        <td></td>
+        <td>{{ row.installed ? 'w4os.admin_health_installed'|t : 'w4os.admin_health_missing'|t }}{% if row.detail ?? false %}<div class="small text-secondary">{{ row.detail }}</div>{% endif %}</td>
     {% elseif kind == 'folder' %}
-        <td>{{ row.exists ? yes : no }}</td>
-        <td>{{ row.writable ? yes : no }}{% if row.status ?? false %}<div class="small text-secondary">{{ row.status }}</div>{% endif %}</td>
+        <td>{{ 'w4os.admin_health_exists'|t }}: {{ row.exists ? yes : no }}</td>
+        <td></td>
+        <td>{{ 'w4os.admin_health_writable'|t }}: {{ row.writable ? yes : no }}{% if row.status ?? false %}<div class="small text-secondary">{{ row.status }}</div>{% endif %}</td>
     {% elseif kind == 'file' %}
-        <td>{{ row.readable ? yes : no }}</td>
+        <td></td>
+        <td></td>
+        <td>{{ 'w4os.admin_health_readable'|t }}: {{ row.readable ? yes : no }}</td>
     {% else %}
+        <td></td>
+        <td></td>
         <td>{{ row.status ?? '' }}{% if row.fix ?? false %}<div class="small text-secondary"><code>{{ row.fix }}</code></div>{% endif %}</td>
     {% endif %}
     <td class="w-1 text-end text-secondary text-nowrap w4os-health-when">

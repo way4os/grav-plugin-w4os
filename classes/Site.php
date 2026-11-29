@@ -365,29 +365,19 @@ final class Site
         return array_values(array_unique(array_map(fn (string $name) => self::BLOCK_SHORTCODES[$name], $found[1])));
     }
 
-    /** The levels of a row of the health that are a warning: not as it should be, but answering (slow among them). */
-    public const HEALTH_WARNINGS = ['warning', 'slow'];
-
     /**
      * The problems the health of the grid found, for its banner and the notice of the dashboard: how many errors (`count`), how many
-     * warnings (`warnings`), the labels of the first errors, else of the first warnings.
+     * warnings (`warnings`), the labels of the first ones and what each answered, the errors first (HealthReport).
      *
      * @param array<string,mixed> $health the health as the engine gives it
      * @return array{count: int, warnings: int, labels: list<string>, statuses: list<string>}
      */
     public static function healthProblems(array $health, int $shown = 5): array
     {
-        $found = ['error' => [], 'warning' => []];
-        foreach ((array) ($health['groups'] ?? []) as $group) {
-            foreach ((array) ($group['rows'] ?? []) as $row) {
-                $level = (string) ($row['level'] ?? '');
-                $kind = $level === 'error' ? 'error' : (in_array($level, self::HEALTH_WARNINGS, true) ? 'warning' : null);
-                $kind === null || $found[$kind][] = [(string) ($row['label'] ?? ''), (string) ($row['status'] ?? '')];
-            }
-        }
-        $first = array_slice($found['error'] !== [] ? $found['error'] : $found['warning'], 0, $shown);
+        [$errors, $warnings] = \W4OS\Views\HealthReport::counts($health);
+        $first = \W4OS\Views\HealthReport::problems($health, $shown);
 
-        return ['count' => count($found['error']), 'warnings' => count($found['warning']), 'labels' => array_column($first, 0), 'statuses' => array_column($first, 1)];
+        return ['count' => $errors, 'warnings' => $warnings, 'labels' => array_column($first, 'label'), 'statuses' => array_column($first, 'status')];
     }
 
     /**
@@ -397,11 +387,7 @@ final class Site
      */
     public static function healthCounts(int $errors, int $warnings, \Closure $say): string
     {
-        $parts = [];
-        $errors > 0 && $parts[] = $say($errors === 1 ? 'w4os.admin_health_errors_one' : 'w4os.admin_health_errors_other', $errors);
-        $warnings > 0 && $parts[] = $say($warnings === 1 ? 'w4os.admin_health_warnings_one' : 'w4os.admin_health_warnings_other', $warnings);
-
-        return $parts === [] ? $say('w4os.admin_health_none', 0) : implode(', ', $parts);
+        return \W4OS\Views\HealthReport::summary($errors, $warnings, fn (string $key, array $vars = []) => $say('w4os.'.$key, (int) ($vars[0] ?? 0)));
     }
 
     /**
@@ -2491,14 +2477,8 @@ final class Site
      */
     public static function healthTitle(array $group, \Closure $translate): string
     {
-        $key = 'w4os.'.($group['label'] ?? '');
-        $text = isset($group['label']) ? $translate($key) : $key;
-        if ($text === $key || $text === '') {
-            return trim(($group['file'] ?? '').' '.($group['title'] ?? ''));
-        }
-        $params = (array) ($group['params'] ?? []);
-
-        return strtr($text, array_combine(array_map(fn ($name) => '{'.$name.'}', array_keys($params)), array_map('strval', array_values($params))) ?: []);
+        // A key the site has no text for is said as it is by Grav: the group then keeps its file and its section
+        return \W4OS\Views\HealthReport::title($group, fn (string $key, array $vars = []) => ($text = $translate('w4os.'.$key)) === 'w4os.'.$key ? $key : $text);
     }
 
     /** The admin pages that show an operation of the engine, not a list: they open to whom the contract lets do it (x-access). */

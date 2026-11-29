@@ -226,6 +226,12 @@
 @container (min-width: 76rem) { .w4os-list .w4os-tier-xxl { display: table-cell; } .w4os-list .w4os-fold-xxl { display: none; } }
 /* The health of the grid: an address broken where it reads (after its / and its .), never a letter a line; what a line answered at
    length or why it could not be checked again on a line under it, across it, close to it */
+/* The report of the diagnostics: its sections one under the other, folded under their title, a table in each */
+.w4os-admin .w4os-report { border-top: 1px solid var(--tblr-border-color); }
+.w4os-admin .w4os-report:last-of-type { border-bottom: 1px solid var(--tblr-border-color); margin-bottom: 1rem; }
+.w4os-admin .w4os-report > summary { cursor: pointer; padding: .75rem .25rem; }
+.w4os-admin .w4os-report-title { font-weight: 600; }
+.w4os-admin .w4os-report > .table-responsive { margin-bottom: .75rem; }
 .w4os-admin .w4os-health-address { overflow-wrap: normal; word-break: normal; }
 .w4os-admin tr:has(+ :is(.w4os-health-detail, .w4os-health-note)) > td { border-bottom-width: 0; }
 .w4os-admin :is(.w4os-health-detail, .w4os-health-note) > td { padding-top: 0; white-space: normal; overflow-wrap: anywhere; }

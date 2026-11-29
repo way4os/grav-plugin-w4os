@@ -1422,6 +1422,10 @@ class W4osPlugin extends Plugin
         // Each group its title, as the engine names it, in the language of the page; each row the page where its setting is changed
         foreach ((array) ($report['health']['groups'] ?? []) as $g => $group) {
             $report['health']['groups'][$g]['heading'] = Site::healthTitle((array) $group, fn (string $key) => $this->site()->translate($key));
+            // How many errors and warnings it has, said in its title, and their tone
+            [$errors, $warnings] = \W4OS\Views\HealthReport::counts((array) $group);
+            $report['health']['groups'][$g]['tone'] = \W4OS\Views\HealthReport::tone($errors, $warnings);
+            $report['health']['groups'][$g]['summary'] = Site::healthCounts($errors, $warnings, fn (string $key, int $count) => $this->site()->translate($key, [$count]));
             foreach ((array) ($group['rows'] ?? []) as $r => $row) {
                 $report['health']['groups'][$g]['rows'][$r] = $this->placed((array) $row);
             }

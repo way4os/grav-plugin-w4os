@@ -1,7 +1,7 @@
 // The health of the grid checked again line by line ([data-w4os-health-check], its link the whole report checked again without the
 // script): each line ([data-check]) asked to the site a few at a time (?check=<id>), a spinner in it meanwhile, then drawn again as
 // it is now, with its time; the banner then says the level of the lines and the time of the last one, or why a line could not be
-// checked.
+// checked; each section says its own count in its title again.
 document.querySelectorAll('[data-w4os-health-check]').forEach((button) => {
     const banner = button.closest('.w4os-health-banner');
     const rows = () => [...document.querySelectorAll('tr[data-check]')].filter((row) => row.dataset.check);
@@ -71,17 +71,31 @@ document.querySelectorAll('[data-w4os-health-check]').forEach((button) => {
             if (!banner) {
                 return;
             }
-            // How many errors and warnings now, as the page says them
-            const errors = document.querySelectorAll('tr[data-check].w4os-health-error').length;
-            const warnings = document.querySelectorAll('tr[data-check]:is(.w4os-health-warning, .w4os-health-slow)').length;
+            // How many errors and warnings now, as the page says them: of all of it, and of each section in its title
+            const count = (within) => [
+                within.querySelectorAll('tr[data-check].w4os-health-error').length,
+                within.querySelectorAll('tr[data-check]:is(.w4os-health-warning, .w4os-health-slow)').length,
+            ];
             const said = (count, kind) => (count === 1 ? banner.dataset[kind + 'One'] : banner.dataset[kind + 'Other']).replace('%d', count);
+            const summary = (errors, warnings) => [errors && said(errors, 'errors'), warnings && said(warnings, 'warnings')].filter(Boolean).join(', ');
+            document.querySelectorAll('.w4os-report').forEach((section) => {
+                const [wrong, unsure] = count(section);
+                const badge = section.querySelector('.w4os-report-count');
+                section.dataset.tone = wrong ? 'failed' : (unsure ? 'warning' : 'ok');
+                if (badge) {
+                    badge.textContent = summary(wrong, unsure);
+                    badge.classList.toggle('bg-red-lt', wrong > 0);
+                    badge.classList.toggle('bg-yellow-lt', !wrong && unsure > 0);
+                    badge.classList.toggle('d-none', !wrong && !unsure);
+                }
+            });
+            const [errors, warnings] = count(document);
             const alert = banner.querySelector('.alert');
             alert?.classList.toggle('alert-danger', errors > 0);
             alert?.classList.toggle('alert-warning', !errors && warnings > 0);
             alert?.classList.toggle('alert-success', !errors && !warnings);
             const level = banner.querySelector('.w4os-health-level');
-            const parts = [errors && said(errors, 'errors'), warnings && said(warnings, 'warnings')].filter(Boolean);
-            level && (level.textContent = parts.length ? parts.join(', ') : banner.dataset.none);
+            level && (level.textContent = summary(errors, warnings) || banner.dataset.none);
             const time = last?.querySelector('.w4os-health-when time');
             const checked = banner.querySelector('.w4os-health-checked');
             if (time && checked) {

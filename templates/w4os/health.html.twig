@@ -1,6 +1,7 @@
-{# The health of the grid, for the managers the contract lets read it (getHealth): what the engine checks now, group by group (a
-   file of the grid and its section, what the grid says at get_grid_info, the pages, PHP, the folders and files the engine uses),
-   each row its level, its address or its value, its answer and its time; then the addresses of the grid (getAddresses), where
+{# The health of the grid, for the managers the contract lets read it (getHealth): a report of what the engine checks, section by
+   section (a file of the grid and its section, what the grid says at get_grid_info, the pages, PHP, the folders and files the
+   engine uses), each folded under its title with its counts of errors and warnings, each row its level, its address or its
+   value, its answer and its time; then the addresses of the grid (getAddresses), where
    each comes from and who serves the pages. The engine's last report, with its time (checkedAt, relative, its full date as its
    tip, in the browser's own time: w4os_time; a row its own where it differs); checked again by its button (?refresh=1), a check that could not run said with the time of
    the report shown. #}
@@ -26,43 +27,42 @@
         </div>
         <a class="btn" href="{{ (page.route ?? '') ~ '?refresh=1' }}" data-w4os-health-check><i class="ti ti-refresh me-1" aria-hidden="true"></i>{{ 'w4os.admin_health_check'|t }}</a>
     </div>
-    {# The heads of the columns of each kind of line (health-row.html.twig) #}
-    {% set heads = {
-        address: ['w4os.admin_health_address', 'w4os.admin_health_expected', 'w4os.admin_health_answer'],
-        value: ['w4os.admin_health_value', 'w4os.admin_health_expected'],
-        secret: ['w4os.admin_health_set'],
-        requirement: ['w4os.admin_health_state', 'w4os.admin_health_version'],
-        folder: ['w4os.admin_health_exists', 'w4os.admin_health_writable'],
-        file: ['w4os.admin_health_readable'],
-        option: ['w4os.admin_health_state'],
-    } %}
+    {# A report: its sections one under the other, folded under their title, which counts their errors and warnings; a table in
+       each, the same columns for every line (health-row.html.twig). The first column is named by what the section lists #}
     {% set firsts = {requirement: 'w4os.admin_health_extension', folder: 'w4os.admin_health_path', file: 'w4os.admin_health_path', option: 'w4os.admin_health_instance'} %}
     {% for group in data.health.groups ?? [] %}
-        <div class="card mb-3 w4os-health-group">
-            {# The instance the file is of (Robust, a simulator, the money server: the context of its lines), the file, the section #}
-            {% set instance = (group.rows|first).context.instance ?? null %}
-            <div class="card-header"><h3 class="card-title">{% if instance %}<span class="badge bg-secondary-lt">{{ instance }}</span> {% endif %}{% if group.heading ?? false %}{{ group.heading }}{% else %}<code>{{ group.file }}</code>{% if group.title %} <span class="text-secondary">{{ group.title }}</span>{% endif %}{% endif %}</h3></div>
-            {# One table for each kind of line of the group, in the order they come #}
-            {% set kinds = [] %}
-            {% for row in group.rows %}{% set kind = row.kind ?? (row.text is defined ? 'value' : 'address') %}{% if kind not in kinds %}{% set kinds = kinds|merge([kind]) %}{% endif %}{% endfor %}
-            {% for kind in kinds %}
+        {% if group.rows %}
+        {# The instance the file is of (Robust, a simulator, the money server: the context of its lines), then the title #}
+        {% set instance = (group.rows|first).context.instance ?? null %}
+        {% set first = group.rows|first %}
+        {% set kind = first.kind ?? (first.text is defined ? 'value' : 'address') %}
+        {% set tone = group.tone ?? 'ok' %}
+        <details class="w4os-report w4os-health-group" data-tone="{{ tone|e('html_attr') }}">
+            <summary>
+                {%- if instance %}<span class="badge bg-secondary-lt">{{ instance }}</span> {% endif -%}
+                <span class="w4os-report-title">{% if group.heading ?? false %}{{ group.heading }}{% else %}<code>{{ group.file }}</code>{% if group.title %} <span class="text-secondary">{{ group.title }}</span>{% endif %}{% endif %}</span>
+                {#- How many errors and warnings: nothing said of a section without a problem #}
+                <span class="badge w4os-report-count {{ tone == 'failed' ? 'bg-red-lt' : (tone == 'warning' ? 'bg-yellow-lt' : 'd-none') }}">{{ tone == 'ok' ? '' : group.summary ?? '' }}</span>
+            </summary>
             <div class="table-responsive">
-                <table class="table table-vcenter card-table w4os-health-{{ kind|e('html_attr') }}">
+                <table class="table table-vcenter w4os-health">
                     <thead><tr>
                         <th class="w-1"><span class="visually-hidden">{{ 'w4os.column_status'|t }}</span></th>
                         <th>{{ (firsts[kind] ?? 'w4os.admin_health_setting')|t }}</th>
-                        {% for head in heads[kind] ?? heads.option %}<th>{{ head|t }}</th>{% endfor %}
+                        <th>{{ 'w4os.admin_health_value'|t }}</th>
+                        <th>{{ 'w4os.admin_health_expected'|t }}</th>
+                        <th>{{ 'w4os.admin_health_answer'|t }}</th>
                         <th class="w-1 text-end text-nowrap">{{ 'w4os.admin_health_time'|t }}</th>
                     </tr></thead>
                     <tbody>
-                    {% for row in group.rows|filter(row => (row.kind ?? (row.text is defined ? 'value' : 'address')) == kind) %}
+                    {% for row in group.rows %}
                         {% include 'w4os/health-row.html.twig' with {row: row, checked: checked} %}
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
-            {% endfor %}
-        </div>
+        </details>
+        {% endif %}
     {% endfor %}
     {% do assets.addJs('plugin://w4os/js/health.js', {group: 'bottom', loading: 'defer'}) %}
 {% endif %}

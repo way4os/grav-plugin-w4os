@@ -42,6 +42,47 @@ describe('the health page of the admin', function () {
             ->and($html)->toContain('motd', 'config', '[w4os.admin_health_check]');
     });
 
+    test('is a report: its sections one under the other, folded under their title and their counts of problems, one table in each whatever its lines are', function () {
+        $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+        $twig->addFilter(notice_filter());
+        $group = fn (array $group) => $group + ['heading' => Site::healthTitle($group, fn (string $key) => $key),
+            'tone' => W4OS\Views\HealthReport::tone(...W4OS\Views\HealthReport::counts($group)),
+            'summary' => Site::healthCounts(...[...W4OS\Views\HealthReport::counts($group), fn (string $key, int $count) => "[$key:$count]"])];
+        $twig->addFunction(new TwigFunction('w4os_health', fn () => ['health' => ['level' => 'error', 'checkedAt' => time(), 'errors' => 1, 'warnings' => 1, 'groups' => [
+            // Lines of several kinds in one section: an address, a value, a secret
+            $group(['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'errors' => 1, 'warnings' => 0, 'rows' => [
+                ['id' => 'a1', 'kind' => 'address', 'label' => 'welcome', 'url' => 'http://example.org/welcome', 'level' => 'error', 'status' => '404'],
+                ['id' => 'v1', 'kind' => 'value', 'label' => 'gridname', 'text' => 'Friendly Fowl', 'level' => 'none'],
+                ['id' => 's1', 'kind' => 'secret', 'label' => 'MoneyScriptAccessKey', 'set' => true, 'level' => 'ok'],
+            ]]),
+            $group(['file' => 'PHP', 'title' => '', 'errors' => 0, 'warnings' => 1, 'rows' => [['id' => 'r1', 'kind' => 'requirement', 'label' => 'intl', 'installed' => true, 'version' => '8.3', 'level' => 'warning']]]),
+            $group(['file' => 'pages', 'title' => '', 'errors' => 0, 'warnings' => 0, 'rows' => [['id' => 'p1', 'kind' => 'address', 'label' => 'about', 'url' => 'http://example.org/about', 'level' => 'ok', 'status' => '200']]]),
+            // Nothing to show: no section
+            $group(['file' => 'files', 'title' => '', 'rows' => []]),
+        ]], 'addresses' => null, 'error' => null, 'refreshError' => null, 'problems' => ['count' => 1, 'warnings' => 1]]));
+        $twig->addFunction(new TwigFunction('w4os_health_counts', fn (int $errors, int $warnings) => Site::healthCounts($errors, $warnings, fn (string $key, int $count) => "[$key:$count]")));
+        $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => ''));
+        $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key]"));
+        $twig->addFunction(new \Twig\TwigFunction('w4os_time', fn ($value) => '', ['is_safe' => ['html']]));
+        $html = $twig->render('w4os/health.html.twig', ['page' => ['route' => '/w4os/health'], 'assets' => new class {
+            public function addJs(string $url, array $options = []): void {}
+        }]);
+
+        // Three sections, each folded (never open), no card
+        expect(substr_count($html, '<details class="w4os-report w4os-health-group"'))->toBe(3)
+            ->and($html)->not->toContain('<details open')->not->toContain('class="card mb-3 w4os-health-group"')
+            // One table a section, the same columns for every line
+            ->and(substr_count($html, '<table class="table table-vcenter w4os-health">'))->toBe(3)
+            ->and(substr_count($html, '[w4os.admin_health_answer]'))->toBe(3)
+            // The title of a section counts its problems: red with an error, orange with warnings only, nothing said without one
+            ->and($html)->toMatch('~<details class="w4os-report w4os-health-group" data-tone="failed">\s*<summary><span class="w4os-report-title">Robust.HG.ini \[GridInfoService\]</span>\s*<span class="badge w4os-report-count bg-red-lt">\[w4os.admin_health_errors_one:1\]</span>~')
+            ->and($html)->toMatch('~data-tone="warning">\s*<summary><span class="w4os-report-title">PHP</span>\s*<span class="badge w4os-report-count bg-yellow-lt">\[w4os.admin_health_warnings_one:1\]</span>~')
+            ->and($html)->toMatch('~data-tone="ok">\s*<summary><span class="w4os-report-title">pages</span>\s*<span class="badge w4os-report-count d-none"></span>~')
+            // Every line has the same six cells
+            ->and(array_unique(array_map(fn (string $row) => substr_count($row, '<td'), array_slice(explode('<tr data-check=', $html), 1))))->toBe([6])
+            ->and($html)->toContain('[w4os.admin_health_set]: [w4os.yes]', 'Friendly Fowl', '8.3', '[w4os.admin_health_installed]');
+    });
+
     test('leads from a row to the page where its setting is changed, when the engine says a part the admin shows', function () {
         $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
@@ -191,7 +232,7 @@ describe('the health page of the admin', function () {
         }]);
 
         // The instance of the file of a group, the full context of each setting as its tip
-        expect($html)->toContain('<span class="badge bg-secondary-lt">robust</span> <code>Robust.HG.ini</code>')
+        expect($html)->toMatch('~<summary><span class="badge bg-secondary-lt">robust</span> <span class="w4os-report-title"><code>Robust.HG.ini</code>~')
             ->and($html)->toContain('${Const|WebURL}/guide', '<pre class="mb-0 small"><code>[LoginService]')
             ->and($html)->toContain('POST /grids/{grid}/options/repair');
     });

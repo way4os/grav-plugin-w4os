@@ -20,7 +20,7 @@
         {% for label in problems.labels %}
             <li><code>{{ label }}</code>{% if problems.statuses[loop.index0] ?? '' %}: {{ problems.statuses[loop.index0] }}{% endif %}</li>
         {% endfor %}
-        {% if (problems.count ?: problems.warnings ?? 0) > problems.labels|length %}<li>…</li>{% endif %}
+        {% if (problems.count + (problems.warnings ?? 0)) > problems.labels|length %}<li>…</li>{% endif %}
         </ul>
         <a class="alert-link" href="{{ problems.url|e('html_attr') }}">{{ 'w4os.admin_health_link'|t }}</a>
     </div>
