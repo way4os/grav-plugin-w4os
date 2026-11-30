@@ -158,6 +158,16 @@ describe('sign-in and passwords', function () {
             ->and(formError(fn () => forms([[403, problem(403, 'expired', 'token-refused')]])->confirm('t')))->toBe('w4os.error_token_refused');
     });
 
+    test('a link that confirmed a new email is said a change of email, as the engine says it, never a registration', function () {
+        $document = ['data' => ['type' => 'avatars', 'id' => 'u1', 'attributes' => ['name' => 'Ada Love', 'email' => 'new@example.org']], 'meta' => ['emailChanged' => true]];
+        $got = forms([[200, $document]], $log)->confirmation('t');
+
+        expect($log[0]['body']['data']['attributes'])->toBe(['token' => 't'])
+            ->and(W4OS\Views\AccountForm::outcome(accountForm('confirm'), $got))->toMatchArray(['outcome' => 'changed', 'key' => 'email_changed', 'params' => ['new@example.org']])
+            ->and(W4OS\Views\AccountForm::outcome(accountForm('confirm'), ['data' => $document['data']]))->toMatchArray(['outcome' => 'done', 'key' => 'confirmed'])
+            ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain('\\W4OS\\Views\\AccountForm::outcome($this->accountForm(\'confirm\')')->not->toContain("query('change')");
+    });
+
     test('a registration whose name was taken before its confirmation is told so', function () {
         expect(formError(fn () => forms([[400, problem(400, 'taken meanwhile', 'name-taken')]])->confirm('t')))->toBe('w4os.error_name_taken');
     });

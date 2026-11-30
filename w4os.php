@@ -1103,7 +1103,7 @@ class W4osPlugin extends Plugin
                     $changes = $page['view']->changes(array_diff_key((array) ($this->grav['uri']->post('data') ?? []), ['back' => 1]));
                     // What the page adds: a new email of one's own waits for its confirmation where the site confirms emails
                     $changes = \W4OS\Views\AccountForm::itemSends((array) ($site->openApi()->listOf($page['type'])['pages'][$page['page']] ?? []), $changes, [
-                        'link' => fn (string $form) => $forms->tokenLink($form, ['change' => 1]), 'sends' => $forms->sends(), 'confirm' => (bool) ($site->config()['register']['confirm_email'] ?? true),
+                        'link' => fn (string $form) => $forms->tokenLink($form), 'sends' => $forms->sends(), 'confirm' => (bool) ($site->config()['register']['confirm_email'] ?? true),
                     ]);
                     $id = \W4OS\Views\Rows::id($page['item']);
                     try {
@@ -1149,7 +1149,7 @@ class W4osPlugin extends Plugin
     private function confirm(string $token): void
     {
         try {
-            $avatar = $this->site()->forms()->confirm($token);
+            $document = $this->site()->forms()->confirmation($token);
         } catch (FormError $e) {
             // The name of a registration taken meanwhile: the person registers again with another one
             $again = $e->key === 'w4os.error_name_taken' && isset($this->site()->routes()['register'])
@@ -1160,11 +1160,14 @@ class W4osPlugin extends Plugin
             return;
         }
         $login = $this->site()->signInRoute();
-        if ($this->grav['uri']->query('change')) {
+        // What it confirmed, as the engine says (x-account confirm `done`): the new email of an avatar, else an avatar made
+        $said = \W4OS\Views\AccountForm::outcome($this->accountForm('confirm') ?? ['done' => ['done' => 'confirmed', 'changed' => 'email_changed']], $document);
+        $avatar = $said['avatar'];
+        if ($said['outcome'] === 'changed') {
             $this->site()->avatar() === null || $this->grav['user']->set('email', (string) ($avatar['email'] ?? ''));
-            $this->done('w4os.email_changed', $this->site()->avatar() === null ? $login : $this->site()->routes()['account'], [htmlspecialchars((string) ($avatar['email'] ?? ''))]);
+            $this->done('w4os.'.$said['key'], $this->site()->avatar() === null ? $login : $this->site()->routes()['account'], array_map('htmlspecialchars', array_map('strval', $said['params'])));
         }
-        $this->done('w4os.confirmed', $login, [(string) ($avatar['name'] ?? '')]);
+        $this->done('w4os.'.$said['key'], $login, [(string) ($avatar['name'] ?? '')]);
     }
 
     /** A link of a message (the confirmation link of a test site, which mails nothing). */

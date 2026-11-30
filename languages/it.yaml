@@ -412,6 +412,7 @@ w4os:
   site_send_mail: Emails
   site_send_mail_help: 'Send confirmation and password reset emails'
   site_confirm_email: 'Confirm the email'
+  confirm_button: 'Confirm my email'
   site_terms_page: 'Terms page'
   site_terms_page_help: 'A page of the site a visitor agrees to before registering; none: no terms to agree to'
   site_hypergrid_examples: 'Grids to name as examples'

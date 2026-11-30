@@ -83,6 +83,12 @@ final class Forms
         return $this->ask(fn () => $this->engine->confirmEmail(trim($token)));
     }
 
+    /** The same, the whole answer of the engine: what the token confirmed too (meta emailChanged: the new email of an avatar). */
+    public function confirmation(string $token): array
+    {
+        return $this->ask(fn () => $this->engine->call('POST', '/email-confirmations/complete', ['type' => 'email-confirmations', 'attributes' => ['token' => trim($token)]]));
+    }
+
     /**
      * Sign an avatar in.
      *
