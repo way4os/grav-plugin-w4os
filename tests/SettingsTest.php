@@ -10,6 +10,22 @@ use Twig\TwigFunction;
 use W4OS\Grav\Site;
 
 describe('the settings of the site', function () {
+    test('in Grav\'s own admin are Grav\'s alone: none of the settings every site has (x-admin.site), as in w4os-wp', function () {
+        $fields = [];
+        $find = function (array $node) use (&$find, &$fields) {
+            foreach ($node as $key => $value) {
+                is_array($value) && isset($value['type']) && ! in_array($value['type'], ['tabs', 'tab'], true) && $fields[] = (string) $key;
+                is_array($value) && $find($value);
+            }
+        };
+        $find(Yaml::parseFile(dirname(__DIR__).'/blueprints.yaml')['form']['fields']);
+        $site = array_merge(array_values(Site::SITE_SETTINGS), array_values(Site::SITE_DATABASE), ['api_key', 'bundled.database.password']);
+
+        expect(array_intersect($fields, $site))->toBe([])
+            ->and($fields)->toContain('enabled', 'serve_helpers', 'built_in_css', 'menu', 'cache', 'blocks_timeout', 'register.terms', 'manage.per_page', 'save_accounts', 'routes.admin')
+            ->and($fields)->not->toContain('engine', 'url', 'api_url', 'grid', 'admin_level', 'send_mail', 'register.confirm_email');
+    });
+
     test('have their page titled in the language of the page, as every page of the plugin', function () {
         expect(Site::titleKey('settings'))->toBe('w4os.admin_site_settings')
             ->and(Site::titleKey('account'))->toBe('w4os.edit_profile')

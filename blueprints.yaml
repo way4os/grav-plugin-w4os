@@ -25,71 +25,18 @@ form:
       options: { 1: PLUGIN_ADMIN.ENABLED, 0: PLUGIN_ADMIN.DISABLED }
       validate: { type: bool }
 
+    # Grav's own settings of the plugin alone: how it sits in Grav (its styles, its menu, its routes, the copies of the blocks it
+    # keeps, the accounts of Grav it keeps). The settings every site has (its connection, its helpers, who manages, the emails)
+    # are the engine's (x-admin.site): changed on the plugin's pages (Grid › Connection, Avatars › Settings), or in w4os.yaml
+    # for a first setup.
     tabs:
       type: tabs
       classes: side-tabs
       fields:
-        tab_connection:
+        tab_site:
           type: tab
-          title: w4os.admin_tab_connection
+          title: w4os.admin_site
           fields:
-            engine:
-              type: select
-              label: w4os.admin_engine
-              help: w4os.admin_engine_help
-              options:
-                remote: w4os.admin_engine_remote
-                bundled: w4os.admin_engine_bundled
-            section_remote:
-              type: section
-              title: w4os.admin_engine_remote
-              underline: true
-            url:
-              type: url
-              label: w4os.admin_url
-              help: w4os.admin_url_help
-              placeholder: 'https://yourgrid.org/helpers'
-            api_key:
-              type: password
-              label: w4os.admin_api_key
-              help: w4os.admin_api_key_help
-              data-placeholder@: '\Grav\Plugin\W4osPlugin::adminKeyPlaceholder'
-            api_url:
-              type: url
-              label: w4os.admin_api_url
-              help: w4os.admin_api_url_help
-              placeholder: 'https://yourgrid.org/api'
-            grid:
-              type: text
-              label: w4os.admin_grid
-              help: w4os.admin_grid_help
-            section_bundled:
-              type: section
-              title: w4os.admin_engine_bundled
-              underline: true
-            bundled.login:
-              type: url
-              label: w4os.admin_bundled_login
-              help: w4os.admin_bundled_login_help
-              placeholder: 'http://yourgrid.org:8002'
-            bundled.database.host:
-              type: text
-              label: w4os.admin_db_host
-              placeholder: localhost
-            bundled.database.port:
-              type: number
-              label: w4os.admin_db_port
-              placeholder: 3306
-            bundled.database.name:
-              type: text
-              label: w4os.admin_db_name
-            bundled.database.user:
-              type: text
-              label: w4os.admin_db_user
-            bundled.database.password:
-              type: password
-              label: w4os.admin_db_password
-              help: w4os.admin_db_password_help
             serve_helpers:
               type: toggle
               label: w4os.admin_serve_helpers
@@ -131,12 +78,6 @@ form:
           type: tab
           title: w4os.admin_tab_accounts
           fields:
-            register.confirm_email:
-              type: toggle
-              label: w4os.admin_confirm_email
-              help: w4os.admin_confirm_email_help
-              options: { 1: PLUGIN_ADMIN.ENABLED, 0: PLUGIN_ADMIN.DISABLED }
-              validate: { type: bool }
             register.terms:
               type: text
               label: w4os.admin_terms
@@ -147,19 +88,6 @@ form:
               label: w4os.admin_per_page
               help: w4os.admin_per_page_help
               validate: { type: int, min: 1, max: 500 }
-            admin_level:
-              type: select
-              label: w4os.admin_admin_level
-              help: w4os.admin_admin_level_help
-              default: 100
-              data-options@: '\W4OS\Grav\Site::adminLevels'
-              validate: { type: int }
-            send_mail:
-              type: toggle
-              label: w4os.admin_send_mail
-              help: w4os.admin_send_mail_help
-              options: { 1: PLUGIN_ADMIN.ENABLED, 0: PLUGIN_ADMIN.DISABLED }
-              validate: { type: bool }
             save_accounts:
               type: toggle
               label: w4os.admin_save_accounts

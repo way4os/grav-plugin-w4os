@@ -2268,18 +2268,6 @@ class W4osPlugin extends Plugin
         return self::$current ?: null;
     }
 
-    /** The placeholder of the API key on the settings page: whether one is kept (data-placeholder@ of blueprints.yaml). */
-    public static function adminKeyPlaceholder(): string
-    {
-        try {
-            $site = new Site(\Grav\Common\Grav::instance());
-
-            return $site->hasApiKey() ? $site->translate('w4os.admin_api_key_saved') : 'osk_…';
-        } catch (\Throwable) {
-            return '';
-        }
-    }
-
     private function site(): Site
     {
         return $this->site ??= new Site($this->grav);
