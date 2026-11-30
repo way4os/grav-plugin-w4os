@@ -35,14 +35,19 @@ function item_twig(array $page = []): Environment
 describe('the page of an item in the admin', function () {
     $api = new OpenApi(Contract::document());
     $region = ['uuid' => 'r1', 'name' => 'Test East', 'mapImage' => 'm1', 'picture' => 'm1', 'location' => '8015,8012', 'enabled' => true, 'online' => true, 'local' => true, 'hyperlink' => false];
-    $page = ['type' => 'regions', 'list' => 'regions', 'form' => $api->itemOf('regions'), 'item' => $region, 'roles' => ['manager'], 'error' => null,
+    $page = ['type' => 'regions', 'list' => 'regions', 'back' => $api->listOf('regions')['pages']['edit']['back']['label'], 'form' => $api->itemOf('regions'), 'item' => $region, 'roles' => ['manager'], 'error' => null,
         'groups' => [['label' => 'details', 'fields' => [['name' => 'name', 'type' => 'text', 'label' => 'column_region'], ['name' => 'mapImage', 'type' => 'map', 'label' => 'column_map'], ['name' => 'location', 'type' => 'text', 'label' => 'profile_location'], ['name' => 'enabled', 'type' => 'boolean', 'label' => 'column_enabled']]]],
         'changeable' => true, 'edit' => false];
+
+    test('reads where it goes back to from the list it is an item of', function () {
+        expect((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("'back' => \$list['pages']['edit']['back']['label'] ?? null");
+    });
 
     test('has a header: back to its list, its picture and name, its state as badges in their tone, its actions, the dangerous ones last and marked', function () use ($page) {
         $html = item_twig($page)->render('w4os/item-header.html.twig', []);
 
-        expect($html)->toContain('class="page-header d-print-none w4os-item-header"', '<div class="page-pretitle"><a href="&#x2F;regions">', '[w4os.regions_title]',
+        // Back to its list, in the words of the page of the item (x-list pages.edit.back)
+        expect($html)->toContain('class="page-header d-print-none w4os-item-header"', '<div class="page-pretitle"><a href="&#x2F;regions">', '[w4os.regions_menu]',
             '<h2 class="page-title">Test East</h2>', 'w4os-item-picture rounded" style="width: 64px; height: 64px"><img src="/pictures/m1.jpg"', 'class="badge bg-green-lt"')
             ->and($html)->toContain('<span class="badge bg-green-lt"><i class="ti&#x20;ti-power me-1" aria-hidden="true"></i>[w4os.state_enabled]</span>')
             ->and($html)->toContain('name="action" value="disable"');

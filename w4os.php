@@ -2053,7 +2053,8 @@ class W4osPlugin extends Plugin
         if ($page === null) {
             $options = (array) ($this->grav['page']->header()->w4os_item ?? []);
             $type = (string) ($options['type'] ?? '');
-            $page = ['type' => $type, 'list' => isset($options['list']) ? (string) $options['list'] : null, 'form' => $this->site()->openApi()->itemOf($type), 'item' => null, 'view' => null, 'roles' => [], 'error' => null, 'groups' => [], 'changeable' => false, 'edit' => false];
+            $list = $this->site()->openApi()->listOf($type) ?? [];
+            $page = ['type' => $type, 'list' => isset($options['list']) ? (string) $options['list'] : null, 'back' => $list['pages']['edit']['back']['label'] ?? null, 'form' => $this->site()->openApi()->itemOf($type), 'item' => null, 'view' => null, 'roles' => [], 'error' => null, 'groups' => [], 'changeable' => false, 'edit' => false];
             $uri = $this->grav['uri'];
             // The lists of its own its page shows as tabs (the parcels of a region: lists, each its type, the filter that keeps it to
             // the item, its label), the one asked (?tab=)
