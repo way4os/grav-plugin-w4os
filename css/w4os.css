@@ -170,10 +170,6 @@ li:empty { display: none; }
 /* A teleport link (W4OS\Views\TeleportLink, js/tp-link.js): its main link, a small button beside it opening the menu of the other
    links of its client and the address to copy; the links of the other client hidden */
 
-/* The tabs of a profile (w4os-views ProfileHtml), as in w4os-wp: a line of links, the open one underlined */
-.w4os-profile-tabs ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25em 1.25em; padding: 0; margin: 1.5em 0 1em; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
-.w4os-profile-tabs li { margin: 0; }
-.w4os-profile-tabs a { display: block; padding: .4em 0; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.w4os-profile-tabs a[aria-current="page"] { border-bottom-color: currentColor; font-weight: 600; }
+/* The profile in its block (the tabs, the banner: views.css): its banner and its picture as in w4os-wp */
 .w4os-block-profile .profile-banner { display: flex; gap: 1.5em; align-items: flex-start; }
 .w4os-block-profile .profile-photo img { max-width: 12em; height: auto; border-radius: .5em; display: block; }

@@ -70,21 +70,17 @@ final class Site
         if ($sections === []) {
             return $wrap($html);
         }
-        $open = isset($sections[$asked]) ? $asked : (string) ($page['open'] ?? array_key_first($sections));
+        // The tabs the views draw, an empty stream kept where its avatar writes in it
+        $open = \W4OS\Views\ProfileHtml::opened($page, $asked);
         $e = fn (string $text) => htmlspecialchars($text, ENT_QUOTES);
-        $tabs = '';
-        foreach ($sections as $name => $section) {
-            // An empty stream keeps its tab where its avatar writes in it
-            (empty($section['empty']) || $name === $open || ($compose !== '' && ($section['items'] ?? null) === 'posts')) && $tabs .= '<li><a href="'.$e($here.'?'.http_build_query(['section' => $name])).'"'.($name === $open ? ' aria-current="page"' : '').'>'
-                .$e((string) ($options['t'])((string) ($section['label'] ?? $name), [])).'</a></li>';
-        }
+        $tabs = \W4OS\Views\ProfileHtml::tabs($page, $open, $here, $options, $compose !== '');
         $shown = isset($sections[$open]) ? \W4OS\Views\ProfileHtml::section((array) $sections[$open], $options) : '';
         if (($sections[$open]['items'] ?? null) === 'posts') {
             $actions === null || $shown = (string) preg_replace_callback('#(<article id="profile-post-([^"]+)" class="profile-post">.*?)(</article>)#s', fn (array $m) => $m[1].$actions(html_entity_decode($m[2], ENT_QUOTES)).$m[3], $shown);
             $shown = $compose.$shown;
         }
 
-        return $wrap($html.'<nav class="w4os-profile-tabs"><ul>'.$tabs.'</ul></nav>'.($shown === '' ? '' : '<section class="profile-section profile-section-'.$e($open).'">'.$shown.'</section>'));
+        return $wrap($html.$tabs.($shown === '' ? '' : '<section class="profile-section profile-section-'.$e($open).'">'.$shown.'</section>'));
     }
 
     /**

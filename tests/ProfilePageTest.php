@@ -48,9 +48,11 @@ describe('the page of a profile', function () {
             ->and(Site::profileHtml(null, $options, '', '/p'))->toBe('<div class="w4os-block w4os-block-profile"><p class="profile-missing">[profile_not_found]</p></div>');
     });
 
-    test('is drawn so on the page of the profiles, the tabs styled as in w4os-wp', function () {
+    test('is drawn so on the page of the profiles, its tabs the views\' own, styled by them', function () {
         expect((string) file_get_contents(dirname(__DIR__).'/templates/w4os/page.html.twig'))->toContain('w4os_profile(')
             ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("'/avatars/'.rawurlencode(", "'/profile'", 'Site::profileHtml(')
-            ->and((string) file_get_contents(dirname(__DIR__).'/css/w4os.css'))->toContain('.w4os-profile-tabs a[aria-current="page"]');
+            ->and((string) file_get_contents(dirname(__DIR__).'/classes/Site.php'))->toContain('ProfileHtml::opened($page, $asked)', 'ProfileHtml::tabs($page, $open, $here, $options, $compose !== \'\')')
+            ->and((string) file_get_contents(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/css/views.css'))->toContain('.w4os-profile-tabs a[aria-current="page"]')
+            ->and((string) file_get_contents(dirname(__DIR__).'/css/w4os.css'))->not->toContain('.w4os-profile-tabs');
     });
 });
