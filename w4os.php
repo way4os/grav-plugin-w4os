@@ -637,12 +637,13 @@ class W4osPlugin extends Plugin
     {
         $page = $this->grav['page'] ?? null;
         $site = Site::siteStyles($page?->template(), $page ? ($page->header()->w4os ?? null) : null);
-        // The teleport links' own style and script (TeleportLink::ASSETS, from the views) on every page, of the site and of the admin,
-        // always: a link can be anywhere (a menu, the text of a page, a block, a shortcode)
-        foreach (\W4OS\Views\TeleportLink::ASSETS['css'] as $file) {
+        // The files of the views on every page, of the site and of the admin, always, for its client (Assets::page()): the teleport
+        // links' (a link can be anywhere: a menu, the text of a page, a block, a shortcode), the style of what the views draw
+        $views = \W4OS\Views\Assets::page($this->site()->client());
+        foreach ($views['css'] as $file) {
             $this->grav['assets']->addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file);
         }
-        foreach (\W4OS\Views\TeleportLink::ASSETS['js'] as $file) {
+        foreach ($views['js'] as $file) {
             $this->grav['assets']->addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file, ['group' => 'bottom', 'loading' => 'defer']);
         }
         if ($site) {

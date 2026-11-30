@@ -25,9 +25,9 @@ describe('a teleport link of the site', function () {
         expect(array_column((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->shortcodesOf(), 'part', 'name')['tp-link'] ?? null)->toBe('teleport')
             ->and(array_column(Site::OWN_SHORTCODES, 'name'))->not->toContain('tp-link', 'getting-started', 'hypergrid-visit')
             // On every page, the admin's too, whatever the page shows or the setting of the built-in styles says
-            ->and(strpos($php, "TeleportLink::ASSETS['css'] as \$file"))->toBeLessThan(strpos($php, "        if (\$site) {\n            // Its styles"))
+            ->and(strpos($php, "\$views = \\W4OS\\Views\\Assets::page(\$this->site()->client());"))->toBeLessThan(strpos($php, "        if (\$site) {\n            // Its styles"))
             ->and($php)->not->toContain("built_in_css', true) && \$this->grav['assets']->addCss('plugin://w4os/vendor/way4os/w4os-views")
-            ->and($php)->toContain("\$handlers->add('tp-link'", "new \\Twig\\TwigFunction('w4os_tp_link'", "TeleportLink::ASSETS['js'] as \$file", "addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.\$file", "addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.\$file")
+            ->and($php)->toContain("\$handlers->add('tp-link'", "new \\Twig\\TwigFunction('w4os_tp_link'", "foreach (\$views['js'] as \$file)", "foreach (\$views['css'] as \$file)", "addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.\$file", "addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.\$file")
             // Its style and script the views' own (one source for every bridge), none left in the plugin
             ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\TeleportLink::ASSETS['js'][0])->toBeFile()
             ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\TeleportLink::ASSETS['css'][0])->toBeFile()

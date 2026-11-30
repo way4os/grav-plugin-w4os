@@ -6,9 +6,6 @@ body.w4os-viewer .w4os-page > :first-child, body.w4os-viewer .block:first-child 
 body.w4os-viewer h1, body.w4os-viewer .block-title { font-size: 1.25rem; line-height: 1.3; margin: 0 0 .5rem; }
 body.w4os-viewer h2 { font-size: 1.05rem; margin: 1rem 0 .5rem; }
 body.w4os-viewer .block { padding: .75rem 1rem; }
-/* The banner of a profile, smaller in a small panel */
-body.w4os-viewer .profile-banner .profile-photo { max-width: 6rem; max-height: 5rem; }
-body.w4os-viewer .profile-banner { gap: .75rem; margin-bottom: .5rem; }
 /* The splash page of the grid, a page of the site (its home blocks) or the plugin's own (w4os-welcome.html.twig), over the backdrop:
    what the grid is in boxes on a solid surface, the one a theme gives (--w4os-surface), else the card of the helpers' page (--card) */
 :is(.w4os-home, .w4os-welcome) :is(.block-grid-info, .block-grid-status) { padding: .75rem 1rem; border: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: .5rem; }
