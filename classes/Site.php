@@ -2583,6 +2583,29 @@ final class Site
      * @param list<array<string,mixed>> $pages the pages of the engine (`x-admin`)
      * @return list<array<string,mixed>>
      */
+    /**
+     * The tab of a page of the plugin a part of a place opens on (`#p<index>-<section>`, as js/form-tabs.js names the tabs of a
+     * page of several parts): the section of its field; empty for a part without sections, or none of the page.
+     *
+     * @param list<array<string,mixed>> $pages
+     * @param array{part?: array<string,mixed>, field?: string} $place
+     */
+    public static function placeTab(array $pages, string $type, array $place): string
+    {
+        $part = (array) ($place['part'] ?? []);
+        $section = (string) (((array) ($part['sections'] ?? []))[0] ?? '');
+        if ($section === '') {
+            return '';
+        }
+        foreach (self::partsAt($pages, $type) as $index => $shown) {
+            if (($shown['kind'] ?? '') === ($part['kind'] ?? '') && ($shown['group'] ?? '') === ($part['group'] ?? '') && in_array($section, (array) ($shown['sections'] ?? []), true)) {
+                return '#'.str_replace('_', '-', "p$index-$section");
+            }
+        }
+
+        return '';
+    }
+
     public static function partsAt(array $pages, string $type): array
     {
         $place = array_search($type, self::ADMIN_PLACES, true);

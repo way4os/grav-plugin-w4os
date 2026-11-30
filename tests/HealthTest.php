@@ -99,6 +99,10 @@ describe('the health page of the admin', function () {
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'gridName']))->toBe('settings_grid')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]]))->toBe('settings_grid')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'helpPage']))->toBe('settings_gridinfo')
+            // On the tab of its field, where its page has several
+            ->and(Site::placeTab($pages, 'settings_grid', ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], 'field' => 'webProfileUrl']))->toBe('#p0-avatars')
+            ->and(Site::placeTab($pages, 'settings_connection', ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('#p1-robust')
+            ->and(Site::placeTab($pages, 'settings_splash', ['part' => ['kind' => 'settings', 'group' => 'splash'], 'field' => 'welcomePage']))->toBe('')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'path']))->toBe('settings_search')
             // No part, or one no page shows: no link
             ->and(Site::settingPage($pages, ['label' => 'welcome']))->toBeNull()

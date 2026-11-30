@@ -2200,9 +2200,11 @@ class W4osPlugin extends Plugin
         $fields = Items::fields($view, $shown, fn (string $key) => $this->site()->translate($key), $base, $fixed, $pages,
             // A setting set on a page of its own: the page of the plugin that shows its part
             function (array $place): ?string {
-                $type = Site::settingPage($this->site()->openApi()->adminOf()['pages'], $place);
+                $pages = $this->site()->openApi()->adminOf()['pages'];
+                $type = Site::settingPage($pages, $place);
 
-                return $type !== null && isset($this->site()->routes()[$type]) ? $this->site()->url($type) : null;
+                // On the tab of its field where the page has several
+                return $type !== null && isset($this->site()->routes()[$type]) ? $this->site()->url($type).Site::placeTab($pages, $type, $place) : null;
             });
         $form->setFields($fields);
         foreach (Items::values($fields, $view->values) as $key => $value) {
