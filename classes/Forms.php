@@ -20,16 +20,6 @@ final class Forms
     /** The check boxes of a profile: lists of the names of their flags (the engine's Avatar::WANTS and Avatar::SKILLS). */
     public const PROFILE_LISTS = ['wantsList', 'skillsList'];
 
-    /** The codes of the problems of the engine (Problem::CODES), each told by the text `w4os.error_<code>` (- as _). */
-    public const CODES = [
-        'not-found', 'invalid-request', 'invalid-document', 'type-conflict', 'unauthorized', 'method-not-allowed', 'channel-unavailable',
-        'instance-failed', 'internal-error', 'sign-in-refused', 'account-disabled', 'account-banned', 'email-unconfirmed', 'name-invalid',
-        'name-reserved', 'name-taken', 'password-required', 'password-invalid', 'email-invalid', 'email-required', 'email-taken', 'model-unknown', 'link-invalid',
-        'field-unknown', 'token-refused', 'no-confirmation-pending', 'mail-failed', 'role-unknown', 'role-level-conflict', 'filter-unknown',
-        'filter-value-unknown', 'sort-unknown', 'field-read-only', 'flag-unknown', 'owner-unknown', 'page-set-elsewhere', 'estate-shared',
-        'config-not-writable', 'instance-user-required', 'restore-conflict', 'source-not-readable', 'post-invalid',
-    ];
-
     /**
      * @param array<string,mixed> $config the settings of the plugin
      * @param \Closure(string $type): string $link the absolute address of a page of the plugin (register, confirm, reset...)
@@ -244,11 +234,16 @@ final class Forms
         }
     }
 
-    /** The text of a problem, by its code; what the engine says (English) goes with it, for the log. */
+    /**
+     * The text of a problem: the key the catalog of the engine gives its code (Catalog::errorKey(), the resource it is about named
+     * when the catalog has it: error_not_found_avatar), the one of its kind for a code it has no text for; what the engine says
+     * (English) goes with it, for the log.
+     */
     public function error(EngineException $e): FormError
     {
-        $code = in_array($e->problemCode, self::CODES, true) ? $e->problemCode : ($e->status >= 500 ? 'internal-error' : 'invalid-request');
+        $key = \W4OS\Engine\I18n\Catalog::errorKey($e->problemCode, (string) ($e->problem['resource'] ?? ''));
+        isset(\W4OS\Engine\I18n\Catalog::MESSAGES[$key]) || $key = $e->status >= 500 ? 'error_internal_error' : 'error_invalid_request';
 
-        return new FormError('w4os.error_'.str_replace('-', '_', $code), $e->getMessage(), $e);
+        return new FormError('w4os.'.$key, $e->getMessage(), $e);
     }
 }

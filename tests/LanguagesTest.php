@@ -30,8 +30,8 @@ describe('languages', function () {
 
     test('every problem code of the engine has its text, under the key the catalog gives it', function () {
         expect(Catalog::missingCodes())->toBe([])
-            ->and(Forms::CODES)->toEqualCanonicalizing(array_keys(W4OS\Engine\Api\Problem::CODES));
-        foreach (Forms::CODES as $code) {
+            ;
+        foreach (array_keys(W4OS\Engine\Api\Problem::CODES) as $code) {
             expect('error_'.str_replace('-', '_', $code))->toBe(Catalog::errorKey($code))
                 ->and(Catalog::MESSAGES)->toHaveKey(Catalog::errorKey($code));
         }

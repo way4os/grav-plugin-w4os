@@ -33,7 +33,7 @@ describe('pages', function () {
         $used = array_diff(array_unique($used), ['manage', 'action', 'error', 'notice']);
         expect($used)->not->toBeEmpty();
         // Every problem code of the engine has its text
-        $used = array_merge($used, array_map(fn (string $code) => 'error_'.str_replace('-', '_', $code), W4OS\Grav\Forms::CODES));
+        $used = array_merge($used, array_map(fn (string $code) => 'error_'.str_replace('-', '_', $code), array_keys(W4OS\Engine\Api\Problem::CODES)));
         // Every label of the lists of the engine (their columns, filters, values, actions), the texts of their statuses and the
         // message of an action once done
         $document = W4OS\Engine\Api\Contract::document();

@@ -293,3 +293,18 @@ describe('the pages of an account', function () {
             ->and(array_keys($avatars['registerPage']['fields']))->toBe(['registerPage.way', 'registerPage.page', 'registerPage.url']);
     });
 });
+
+describe('a problem of the engine', function () {
+    test('is told by the text the catalog gives its code, the resource it is about named when the catalog has it', function () {
+        $error = fn (int $status, array $problem) => forms([])->error(new W4OS\Engine\Client\EngineException($status, (string) ($problem['detail'] ?? 'Problem'), $problem))->key;
+
+        expect($error(404, ['code' => 'not-found', 'resource' => 'avatars', 'detail' => 'There is no avatar called x']))->toBe('w4os.error_not_found_avatar')
+            ->and($error(404, ['code' => 'not-found', 'resource' => 'nothing-known']))->toBe('w4os.error_not_found')
+            ->and($error(409, ['code' => 'name-taken']))->toBe('w4os.error_name_taken')
+            // A code the catalog has no text for: the one of its kind
+            ->and($error(500, ['code' => 'something-new']))->toBe('w4os.error_internal_error')
+            ->and($error(400, ['code' => 'something-new']))->toBe('w4os.error_invalid_request')
+            // The plugin keeps no list of the codes of its own
+            ->and(defined(W4OS\Grav\Forms::class.'::CODES'))->toBeFalse();
+    });
+});
