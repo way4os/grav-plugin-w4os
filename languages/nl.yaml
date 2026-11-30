@@ -1088,6 +1088,7 @@ w4os:
   error_name_invalid: 'De voor- en achternaam bestaan uit letters, cijfers en koppeltekens, zonder accenten.'
   error_name_reserved: 'Deze naam is gereserveerd, kies een andere.'
   error_name_taken: 'Een avatar heeft deze naam al, kies een andere.'
+  error_name_held: 'This name belongs to an account of this site. Sign in with that account to take it, or choose another name.'
   error_email_taken: 'Een avatar heeft dit e-mailadres al.'
   error_password_required: 'Vul alle velden in.'
   error_password_invalid: 'Het wachtwoord ontbreekt.'

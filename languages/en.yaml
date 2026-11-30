@@ -1088,6 +1088,7 @@ w4os:
   error_name_invalid: 'The first and the last name are made of letters, digits and hyphens, without accents.'
   error_name_reserved: 'This name is reserved, please choose another one.'
   error_name_taken: 'An avatar already has this name, please choose another one.'
+  error_name_held: 'This name belongs to an account of this site. Sign in with that account to take it, or choose another name.'
   error_email_taken: 'An avatar already has this email address.'
   error_password_required: 'Please fill in every field.'
   error_password_invalid: 'The password is missing.'

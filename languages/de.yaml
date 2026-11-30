@@ -1088,6 +1088,7 @@ w4os:
   error_name_invalid: 'Vor- und Nachname bestehen aus Buchstaben, Ziffern und Bindestrichen, ohne Akzente.'
   error_name_reserved: 'Dieser Name ist reserviert, bitte wähle einen anderen.'
   error_name_taken: 'Ein Avatar hat schon diesen Namen, bitte wähle einen anderen.'
+  error_name_held: 'This name belongs to an account of this site. Sign in with that account to take it, or choose another name.'
   error_email_taken: 'Ein Avatar hat diese E-Mail-Adresse bereits.'
   error_password_required: 'Bitte fülle alle Felder aus.'
   error_password_invalid: 'Das Passwort fehlt.'

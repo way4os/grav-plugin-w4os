@@ -1088,6 +1088,7 @@ w4os:
   error_name_invalid: 'Le prénom et le nom sont faits de lettres, de chiffres et de tirets, sans accents.'
   error_name_reserved: 'Ce nom est réservé, merci d’en choisir un autre.'
   error_name_taken: 'Un avatar porte déjà ce nom, merci d’en choisir un autre.'
+  error_name_held: 'This name belongs to an account of this site. Sign in with that account to take it, or choose another name.'
   error_email_taken: 'Un avatar a déjà cette adresse e-mail.'
   error_password_required: 'Merci de remplir tous les champs.'
   error_password_invalid: 'Le mot de passe manque.'

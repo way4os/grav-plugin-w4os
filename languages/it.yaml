@@ -1088,6 +1088,7 @@ w4os:
   error_name_invalid: 'Nome e cognome sono fatti di lettere, cifre e trattini, senza accenti.'
   error_name_reserved: 'Questo nome è riservato, scegline un altro.'
   error_name_taken: 'Un avatar ha già questo nome, scegline un altro.'
+  error_name_held: 'This name belongs to an account of this site. Sign in with that account to take it, or choose another name.'
   error_email_taken: 'Un avatar ha già questo indirizzo e-mail.'
   error_password_required: 'Compila tutti i campi.'
   error_password_invalid: 'La password manca.'

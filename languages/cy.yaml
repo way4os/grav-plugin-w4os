@@ -1088,6 +1088,7 @@ w4os:
   error_name_invalid: 'Mae’r enw cyntaf a’r cyfenw wedi’u gwneud o lythrennau, digidau a chysylltnodau, heb acenion.'
   error_name_reserved: 'Mae’r enw hwn wedi’i gadw, dewisa un arall.'
   error_name_taken: 'Mae gan afatar yr enw hwn yn barod, dewisa un arall.'
+  error_name_held: 'This name belongs to an account of this site. Sign in with that account to take it, or choose another name.'
   error_email_taken: 'Mae gan afatar y cyfeiriad ebost hwn eisoes.'
   error_password_required: 'Llenwa bob maes, plîs.'
   error_password_invalid: 'Mae’r cyfrinair ar goll.'
