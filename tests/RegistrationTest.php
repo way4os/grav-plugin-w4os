@@ -3,11 +3,11 @@
 use W4OS\Grav\Site;
 
 describe('registration', function () {
-    test('closed, has no page nor link, its address says it is closed; the managers still create avatars', function () {
+    test('closed, has no page nor link, its address says it is closed; a registration asked before is still confirmed; the managers still create avatars', function () {
         $site = (string) file_get_contents(dirname(__DIR__).'/classes/Site.php');
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
-        expect($site)->toContain("if (! \$this->registrationOpen()) {\n            isset(\$routes['register']) && \$routes['register_closed'] = \$routes['register'];\n            unset(\$routes['register'], \$routes['confirm']);")
+        expect($site)->toContain("if (! \$this->registrationOpen()) {\n            isset(\$routes['register']) && \$routes['register_closed'] = \$routes['register'];\n            unset(\$routes['register']);")
             ->and(Site::titleKey('register_closed'))->toBe('w4os.site_register_closed_title')
             ->and((string) file_get_contents(dirname(__DIR__).'/pages/register_closed.md'))->toContain('w4os: register_closed', 'visible: false')
             ->and((string) file_get_contents(dirname(__DIR__).'/templates/w4os/register_closed.html.twig'))->toContain("'w4os.site_register_closed_text'|t")->not->toContain('<form', '<a ')

@@ -1185,10 +1185,10 @@ final class Site
         $set === $routes['dashboard'] || isset($this->config()['routes']['dashboard'])
             || $this->grav['log']->warning("w4os: the admin route $set is under the route of Grav's admin: {$routes['dashboard']} instead");
         // Registration closed (the engine's setting of the grid): no page of it, nor a link to it; its address says it is closed (a
-        // viewer's "create an account" lands there)
+        // viewer's "create an account" lands there). A registration asked before is still confirmed (its page stays)
         if (! $this->registrationOpen()) {
             isset($routes['register']) && $routes['register_closed'] = $routes['register'];
-            unset($routes['register'], $routes['confirm']);
+            unset($routes['register']);
         }
 
         return $routes;
