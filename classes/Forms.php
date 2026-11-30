@@ -159,25 +159,6 @@ final class Forms
         return ['avatar' => $avatar, 'email' => $changed && $confirm ? $email : null, 'link' => $meta['confirmation']['link'] ?? null];
     }
 
-    /**
-     * What a manager changes of an avatar: its profile and its email (at once), and its role when another one is picked (a level
-     * that is not the one of a role stays until then; the engine refuses a role it does not know).
-     *
-     * @param array<string,mixed> $edited the avatar as the engine has it
-     */
-    public function edit(array $edited, array $data): array
-    {
-        $role = (string) ($data['role'] ?? '');
-        $extra = $role !== '' && $role !== ($edited['role'] ?? null) ? ['role' => $role] : [];
-        // A new password when the manager gives one, confirmed; the engine checks it as at registration
-        if ((string) ($data['password'] ?? '') !== '') {
-            $this->samePassword($data);
-            $extra['password'] = (string) $data['password'];
-        }
-
-        return $this->profile($edited, $data, false, $extra);
-    }
-
     /** A new password for the avatar signed in, once its current one is checked. */
     public function password(array $avatar, array $data): void
     {

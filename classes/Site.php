@@ -2359,7 +2359,7 @@ final class Site
             return $this->url('account');
         }
 
-        return $this->can('avatars') && isset($this->routes()['edit']) ? $this->url('edit').'?'.http_build_query(['avatar' => $uuid]) : null;
+        return $this->can('avatars') && isset($this->routes()['edit']) ? $this->url('edit').'?'.http_build_query(['avatar' => $uuid, 'edit' => 1]) : null;
     }
 
     /**

@@ -825,17 +825,13 @@ class W4osPlugin extends Plugin
             $this->runTask((string) ($_POST['task'] ?? ''), (string) ($_POST['nonce'] ?? ''));
         } elseif (in_array($type, ['manage', 'regions', 'region', 'simulators', 'simulator', 'flux', 'edit'], true) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['action'])) {
             $this->listAction((array) ($_POST ?? []));
-        } elseif ($type === 'edit') {
-            // The name of the avatar in the title; the title of the list when there is no such avatar
-            $edited = $this->edited();
-            $this->grav['page']->title($edited === null ? $this->site()->translate('w4os.manage_title') : $this->site()->translate('w4os.edit_title', [(string) $edited['name']]));
         } elseif ($type === 'manage' && $this->grav['uri']->query('format') === 'avatars') {
             $this->avatarsFound((string) $this->grav['uri']->query('search'));
         } elseif ($type === 'health' && (string) $this->grav['uri']->query('check') !== '') {
             $this->healthLine((string) $this->grav['uri']->query('check'));
         } elseif ($type === 'models' && $this->grav['uri']->query('format') === 'preview') {
             $this->modelsPreview((array) ($_GET['filter'] ?? []));
-        } elseif (in_array($type, ['region', 'simulator'], true)) {
+        } elseif (in_array($type, ['region', 'simulator', 'edit'], true)) {
             // The name of the item in the title
             $name = (string) ($this->item()['item']['name'] ?? '');
             $name === '' || $this->grav['page']->title($name);
@@ -871,14 +867,14 @@ class W4osPlugin extends Plugin
     }
 
     /**
-     * The fields of the forms of the plugin (formFields()); the form of an item and the one of an avatar a manager changes keep the
-     * page the visitor came from, for where they go once saved (keepBack()).
+     * The fields of the forms of the plugin (formFields()); the form of an item keeps the page the visitor came from, for where it
+     * goes once saved (keepBack()).
      */
     public function onFormInitialized(Event $event): void
     {
         $form = $event['form'];
         $this->formFields($form);
-        in_array($form->getName(), ['w4os-edit', 'w4os-item'], true) && $this->keepBack($form);
+        $form->getName() === 'w4os-item' && $this->keepBack($form);
     }
 
     /**
@@ -970,7 +966,6 @@ class W4osPlugin extends Plugin
         }
         $avatar = match ($form->getName()) {
             'w4os-profile' => self::current(),
-            'w4os-edit' => $this->edited(),
             default => null,
         };
         if ($avatar === null) {
@@ -983,8 +978,7 @@ class W4osPlugin extends Plugin
         // says (their `setting`, off in the settings of the item's grid)
         $described === null || $form->setFields(Items::without(
             Items::withOptions((array) $form->get('fields'), $described),
-            [...($form->getName() === 'w4os-edit' ? \W4OS\Views\FormView::locked($described, ['manager'], $this->site()->level()) : []),
-                ...Items::unallowed($described, (array) ($avatar['meta']['settings'] ?? []))],
+            Items::unallowed($described, (array) ($avatar['meta']['settings'] ?? [])),
         ));
         foreach (array_merge(['email', 'role'], Forms::PROFILE) as $key) {
             $form->getData()->get($key) === null && $form->setData($key, (string) ($avatar[$key] ?? ''));
@@ -993,8 +987,6 @@ class W4osPlugin extends Plugin
             $form->getData()->get($key) === null && $form->setData($key, Forms::checked($avatar[$key] ?? []));
         }
         $form->getData()->get('published') === null && $form->setData('published', (bool) ($avatar['published'] ?? false));
-        // The avatar a manager changes goes with the form: its address has no ?avatar= once posted
-        $form->getName() === 'w4os-edit' && $form->setData('avatar', (string) $avatar['uuid']);
     }
 
     /** The forms of the pages of the plugin: `process: [{w4os: register}]` in their front matter. */
@@ -1007,7 +999,7 @@ class W4osPlugin extends Plugin
         $data = $form->getData()->toArray();
         // The boxes checked, the email and "show in search", as posted: nothing is posted for a box not checked, and an empty email
         // is not kept in the data of the form (which keeps what it was filled with)
-        if (in_array((string) $event['params'], ['profile', 'edit'], true)) {
+        if ((string) $event['params'] === 'profile') {
             foreach (Forms::PROFILE_LISTS as $key) {
                 $data[$key] = Forms::checked($this->grav['uri']->post("data.$key") ?? []);
             }
@@ -1055,16 +1047,6 @@ class W4osPlugin extends Plugin
                 case 'password':
                     $forms->password($this->requireAvatar(), $data);
                     $this->done('w4os.password_saved', $routes['account']);
-                    // no break
-                case 'edit':
-                    $this->site()->can('avatars') || throw new FormError('w4os.error_forbidden');
-                    $edited = $this->edited() ?? throw new FormError('w4os.error_not_found');
-                    $data = array_diff_key($data, ['back' => 1]);
-                    // Never what the visitor's level may not change, whatever is posted
-                    $described = $site->openApi()->itemOf('avatars');
-                    $forms->edit($edited, $described === null ? $data : array_diff_key($data, array_flip(\W4OS\Views\FormView::locked($described, ['manager'], $site->level()))));
-                    $site->forgetProfile((string) $edited['name']);
-                    $this->done('w4os.manage_saved', $this->savedTo('avatars', $routes['manage'], $routes['edit'].'?'.http_build_query(['avatar' => (string) $edited['uuid']])), [(string) $edited['name']]);
                     // no break
                 case 'create':
                     // A new avatar a manager makes: what the form was given, active at once; its page next
@@ -1170,7 +1152,7 @@ class W4osPlugin extends Plugin
                         throw $forms->error($e);
                     }
                     // Saved: where the engine says (back where one came from), with what is left to do (the engine's reminders)
-                    $here = $this->grav['page']->route().'?'.http_build_query(['id' => $id]);
+                    $here = $this->grav['page']->route().'?'.http_build_query([$page['param'] => $id]);
                     $this->done('w4os.manage_saved', $this->savedTo($page['type'], $page['list'] !== null ? $routes[$page['list']] ?? $here : $here, $here), [(string) ($page['item']['name'] ?? '')], (array) ($saved['meta']['reminders'] ?? []));
             }
         } catch (FormError $e) {
@@ -2157,7 +2139,7 @@ class W4osPlugin extends Plugin
             $options = (array) ($this->grav['page']->header()->w4os_item ?? []);
             $type = (string) ($options['type'] ?? '');
             $list = $this->site()->openApi()->listOf($type) ?? [];
-            $page = ['type' => $type, 'list' => isset($options['list']) ? (string) $options['list'] : null, 'back' => $list['pages']['edit']['back']['label'] ?? null, 'form' => $this->site()->openApi()->itemOf($type), 'item' => null, 'view' => null, 'roles' => [], 'error' => null, 'groups' => [], 'changeable' => false, 'edit' => false];
+            $page = ['type' => $type, 'param' => (string) ($options['param'] ?? 'id'), 'list' => isset($options['list']) ? (string) $options['list'] : null, 'back' => $list['pages']['edit']['back']['label'] ?? null, 'form' => $this->site()->openApi()->itemOf($type), 'item' => null, 'view' => null, 'roles' => [], 'error' => null, 'groups' => [], 'changeable' => false, 'edit' => false];
             $uri = $this->grav['uri'];
             // The lists of its own its page shows as tabs (the parcels of a region: lists, each its type, the filter that keeps it to
             // the item, its label), the one asked (?tab=)
@@ -2221,7 +2203,7 @@ class W4osPlugin extends Plugin
         // The button next to Save leads back to the page of the item
         $buttons = (array) $form->get('buttons');
         foreach ($buttons as $i => $button) {
-            ($button['id'] ?? '') === 'w4os-view-item' && ($buttons[$i]['url'] = $this->grav['page']->url().'?'.http_build_query(['id' => \W4OS\Views\Rows::id($page['item'])]));
+            ($button['id'] ?? '') === 'w4os-view-item' && ($buttons[$i]['url'] = $this->grav['page']->url().'?'.http_build_query([$page['param'] => \W4OS\Views\Rows::id($page['item'])]));
         }
         $form->set('buttons', $page['changeable'] ? $buttons : []);
     }

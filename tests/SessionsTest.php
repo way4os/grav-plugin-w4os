@@ -43,8 +43,16 @@ describe('a password typed in a form of the site', function () {
                 ($value['type'] ?? '') === 'password' && $fields["$form.$key"] = $value;
             }
         }
+        // The form of an avatar a manager changes: the engine's, as every item
+        $find = function (array $node) use (&$find, &$fields) {
+            foreach ($node as $key => $value) {
+                is_array($value) && ($value['type'] ?? '') === 'password' && $fields["item.$key"] = $value;
+                is_array($value) && $find($value);
+            }
+        };
+        $find(W4OS\Grav\Items::fields(W4OS\Views\FormView::of($contract->itemOf('avatars'), ['uuid' => 'u1', 'name' => 'Ada Love'], 'm1', true, 250)));
         // The forms of the pages of the site
-        foreach (['account', 'edit'] as $page) {
+        foreach (['account'] as $page) {
             $text = (string) file_get_contents(dirname(__DIR__)."/pages/$page.md");
             $header = Symfony\Component\Yaml\Yaml::parse(explode("---\n", $text)[1]);
             $find = function (array $node) use (&$find, &$fields, $page) {
@@ -58,7 +66,7 @@ describe('a password typed in a form of the site', function () {
             $find($header);
         }
 
-        expect(array_keys($fields))->toBe(['register.password', 'register.passwordConfirm', 'reset.password', 'reset.passwordConfirm', 'account.password', 'account.password_confirm', 'edit.password', 'edit.password_confirm']);
+        expect(array_keys($fields))->toBe(['register.password', 'register.passwordConfirm', 'reset.password', 'reset.passwordConfirm', 'item.password', 'account.password', 'account.password_confirm']);
         foreach ($fields as $name => $field) {
             expect(array_intersect_key($field, ['minlength' => 1, 'maxlength' => 1, 'pattern' => 1]))->toBe([], $name)
                 ->and(array_diff(array_keys((array) ($field['validate'] ?? [])), ['required']))->toBe([], $name);

@@ -430,7 +430,7 @@ describe('the forms of the admin', function () {
 
         expect($form)->toContain("form_field_outer_classes = 'mb-3 row'", "form_field_outer_label_classes = 'col-12 col-md-3 col-form-label'", "form_field_outer_data_classes = 'col-12 col-md-9'");
         // Every form of the admin goes through it
-        foreach (['edit', 'item', 'settings'] as $page) {
+        foreach (['item', 'settings'] as $page) {
             expect((string) file_get_contents(dirname(__DIR__)."/templates/w4os/$page.html.twig"))->toContain("'w4os/admin-form.html.twig'");
         }
     });

@@ -30,11 +30,11 @@ describe('after the save of an item', function () {
             ->and(Site::localPath('/\\other.example.org'))->toBe('');
     });
 
-    test('the form of an item and the one of an avatar keep it, the engine never gets it', function () {
+    test('the form of an item keeps it (an avatar is an item), the engine never gets it', function () {
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
-        expect($plugin)->toContain("in_array(\$form->getName(), ['w4os-edit', 'w4os-item'], true) && \$this->keepBack(\$form);")
-            ->and($plugin)->toContain("array_diff_key(\$data, ['back' => 1])")
+        expect($plugin)->toContain("\$form->getName() === 'w4os-item' && \$this->keepBack(\$form);")
+            ->and($plugin)->toContain("['back' => 1]")
             ->and($plugin)->toContain("Site::afterSave(")
             ->and($plugin)->not->toContain("\$this->done('w4os.manage_saved', \$routes['manage']");
     });
