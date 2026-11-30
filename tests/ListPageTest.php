@@ -212,3 +212,14 @@ describe('the list of a page of the admin', function () {
         expect((string) file_get_contents(dirname(__DIR__).'/css/admin.css'))->toContain('.w4os-admin .w4os-actions .btn-icon i { font-size: 1.15rem; }', '.w4os-admin .w4os-indicator i { font-size: 1.15rem; }');
     });
 });
+
+describe('the pages of the lists', function () {
+    test('show the filters the engine gives each list, none chosen nor fixed by the page', function () {
+        foreach (['manage', 'regions', 'simulators', 'flux'] as $name) {
+            preg_match('/^---\R(.*?)\R---/s', (string) file_get_contents(dirname(__DIR__)."/pages/$name.md"), $matter);
+            $list = (array) (Symfony\Component\Yaml\Yaml::parse($matter[1] ?? '')['w4os_list'] ?? []);
+
+            expect($list)->not->toHaveKey('filters', $name)->not->toHaveKey('fixed', $name);
+        }
+    });
+});
