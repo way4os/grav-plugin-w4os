@@ -1,4 +1,4 @@
-{# The login URI of a grid (uri): its address as a teleport link (w4os_tp_link, the links the engine gives for it). What it offers is
-   the page's: only (the actions kept: addgrid and copy by default, copy alone under a button that adds the grid or for an address to
-   paste in a map), prefer (the action of its main link: addgrid by default). #}
-{% if uri %}<span class="w4os-uri-field">{{ w4os_tp_link(uri, uri, '<code class="w4os-login-uri">' ~ uri|e ~ '</code>', prefer ?? 'addgrid', only ?? ['addgrid', 'copy']) }}</span>{% endif %}
+{# The address of a grid to give a viewer (uri), drawn by the views (TeleportLink::address(), w4os_address()): only (the actions kept:
+   addgrid and copy by default, copy alone under a button that adds the grid or for an address to paste in a map), prefer (the
+   action of its main link: addgrid by default). #}
+{% if uri %}{{ w4os_address(uri, prefer ?? 'addgrid', only ?? ['addgrid', 'copy']) }}{% endif %}

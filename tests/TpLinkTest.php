@@ -12,10 +12,10 @@ describe('a teleport link of the site', function () {
     });
 
     test('shows the name of its place: its region, a grid alone its address', function () {
-        expect(Site::placeName('speculoos.world:8002/Grand Place/128/128/21'))->toBe('Grand Place')
-            ->and(Site::placeName('hop://speculoos.world:8002/Grand%20Place/128/128/21'))->toBe('Grand Place')
-            ->and(Site::placeName('speculoos.world:8002:Grand Place'))->toBe('Grand Place')
-            ->and(Site::placeName('demo.w4os.org:3405'))->toBe('demo.w4os.org:3405');
+        expect(W4OS\Views\TeleportLink::placeName('speculoos.world:8002/Grand Place/128/128/21'))->toBe('Grand Place')
+            ->and(W4OS\Views\TeleportLink::placeName('hop://speculoos.world:8002/Grand%20Place/128/128/21'))->toBe('Grand Place')
+            ->and(W4OS\Views\TeleportLink::placeName('speculoos.world:8002:Grand Place'))->toBe('Grand Place')
+            ->and(W4OS\Views\TeleportLink::placeName('demo.w4os.org:3405'))->toBe('demo.w4os.org:3405');
     });
 
     test('is a shortcode and a Twig function of the site, its style and script from the views on every page of the site', function () {
@@ -37,6 +37,6 @@ describe('a teleport link of the site', function () {
             ->and($php)->toContain("ListDetailView::ASSETS['js'] as \$file", "ListDetailView::ASSETS['css'] as \$file")
             ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\ListDetailView::ASSETS['js'][0])->toBeFile()
             ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\ListDetailView::ASSETS['css'][0])->toBeFile()
-            ->and(Site::viewerPattern())->toContain('Firestorm')->not->toStartWith('/');
+            ->and(W4OS\Views\TeleportLink::viewerPattern())->toContain('Firestorm')->not->toStartWith('/');
     });
 });

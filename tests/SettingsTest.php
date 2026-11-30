@@ -10,6 +10,16 @@ use Twig\TwigFunction;
 use W4OS\Grav\Site;
 
 describe('the settings of the site', function () {
+    test('keep the plugin\'s defaults under what the site set of a section, whatever Grav\'s admin describes: a list set whole', function () {
+        $defaults = ['hypergrid' => ['examples' => ['A', 'B', 'C'], 'count' => 3], 'bundled' => ['login' => '', 'database' => ['host' => 'localhost', 'port' => 3306]], 'menu' => true];
+
+        expect(Site::withDefaults($defaults, ['hypergrid' => ['count' => 2]]))->toMatchArray(['hypergrid' => ['examples' => ['A', 'B', 'C'], 'count' => 2]])
+            ->and(Site::withDefaults($defaults, ['hypergrid' => ['examples' => ['Z']]])['hypergrid']['examples'])->toBe(['Z'])
+            ->and(Site::withDefaults($defaults, ['bundled' => ['login' => 'http://yourgrid.org:8002']])['bundled'])->toBe(['login' => 'http://yourgrid.org:8002', 'database' => ['host' => 'localhost', 'port' => 3306]])
+            ->and(Site::withDefaults($defaults, ['menu' => false])['menu'])->toBeFalse()
+            ->and((string) file_get_contents(dirname(__DIR__).'/classes/Site.php'))->toContain('self::withDefaults(self::defaults(), (array) $this->grav[\'config\']->get(\'plugins.w4os\', []))');
+    });
+
     test('in Grav\'s own admin are Grav\'s alone: none of the settings every site has (x-admin.site), as in w4os-wp', function () {
         $fields = [];
         $find = function (array $node) use (&$find, &$fields) {

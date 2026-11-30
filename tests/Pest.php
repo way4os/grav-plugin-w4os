@@ -74,3 +74,42 @@ function cell_function(?Closure $translate = null, string $language = 'fr', ?Clo
     return new Twig\TwigFunction('w4os_cell', fn (array $column, array $item, string $dates = 'list', bool $zoned = false, bool $counted = true) => W4OS\Views\ListHtml::cell($column, $item,
         W4OS\Grav\Site::cellOptions($translate, $language, $tag, $avatar ?? fn (string $uuid) => null, $dates, $zoned, $counted)), ['is_safe' => ['html']]);
 }
+
+/** The place the engine gives a destination, as a browser sees it (tp_link_function()): a grid alone added to the viewer, a region teleported to; the address to copy. */
+function test_place(string $destination): array
+{
+    $links = str_contains($destination, '/') ? [] : [['action' => 'addgrid', 'format' => 4096, 'link' => 'hop:///app/gridmanager/addgrid/'.rawurlencode($destination), 'label' => 'tp_add_grid']];
+    $links[] = ['action' => 'teleport', 'format' => 8, 'link' => "hop://$destination", 'label' => 'tp_hop'];
+    $links[] = ['action' => 'copy', 'format' => 1024, 'link' => $destination, 'label' => 'tp_copy'];
+
+    return ['browser' => $links];
+}
+
+/** The texts the views are given in the tests: the ones of the links as a browser reads them, the others their key with its values. */
+function test_texts(): Closure
+{
+    $known = ['tp_add_grid' => 'Add the grid', 'tp_hop' => 'hop', 'tp_copy' => 'Copy', 'copied' => 'Copied'];
+
+    return fn (string $key, array $vars = []) => $known[$key] ?? 'w4os.'.$key.($vars === [] ? '' : '('.implode(',', $vars).')');
+}
+
+/**
+ * The w4os_address(), w4os_hypergrid_visit() and w4os_start() of the plugin's Twig, drawn by the views as the plugin draws them:
+ * the places of test_place(), the texts of test_texts(); what the site knows given (hypergrid, steps, avatar, uri, links, routes).
+ *
+ * @return list<Twig\TwigFunction>
+ */
+function parts_functions(array $given = []): array
+{
+    $given += ['hypergrid' => null, 'steps' => [], 'avatar' => [], 'uri' => '', 'links' => null, 'routes' => ['register' => '/register'], 'signIn' => '/login'];
+
+    return [
+        new Twig\TwigFunction('w4os_address', fn (string $uri, string $prefer = 'addgrid', array $only = ['addgrid', 'copy']) => W4OS\Views\TeleportLink::address(test_place($uri), $uri, 'browser', test_texts(), $prefer, $only), ['is_safe' => ['html']]),
+        new Twig\TwigFunction('w4os_hypergrid_visit', fn (string $title = '', string $level = 'h2') => W4OS\Views\HypergridVisit::html($given['hypergrid'] === null ? null : $given['hypergrid'] + ['examples' => ''], $given['hypergrid'] === null ? [] : test_place($given['hypergrid']['address']), 'browser', test_texts(), $title, $level), ['is_safe' => ['html']]),
+        new Twig\TwigFunction('w4os_start', fn (string $title = '', string $level = 'h2', string $content = '', string $footer = '') => W4OS\Views\StartSteps::html($given['steps'], [
+            'avatar' => $given['avatar'] === [] ? null : (string) ($given['avatar']['name'] ?? ''), 'profile' => '/profile/'.str_replace(' ', '.', (string) ($given['avatar']['name'] ?? '')),
+            'register' => $given['routes']['register'] ?? null, 'signIn' => $given['signIn'], 'uri' => $given['uri'], 'place' => test_place($given['uri']), 'addGrid' => $given['links']['hop'] ?? null,
+            'title' => $title, 'level' => $level, 'content' => $content, 'footer' => $footer,
+        ], test_texts()), ['is_safe' => ['html']]),
+    ];
+}

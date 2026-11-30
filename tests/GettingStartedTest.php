@@ -14,6 +14,7 @@ function render_start(string $template, array $given, array $context = []): stri
     $twig->addFunction(new TwigFunction('w4os_add_grid', fn () => $given['links']));
     $twig->addFunction(new TwigFunction('w4os_login_uri', fn () => $given['uri']));
     $twig->addFunction(tp_link_function());
+    array_map($twig->addFunction(...), parts_functions($given));
     $twig->addFunction(new TwigFunction('w4os_grid_name', fn () => $given['grid']));
     $twig->addFunction(new TwigFunction('w4os_login_link', fn () => Site::loginLink($given['uri'])));
     $twig->addFunction(new TwigFunction('w4os_profile_page', fn () => '/profile/'.str_replace(' ', '.', (string) ($given['avatar']['name'] ?? ''))));
@@ -54,7 +55,7 @@ describe('the steps of a newcomer', function () {
             ->and($html)->toContain('<a class="btn btn-primary" href="/register">w4os.start_avatar</a>')
             ->and($html)->toContain('<a class="btn btn-ghost w4os-add-grid-button" href="hop:///app/gridmanager/addgrid/grid.example.org%3A8002">w4os.start_add_grid</a>')
             // Under its button that adds the grid, its login URI to copy, nothing else
-            ->and($html)->toContain('<p class="w4os-start-uri"><span class="w4os-uri-field"><span class="w4os-tp" data-w4os-tp data-client="browser"><span class="w4os-tp-main"><code class="w4os-login-uri">grid.example.org:8002</code></span>'."\u{2060}".'<button type="button" class="w4os-tp-action w4os-tp-copy"')
+            ->and($html)->toContain('<p class="w4os-start-uri"><span class="w4os-uri-field"><span class="w4os-tp" data-w4os-tp data-client="browser" data-viewer-pattern="'.W4OS\Views\TeleportLink::viewerPattern().'"><span class="w4os-tp-main"><code class="w4os-login-uri">grid.example.org:8002</code></span>'."\u{2060}".'<button type="button" class="w4os-tp-action w4os-tp-copy"')
             ->and(explode('<p class="w4os-start-uri">', $html)[1])->not->toContain('w4os-tp-toggle', 'addgrid/grid')
             ->and($html)->not->toContain('start_viewer_note', 'firestormviewer')
             ->and($html)->toContain('<a class="btn btn-ghost w4os-login-button" href="secondlife:///app/login?grid=grid.example.org%3A8002">w4os.start_login</a>')
@@ -92,7 +93,7 @@ describe('the grid added to a viewer', function () {
         expect($html)->toContain('<a class="btn btn-primary w4os-add-grid-button" href="hop:///app/gridmanager/addgrid/x">w4os.viewer_add_grid(Demo World)</a>')
             ->and($html)->toContain('href="secondlife:///app/gridmanager/addgrid/x">w4os.site_add_grid_secondlife</a>', 'w4os.viewer_login_uri_by_hand')
             // The login URI a link of its own (the links the engine gives): adding the grid, its exact address to copy, nothing else
-            ->and($html)->toContain('<span class="w4os-uri-field"><span class="w4os-tp" data-w4os-tp data-client="browser"><a class="w4os-tp-main" href="hop:///app/gridmanager/addgrid/grid.example.org%3A8002"', '><code class="w4os-login-uri">grid.example.org:8002</code></a>', 'data-w4os-tp-copy="grid.example.org:8002"')
+            ->and($html)->toContain('<span class="w4os-uri-field"><span class="w4os-tp" data-w4os-tp data-client="browser" data-viewer-pattern="'.W4OS\Views\TeleportLink::viewerPattern().'"><a class="w4os-tp-main" href="hop:///app/gridmanager/addgrid/grid.example.org%3A8002"', '><code class="w4os-login-uri">grid.example.org:8002</code></a>', 'data-w4os-tp-copy="grid.example.org:8002"')
             ->and(explode('w4os-uri-field', $html)[1])->not->toContain('hop://grid.example.org')
             ->and(dirname(__DIR__).'/js/copy.js')->not->toBeFile();
     });
@@ -147,6 +148,7 @@ describe('the grid added to a viewer', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'), ['autoescape' => 'html']);
         $twig->addFunction(link_function('/fr'));
         $twig->addFunction(new TwigFunction('w4os_start_steps', fn () => W4OS\Views\StartSteps::of(false, null)));
+        array_map($twig->addFunction(...), parts_functions(['steps' => W4OS\Views\StartSteps::of(false, null), 'routes' => [], 'signIn' => '/fr/login']));
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
         $twig->addFilter(new TwigFilter('t', fn (string $key) => $key));
         $twig->addFilter(new TwigFilter('w4os_text', function (?string $text, bool $more = false) {

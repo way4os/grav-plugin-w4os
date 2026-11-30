@@ -222,7 +222,29 @@ final class Site
     /** @return array<string,mixed> the settings of the plugin */
     public function config(): array
     {
-        return (array) $this->grav['config']->get('plugins.w4os', []);
+        // Grav merges the defaults of a plugin by its admin's blueprint: a section it does not describe (hypergrid, bundled) set
+        // in part by the site would lose the rest of its defaults
+        return self::withDefaults(self::defaults(), (array) $this->grav['config']->get('plugins.w4os', []));
+    }
+
+    /** The defaults of the plugin (its w4os.yaml), read once. */
+    public static function defaults(): array
+    {
+        static $defaults = null;
+
+        return $defaults ??= (array) \Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__).'/w4os.yaml');
+    }
+
+    /** Settings over their defaults, section by section; a list (the grids named) set whole, never merged by its rows. */
+    public static function withDefaults(array $defaults, array $config): array
+    {
+        foreach ($config as $key => $value) {
+            $defaults[$key] = is_array($value) && is_array($defaults[$key] ?? null) && ! array_is_list($value) && ! array_is_list($defaults[$key])
+                ? self::withDefaults($defaults[$key], $value)
+                : $value;
+        }
+
+        return $defaults;
     }
 
     /**
@@ -1627,12 +1649,17 @@ final class Site
     }
 
     /**
-     * A teleport link that fits where it is seen (W4OS\Views\TeleportLink): the links the engine gives a destination for a browser
-     * and for the viewer (kept for the time of the setting "cache"), their labels in the language of the page, the main one of the
-     * client the server tells; its text the one given, else the name of the place (its region; a grid alone, its address). The
-     * address alone, as text, when the engine gives no link.
+     * A teleport link that fits where it is seen, drawn by the views (TeleportLink::of()): the links the engine gives a destination
+     * for a browser and for the viewer (place()), their labels in the language of the page, the main one of the client the server
+     * tells; its text the one given, else the name of the place.
      */
     public function tpLink(string $destination, ?string $label = null, ?string $html = null, ?string $prefer = null, ?array $only = null): string
+    {
+        return \W4OS\Views\TeleportLink::of($this->place($destination), trim($destination), $label, $this->client(), $this->texts(), $html, $prefer, $only === null ? null : array_values(array_map('strval', $only)));
+    }
+
+    /** The place the engine gives for a destination (its links for each client), kept for the time of the setting "cache"; none when it cannot tell. */
+    public function place(string $destination): array
     {
         $destination = trim($destination);
         $place = $destination === '' ? [] : $this->cached('place '.$destination, function () use ($destination) {
@@ -1642,37 +1669,14 @@ final class Site
                 return [];
             }
         });
-        $place = is_array($place) ? $place : [];
-        $links = [];
-        foreach (\W4OS\Views\TeleportLink::CLIENTS as $client) {
-            $links[$client] = array_map(fn ($link) => ['label' => $this->translate('w4os.'.($link['label'] ?? ''))] + (array) $link, (array) ($place[$client] ?? []));
-        }
-        $text = trim((string) $label) !== '' ? (string) $label : self::placeName((string) ($place['tpUri'] ?? $destination));
 
-        return \W4OS\Views\TeleportLink::html($links, $text, $this->client(), [
-            'more' => $this->translate('w4os.tp_more'),
-            'copied' => $this->translate('w4os.copied'),
-        ], self::viewerPattern(), $html, $prefer, $only === null ? null : array_values(array_map('strval', $only)));
+        return is_array($place) ? $place : [];
     }
 
-    /** The name a place is shown by: its region (host:port/Region/x/y/z, host:port:Region), a grid alone its address. */
-    public static function placeName(string $uri): string
+    /** The text of a key of the catalog in the language of the page, as the views take it (`t`). */
+    public function texts(): \Closure
     {
-        $uri = preg_replace('#^[a-z]+://#i', '', trim($uri)) ?? '';
-        if (preg_match('#^[^/:]+:\d+[/:]([^/]+)#', $uri, $m) === 1) {
-            return rawurldecode($m[1]);
-        }
-
-        return rtrim(explode('/', $uri)[0], ':');
-    }
-
-    /** The user agents of the viewers, as the engine knows them (Destination::VIEWER_PATTERN), for the script of a page. */
-    public static function viewerPattern(): string
-    {
-        Bundled::library();
-        $pattern = defined(\W4OS\Engine\Hypergrid\Destination::class.'::VIEWER_PATTERN') ? (string) constant(\W4OS\Engine\Hypergrid\Destination::class.'::VIEWER_PATTERN') : '/SecondLife|OpenSim|Firestorm/i';
-
-        return trim((string) preg_replace('#^/(.*)/[a-z]*$#s', '$1', $pattern));
+        return fn (string $key, array $vars = []) => $this->translate('w4os.'.$key, $vars);
     }
 
     /** The class of the visitor, as the engine tells it from its user agent (Destination::client()): `viewer` or `browser`. */

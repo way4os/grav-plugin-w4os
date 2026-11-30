@@ -594,6 +594,11 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_picture', fn (?string $uuid, ?string $default = null) => $this->site()->picture($uuid, $default)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_has_picture', fn (?string $uuid) => Site::hasPicture($uuid)));
         // A teleport link that fits where it is seen, browser or viewer (Site::tpLink(), W4OS\Views\TeleportLink)
+        // The parts of the site drawn by the views, as on every site: the address of a grid to give a viewer, the visit from another
+        // grid, the steps of a newcomer (the shortcodes tp-link, hypergrid-visit, getting-started)
+        $twig->addFunction(new \Twig\TwigFunction('w4os_address', fn (string $uri, string $prefer = 'addgrid', array $only = ['addgrid', 'copy']) => \W4OS\Views\TeleportLink::address($this->site()->place($uri), $uri, $this->site()->client(), $this->site()->texts(), $prefer, array_values(array_map('strval', $only))), ['is_safe' => ['html']]));
+        $twig->addFunction(new \Twig\TwigFunction('w4os_hypergrid_visit', fn (string $title = '', string $level = 'h2') => \W4OS\Views\HypergridVisit::html($visit = $this->site()->hypergrid(), $visit === null ? [] : $this->site()->place($visit['address']), $this->site()->client(), $this->site()->texts(), $title, $level), ['is_safe' => ['html']]));
+        $twig->addFunction(new \Twig\TwigFunction('w4os_start', fn (string $title = '', string $level = 'h2', string $content = '', string $footer = '') => $this->startHtml($title, $level, $content, $footer), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_tp_link', fn (?string $destination, ?string $label = null, ?string $html = null, ?string $prefer = null, ?array $only = null) => $this->site()->tpLink((string) $destination, $label, $html, $prefer, $only), ['is_safe' => ['html']]));
         // A picture of the grid that never shows broken: its picture, else for a person the engine's silhouette, faint (Site::pictureTag());
         // a size of 0, the one its class gives
@@ -2011,6 +2016,26 @@ class W4osPlugin extends Plugin
         $avatar === null
             ? $page->modifyHeader('http_response_code', Site::profileStatus($error))
             : $page->title((string) $avatar['name']);
+    }
+
+    /**
+     * The steps of a newcomer drawn by the views (StartSteps), from the avatar signed in (logged in-world once when it has a last
+     * visit, unknown when the engine does not say) and the pages of the site; the site's texts above and under them (HTML).
+     */
+    private function startHtml(string $title, string $level, string $content, string $footer): string
+    {
+        $site = $this->site();
+        $avatar = self::current() ?? [];
+        $uri = $site->loginUri();
+        $routes = $site->routes();
+
+        return \W4OS\Views\StartSteps::html(\W4OS\Views\StartSteps::of($avatar !== [], array_key_exists('lastSeen', $avatar) ? $avatar['lastSeen'] !== null : null, $site->registrationOpen()), [
+            'avatar' => $avatar === [] ? null : (string) ($avatar['name'] ?? ''), 'profile' => $site->profilePage(),
+            // The pages of the site in the language of the page (its links, as every link of the site)
+            'register' => isset($routes['register']) ? (string) $site->links()->build($routes['register']) : null, 'signIn' => (string) $site->links()->build($site->signInRoute()),
+            'uri' => $uri, 'place' => $site->place($uri), 'addGrid' => $site->addGrid()['hop'] ?? null, 'client' => $site->client(),
+            'title' => $title, 'level' => $level, 'content' => $content, 'footer' => $footer,
+        ], $site->texts());
     }
 
     /** A picture of the grid that never shows broken: its picture, else for a person the engine's silhouette, faint (Site::pictureTag()). */

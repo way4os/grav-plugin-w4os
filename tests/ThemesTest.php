@@ -18,6 +18,7 @@ function themeless_twig(bool $viewer = true): Environment
     $twig->addFunction(new TwigFunction('w4os_is_viewer', fn () => $viewer));
     $twig->addFunction(new TwigFunction('w4os_layer', fn () => $viewer ? 'viewer' : 'web'));
     $twig->addFunction(link_function());
+    array_map($twig->addFunction(...), parts_functions());
     $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
     $twig->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn ($value) => $value));
     $twig->addFilter(new TwigFilter('t', fn ($key) => "[$key]"));
@@ -311,6 +312,7 @@ describe('the home page of a grid', function () {
         $loader = new FilesystemLoader(dirname(__DIR__).'/templates');
         $loader->addPath(dirname(__DIR__).'/templates', 'w4os');
         $twig = new Environment(new Twig\Loader\ChainLoader([new Twig\Loader\ArrayLoader(['w4os/home.html.twig' => "{% extends '@w4os/w4os/home.html.twig' %}{% set start_title = 'Try it' %}{% block w4os_home_grid_extra %}<p>Support</p>{% endblock %}{% block w4os_home_news_before %}<p>Before</p>{% endblock %}{% block w4os_home_news_extra %}<p>Extra</p>{% endblock %}"]), $loader]));
+        array_map($twig->addFunction(...), parts_functions());
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
         $twig->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn ($value) => $value));
         $twig->addFilter(new TwigFilter('t', fn ($key) => "[$key]"));
@@ -334,6 +336,7 @@ describe('the home page of a grid', function () {
         $theme = "{% extends '@w4os/w4os/home.html.twig' %}{% block w4os_home_grid %}{{ block('w4os_home_grid_info') }}{% endblock %}{% block w4os_home_news_before %}{{ block('w4os_home_motd') }}{{ block('w4os_home_connect') }}{% endblock %}";
         $twig = new Environment(new Twig\Loader\ChainLoader([new Twig\Loader\ArrayLoader(['w4os/home.html.twig' => $theme]), $loader]));
         $twig->addFunction(new TwigFunction('w4os_block', fn (string $name) => "<section class=\"block block-$name\"></section>", ['is_safe' => ['html']]));
+        array_map($twig->addFunction(...), parts_functions());
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
         $twig->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn ($value) => $value));
         $twig->addFilter(new TwigFilter('t', fn ($key) => "[$key]"));
@@ -350,6 +353,7 @@ describe('the home page of a grid', function () {
         // The message of the day first, as w4os.org has it
         $first = new Environment(new Twig\Loader\ChainLoader([new Twig\Loader\ArrayLoader(['w4os/home.html.twig' => "{% extends '@w4os/w4os/home.html.twig' %}{% block w4os_home_grid %}{{ block('w4os_home_motd') }}{{ block('w4os_home_grid_info') }}{{ block('w4os_home_connect') }}{% endblock %}"]), $loader]));
         $first->addFunction(new TwigFunction('w4os_block', fn (string $name) => "<section class=\"block block-$name\"></section>", ['is_safe' => ['html']]));
+        array_map($first->addFunction(...), parts_functions());
         $first->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
         $first->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn ($value) => $value));
         $first->addFilter(new TwigFilter('t', fn ($key) => "[$key]"));
