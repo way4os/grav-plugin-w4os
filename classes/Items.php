@@ -350,9 +350,15 @@ final class Items
             $name = (string) $field['name'];
             $ways = array_map(fn ($key) => 'w4os.'.$key, (array) ($field['ways'] ?? []));
             $parts = [$name.'.way' => ['type' => 'radio', 'label' => false, 'options' => $ways, 'wrapper_classes' => 'form-check form-check-inline']];
-            isset($ways['page']) && $parts[$name.'.page'] = ['type' => 'select', 'label' => false, 'options' => ['' => ''], 'outerclasses' => 'w4os-way w4os-way-page'];
-            isset($ways['helpers']) && $parts[$name.'.path'] = ['type' => 'w4os_path', 'label' => false, 'base' => '', 'placeholder' => (string) ($field['helpersPath'] ?? ''), 'outerclasses' => 'w4os-way w4os-way-helpers'];
-            isset($ways['url']) && $parts[$name.'.url'] = ['type' => 'url', 'label' => false, 'outerclasses' => 'w4os-way w4os-way-url'];
+            // The input of each way, in the order the engine offers the ways (the helpers first)
+            $inputs = [
+                'helpers' => [$name.'.path', ['type' => 'w4os_path', 'label' => false, 'base' => '', 'placeholder' => (string) ($field['helpersPath'] ?? ''), 'outerclasses' => 'w4os-way w4os-way-helpers']],
+                'page' => [$name.'.page', ['type' => 'select', 'label' => false, 'options' => ['' => ''], 'outerclasses' => 'w4os-way w4os-way-page']],
+                'url' => [$name.'.url', ['type' => 'url', 'label' => false, 'outerclasses' => 'w4os-way w4os-way-url']],
+            ];
+            foreach (array_keys($ways) as $way) {
+                isset($inputs[$way]) && $parts[$inputs[$way][0]] = $inputs[$way][1];
+            }
 
             return ['type' => 'fieldset', 'id' => 'w4os-field-'.$name, 'label' => 'w4os.'.$field['label'], 'classes' => 'w4os-web-address', 'fields' => $parts] + $words;
         }

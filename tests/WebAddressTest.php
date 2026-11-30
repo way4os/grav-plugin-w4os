@@ -26,7 +26,8 @@ describe('the address of a page of the grid for people', function () {
         $parts = $field['fields'];
 
         expect($field)->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_profile_page', 'classes' => 'w4os-web-address'])
-            ->and(array_keys($parts))->toBe(['webProfileUrl.way', 'webProfileUrl.page', 'webProfileUrl.path', 'webProfileUrl.url'])
+            // The input of each way in the order the engine offers the ways: the helpers first
+            ->and(array_keys($parts))->toBe(['webProfileUrl.way', 'webProfileUrl.path', 'webProfileUrl.page', 'webProfileUrl.url'])
             ->and($parts['webProfileUrl.way'])->toMatchArray(['type' => 'radio', 'options' => ['helpers' => 'w4os.web_address_helpers', 'page' => 'w4os.web_address_page', 'url' => 'w4os.web_address_url']])
             // Each way its input, shown when its way is chosen
             ->and($parts['webProfileUrl.page'])->toMatchArray(['type' => 'select', 'options' => ['' => ''] + $pages, 'outerclasses' => 'w4os-way w4os-way-page'])
