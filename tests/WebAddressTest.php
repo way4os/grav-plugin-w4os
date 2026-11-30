@@ -117,6 +117,12 @@ describe('the grid info', function () {
     });
 });
 
+describe('the chooser of a page', function () {
+    test('being typed in, shows the text typed alone: the page chosen hidden while its list is open (Tom Select\'s own state)', function () {
+        expect((string) file_get_contents(dirname(__DIR__).'/css/admin.css'))->toContain('.w4os-admin .ts-wrapper.single.dropdown-active .ts-control .item { display: none; }');
+    });
+});
+
 describe('the splash page of the grid', function () {
     test('has its page of settings under the services of the admin, as the engine places it, with the address of the page as the grid info has it and the blocks of the helpers', function () {
         $routes = Site::adminRoutes(['admin' => '/w4os'], []);
