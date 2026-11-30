@@ -229,10 +229,10 @@ describe('the pages of the lists', function () {
 });
 
 describe('the time of an event in a list', function () {
-    test('told again by the browser in the same short style: the day, the short month, 24 hours, its year only when not this one', function () {
+    test('told again by the browser in the same short style: the day, the short month, 24 hours, never its year', function () {
         $js = (string) file_get_contents(dirname(__DIR__).'/js/dates.js');
 
         expect($js)->toContain("short: { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }")
-            ->and($js)->toContain("style === 'short' && date.getFullYear() !== new Date().getFullYear()");
+            ->and($js)->not->toContain('getFullYear');
     });
 });

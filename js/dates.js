@@ -17,10 +17,9 @@
         long: { dateStyle: 'medium', timeStyle: 'short' },
         full: { dateStyle: 'long', timeStyle: 'short' },
         month: { year: 'numeric', month: 'long' },
-        // The time of an event: the day, the short month, the time on 24 hours; its year only when it is not this one (styleOf())
+        // The time of an event: the day, the short month, the time on 24 hours, never its year (a list of what is near)
         short: { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
     };
-    const styleOf = (style, date) => style === 'short' && date.getFullYear() !== new Date().getFullYear() ? { ...STYLES.short, year: 'numeric' } : STYLES[style] || STYLES.list;
     // The tip: the long date, its time and its zone
     const TIP = { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
     const say = (date, options) => {
@@ -45,7 +44,7 @@
         }
         const style = time.dataset.w4osTime;
         const own = time.hasAttribute('data-w4os-zoned') && style !== 'date' ? ' ' + named(date) : '';
-        time.hasAttribute('data-w4os-relative') || (time.textContent = (say(date, styleOf(style, date)) + own).trim());
+        time.hasAttribute('data-w4os-relative') || (time.textContent = (say(date, STYLES[style] || STYLES.list) + own).trim());
         time.title = say(date, TIP);
     });
     root.querySelectorAll('[data-w4os-zone]').forEach((element) => {
