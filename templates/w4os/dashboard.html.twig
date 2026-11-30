@@ -49,8 +49,13 @@
             {% if card.kind == 'block' %}
                 <div class="card-body w4os-dashboard-block">{{ w4os_block(card.block, card.args|merge({title: ''})) }}</div>
             {% elseif card.kind == 'count' %}
-                {# How many of all: online of the known ones, more to come beside it later #}
-                <div class="card-body"><div class="h1 mb-0">{{ card.total is null ? '—' : card.part ~ '/' ~ card.total }}</div>
+                {# How many of all: online of the known ones, as n/n; in words (the card's text) as its tip, and for who cannot see it #}
+                {% if card.total is null %}
+                <div class="card-body"><div class="h1 mb-0">—</div>
+                {% else %}
+                {% set said = card.text ? card.text|t(card.part, card.total) : '' %}
+                <div class="card-body"><div class="h1 mb-0"{% if said %} title="{{ said|e('html_attr') }}"{% endif %}><span aria-hidden="true">{{ card.part ~ '/' ~ card.total }}</span>{% if said %}<span class="visually-hidden">{{ said }}</span>{% endif %}</div>
+                {% endif %}
                 {% if card.error %}<div class="text-danger small mt-1">{{ card.error|w4os_notice }}</div>{% endif %}</div>
             {% elseif card.kind == 'counts' %}
                 <div class="list-group list-group-flush">

@@ -43,10 +43,11 @@ describe('the dashboard', function () {
     });
 
     test('says how many of a list are online of all it knows as n/n, its link to the list apart in its footer', function () use ($api, $render) {
-        $html = $render([['kind' => 'count', 'page' => 'regions', 'title' => 'w4os.regions_title', 'list' => $api->listOf('regions'), 'part' => 5, 'total' => 7, 'url' => '/regions', 'partUrl' => '/regions?status=online', 'error' => null]]);
+        $html = $render([['kind' => 'count', 'page' => 'regions', 'title' => 'w4os.regions_title', 'list' => $api->listOf('regions'), 'part' => 5, 'total' => 7, 'url' => '/regions', 'partUrl' => '/regions?status=online', 'text' => 'w4os.regions_online', 'error' => null]]);
 
-        expect($html)->toContain('[w4os.regions_title]', '>5/7<', '<div class="card-footer text-end"><a class="w4os-more" href="/regions">[w4os.see_all]</a></div>')
-            ->and($html)->not->toContain('regions_online');
+        // n/n, and in words what it is (the card's text) for who cannot see it, and as its tip, as w4os-wp does
+        expect($html)->toContain('[w4os.regions_title]', '<span aria-hidden="true">5/7</span>', '<span class="visually-hidden">[w4os.regions_online:5|7]</span>', 'title="&#x5B;w4os.regions_online&#x3A;5&#x7C;7&#x5D;"',
+            '<div class="card-footer text-end"><a class="w4os-more" href="/regions">[w4os.see_all]</a></div>');
     });
 
     test('puts the counts of a list in one card, its total first, each by the plain name of what it counts, leading to the list so filtered', function () use ($api, $render) {
