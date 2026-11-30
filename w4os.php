@@ -866,10 +866,42 @@ class W4osPlugin extends Plugin
         $page === $this->splash && $page->setRawContent($this->grav['twig']->processTemplate('w4os/home.html.twig', ['content' => (string) $page->getRawContent()]));
     }
 
-    /** The account form shows what the engine has of the avatar signed in, the form of a manager the avatar it changes. */
+    /**
+     * The fields of the forms of the plugin (formFields()); the form of an item and the one of an avatar a manager changes keep the
+     * page the visitor came from, for where they go once saved (keepBack()).
+     */
     public function onFormInitialized(Event $event): void
     {
         $form = $event['form'];
+        $this->formFields($form);
+        in_array($form->getName(), ['w4os-edit', 'w4os-item'], true) && $this->keepBack($form);
+    }
+
+    /**
+     * The page a visitor came from, kept by the form (its hidden field `back`): the one it posts back, else the one their browser
+     * gives (Site::cameFrom()).
+     */
+    private function keepBack($form): void
+    {
+        $form->setFields((array) $form->get('fields') + ['back' => ['type' => 'hidden', 'name' => 'back']]);
+        $posted = Site::localPath((string) $this->grav['uri']->post('data.back'));
+        $form->setData('back', $posted !== '' ? $posted : Site::cameFrom($_SERVER['HTTP_REFERER'] ?? null, (string) $this->grav['uri']->rootUrl(true), (string) ($this->grav['language']->getActive() ?: ''), (string) $this->grav['uri']->path()));
+    }
+
+    /**
+     * Where a form of an item goes once saved, as the engine says for its type (x-list pages.edit.after: Site::afterSave()), the
+     * page the visitor came from as the form posts it back.
+     */
+    private function savedTo(string $type, string $list, string $item): string
+    {
+        $after = (string) ($this->site()->openApi()->listOf($type)['pages']['edit']['after'] ?? '');
+
+        return Site::afterSave($after, Site::localPath((string) $this->grav['uri']->post('data.back')), $list, $item, $this->site()->profilePage());
+    }
+
+    /** The account form shows what the engine has of the avatar signed in, the form of a manager the avatar it changes. */
+    private function formFields($form): void
+    {
         if ($form->getName() === 'w4os-item') {
             $this->itemForm($form);
 
@@ -1023,11 +1055,12 @@ class W4osPlugin extends Plugin
                 case 'edit':
                     $this->site()->can('avatars') || throw new FormError('w4os.error_forbidden');
                     $edited = $this->edited() ?? throw new FormError('w4os.error_not_found');
+                    $data = array_diff_key($data, ['back' => 1]);
                     // Never what the visitor's level may not change, whatever is posted
                     $described = $site->openApi()->itemOf('avatars');
                     $forms->edit($edited, $described === null ? $data : array_diff_key($data, array_flip(\W4OS\Views\FormView::locked($described, ['manager'], $site->level()))));
                     $site->forgetProfile((string) $edited['name']);
-                    $this->done('w4os.manage_saved', $routes['manage'], [(string) $edited['name']]);
+                    $this->done('w4os.manage_saved', $this->savedTo('avatars', $routes['manage'], $routes['edit'].'?'.http_build_query(['avatar' => (string) $edited['uuid']])), [(string) $edited['name']]);
                     // no break
                 case 'create':
                     // A new avatar a manager makes: what the form was given, active at once; its page next
@@ -1125,15 +1158,16 @@ class W4osPlugin extends Plugin
                 case 'item':
                     $page = $this->item();
                     $page['item'] === null && throw new FormError('w4os.error_not_found');
-                    $changes = $page['view']->changes((array) ($this->grav['uri']->post('data') ?? []));
+                    $changes = $page['view']->changes(array_diff_key((array) ($this->grav['uri']->post('data') ?? []), ['back' => 1]));
                     $id = \W4OS\Views\Rows::id($page['item']);
                     try {
                         $saved = $changes === [] ? [] : $site->engine()->call('PATCH', '/'.rawurlencode($page['type']).'/'.rawurlencode($id), ['type' => $page['type'], 'id' => $id, 'attributes' => $changes], [], ! empty($page['form']['scoped']));
                     } catch (EngineException $e) {
                         throw $forms->error($e);
                     }
-                    // Saved: the page of the item, as it is now, with what is left to do (the engine's reminders)
-                    $this->done('w4os.manage_saved', $this->grav['page']->route().'?'.http_build_query(['id' => $id]), [(string) ($page['item']['name'] ?? '')], (array) ($saved['meta']['reminders'] ?? []));
+                    // Saved: where the engine says (back where one came from), with what is left to do (the engine's reminders)
+                    $here = $this->grav['page']->route().'?'.http_build_query(['id' => $id]);
+                    $this->done('w4os.manage_saved', $this->savedTo($page['type'], $page['list'] !== null ? $routes[$page['list']] ?? $here : $here, $here), [(string) ($page['item']['name'] ?? '')], (array) ($saved['meta']['reminders'] ?? []));
             }
         } catch (FormError $e) {
             $this->grav->fireEvent('onFormValidationError', new Event(['form' => $form, 'message' => $this->errorText($e, (string) $event['params'])]));

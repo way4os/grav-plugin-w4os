@@ -2263,6 +2263,48 @@ final class Site
     }
 
     /**
+     * Where a page goes once its item is saved, as the engine says it (x-list pages.edit.after): `back` where one came from (the
+     * list with its filters, the list when that is not known), `profile` the profile, `stay` the page of the item, else the list.
+     */
+    public static function afterSave(string $after, string $back, string $list, string $item, string $profile): string
+    {
+        return match ($after) {
+            'back' => $back !== '' ? $back : $list,
+            'profile' => $profile,
+            'stay' => $item,
+            default => $list,
+        };
+    }
+
+    /**
+     * The page of this site a visitor came from (the address their browser gives: its referer), as a route with its query: the
+     * address of the site and the language left out; empty for another site, the page itself or none.
+     *
+     * @param string $root the address of the site (rootUrl(true))
+     * @param string $language the language of the page, empty for none
+     * @param string $here the route of the page itself
+     */
+    public static function cameFrom(?string $referer, string $root, string $language, string $here): string
+    {
+        $root = rtrim($root, '/');
+        $referer = (string) $referer;
+        if ($root === '' || ($referer !== $root && ! str_starts_with($referer, "$root/") && ! str_starts_with($referer, "$root?"))) {
+            return '';
+        }
+        $rest = '/'.ltrim(substr($referer, strlen($root)), '/');
+        $language === '' || ! preg_match('#^/'.preg_quote($language, '#').'(?=[/?]|$)#', $rest) || $rest = '/'.ltrim(substr($rest, strlen($language) + 1), '/');
+        $rest = str_starts_with($rest, '/?') || $rest === '/' ? $rest : rtrim((string) parse_url($rest, PHP_URL_PATH), '/').(($query = parse_url($rest, PHP_URL_QUERY)) ? "?$query" : '');
+
+        return rtrim((string) parse_url($rest, PHP_URL_PATH), '/') === rtrim($here, '/') ? '' : self::localPath($rest);
+    }
+
+    /** A route of this site with its query, as a form posts it back; empty for anything else (another site, a scheme). */
+    public static function localPath(string $path): string
+    {
+        return str_starts_with($path, '/') && ! str_starts_with($path, '//') && ! str_contains($path, '\\') && parse_url($path, PHP_URL_SCHEME) === null ? $path : '';
+    }
+
+    /**
      * Where an avatar lands once signed in: back on the page of the plugin that sent it to sign in, or on the protected page of the
      * site that showed the sign-in form itself (the one the Login plugin kept); from the sign-in page, its own profile, whatever
      * page the Login plugin kept on the way (its after_login route, the last page seen).
