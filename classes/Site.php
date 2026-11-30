@@ -3789,8 +3789,15 @@ final class Site
         $e = fn (string $text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $ask = isset($action['ask']) ? $translate('w4os.'.$action['ask']) : '';
 
+        // The ways it offers, its default chosen (when the avatars have left), to choose with the button
+        $ways = '';
+        foreach (array_values(array_filter((array) ($action['choices'] ?? []), 'is_array')) as $way) {
+            $ways .= '<label class="form-check"><input class="form-check-input" type="radio" name="w4os_choice" value="'.$e((string) ($way['name'] ?? '')).'"'.(empty($way['default']) ? '' : ' checked').'>'
+                .'<span class="form-check-label">'.$e($translate('w4os.'.($way['label'] ?? ''))).'</span></label>';
+        }
+
         return '<form method="post" class="w4os-notice-action mt-2"><input type="hidden" name="w4os_notice" value="'.$e((string) $notice['code']).'">'
-            .'<input type="hidden" name="nonce" value="'.$e($nonce).'">'
+            .'<input type="hidden" name="nonce" value="'.$e($nonce).'">'.($ways === '' ? '' : '<div class="w4os-choices mb-2">'.$ways.'</div>')
             .'<button type="submit" class="btn btn-sm btn-warning"'.($ask === '' ? '' : ' data-w4os-ask="'.$e($ask).'" onclick="return confirm(this.dataset.w4osAsk)"').'>'
             .$e($translate('w4os.'.($action['label'] ?? 'action_restart'))).'</button></form>';
     }

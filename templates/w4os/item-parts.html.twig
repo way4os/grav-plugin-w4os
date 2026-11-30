@@ -34,7 +34,7 @@
                                     <input type="hidden" name="id" value="{{ view.id|e('html_attr') }}">
                                     {% for action in view.actions %}
                                         {% if action.danger and loop.index0 > 0 and not view.actions[loop.index0 - 1].danger %}<div class="dropdown-divider"></div>{% endif %}
-                                        {% if action.danger %}<button class="dropdown-item text-danger" name="action" value="{{ action.name|e('html_attr') }}" data-w4os-ask="{{ ('w4os.' ~ action.ask)|t|e('html_attr') }}" onclick="return confirm(this.dataset.w4osAsk)">{{ ('w4os.' ~ action.label)|t }}</button>{% else %}<button class="dropdown-item" name="action" value="{{ action.name|e('html_attr') }}">{{ ('w4os.' ~ action.label)|t }}</button>{% endif %}
+                                        {% if action.danger %}{% for way in action.choices ?: [null] %}<button class="dropdown-item text-danger" name="action" value="{{ (action.name ~ (way ? ':' ~ way.name : ''))|e('html_attr') }}" data-w4os-ask="{{ ('w4os.' ~ action.ask)|t|e('html_attr') }}" onclick="return confirm(this.dataset.w4osAsk)">{{ ('w4os.' ~ action.label)|t }}{% if way %}: {{ ('w4os.' ~ way.label)|t }}{% endif %}</button>{% endfor %}{% else %}<button class="dropdown-item" name="action" value="{{ action.name|e('html_attr') }}">{{ ('w4os.' ~ action.label)|t }}</button>{% endif %}
                                     {% endfor %}
                                 </form>
                             </div>

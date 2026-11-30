@@ -51,7 +51,8 @@
                 {% if asked %}
                     {% if others or safe %}<div class="dropdown-divider"></div>{% endif %}
                     {# Confirmed before it is sent, in the words of the engine (`ask`, a key of its catalog) #}
-                    {% for action in asked %}<button name="action" value="{{ action.name|e('html_attr') }}" data-w4os-ask="{{ ('w4os.' ~ action.ask)|t|e('html_attr') }}" onclick="return confirm(this.dataset.w4osAsk)" class="dropdown-item text-danger">{{ ('w4os.' ~ action.label)|t }}</button>{% endfor %}
+                    {# One entry for each way it offers (`choices`: when the avatars have left, at once), its name after the one of the way #}
+                    {% for action in asked %}{% for way in action.choices ?: [null] %}<button name="action" value="{{ (action.name ~ (way ? ':' ~ way.name : ''))|e('html_attr') }}" data-w4os-ask="{{ ('w4os.' ~ action.ask)|t|e('html_attr') }}" onclick="return confirm(this.dataset.w4osAsk)" class="dropdown-item text-danger">{{ ('w4os.' ~ action.label)|t }}{% if way %}: {{ ('w4os.' ~ way.label)|t }}{% endif %}</button>{% endfor %}{% endfor %}
                 {% endif %}
             </form>
             {% endif %}

@@ -56,10 +56,21 @@ describe('a notice of a restart', function () {
             ->and(Site::noticeButton(array_diff_key($notice, ['action' => 1]), 250, 'n0nce', $translate))->toBe('');
     });
 
+    test('of simulators offers its ways with its button, when the avatars have left chosen first; the one posted done', function () use ($notice, $translate) {
+        $choices = [['name' => 'wait', 'label' => 'restart_choice_wait', 'attributes' => ['now' => false], 'default' => true], ['name' => 'now', 'label' => 'restart_choice_now', 'attributes' => ['now' => true]]];
+        $html = Site::noticeButton(['code' => 'restart-simulator', 'action' => ['choices' => $choices, 'ask' => 'ask_restart_instance'] + $notice['action']] + $notice, 250, 'n0nce', $translate);
+
+        expect($html)->toContain('<input class="form-check-input" type="radio" name="w4os_choice" value="wait" checked>', '[w4os.restart_choice_wait]', 'name="w4os_choice" value="now">', '[w4os.restart_choice_now]')
+            ->and(strpos($html, 'w4os_choice'))->toBeLessThan(strpos($html, '<button'))
+            ->and(Site::noticeButton($notice, 250, 'n0nce', $translate))->not->toContain('w4os_choice')
+            ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("Notice::request(\$action, isset(\$post['w4os_choice'])", 'ActionView::chosen($action, $way)')
+            ->and((string) file_get_contents(dirname(__DIR__).'/templates/w4os/list-cells.html.twig'))->toContain("{% for way in action.choices ?: [null] %}");
+    });
+
     test('is done on any page of the admin, by the operation the engine gives it now, never one posted', function () {
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
-        expect($plugin)->toContain("isset(\$_POST['w4os_notice'])", '\\W4OS\\Views\\Notice::request($action)', "Utils::verifyNonce((string) (\$post['nonce'] ?? ''), 'w4os-notice')");
+        expect($plugin)->toContain("isset(\$_POST['w4os_notice'])", '\\W4OS\\Views\\Notice::request($action, ', "Utils::verifyNonce((string) (\$post['nonce'] ?? ''), 'w4os-notice')");
     });
 });
 

@@ -145,7 +145,7 @@ describe('templates', function () {
             ->and($cell)->toContain('value="disable"', 'value="stop" data-w4os-ask="&#x5B;w4os.ask_stop_instance&#x5D;"')
             ->and($cell)->not->toContain('fa-files', 'fa-database', 'fa-pause', 'value="start"', 'value="enable"')
             // The row's menu keeps the other actions only
-            ->and($menu)->toContain('value="restart"')
+            ->and($menu)->toContain('value="restart&#x3A;wait"', 'value="restart&#x3A;now"')
             ->and($menu)->not->toContain('value="stop"', 'value="disable"');
     });
     test('an indicator shows the icon of its state when the state has one, its own else', function () {

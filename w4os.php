@@ -250,7 +250,8 @@ class W4osPlugin extends Plugin
             $action = $notices[$code]['action'] ?? $kept[$code] ?? null;
             unset($kept[$code]);
             $this->grav['session']->w4os_reminders = $kept;
-            $request = is_array($action) && \W4OS\Views\Notice::allows($action, $site->level()) ? \W4OS\Views\Notice::request($action) : null;
+            // The way chosen among the ones it offers, its default otherwise
+            $request = is_array($action) && \W4OS\Views\Notice::allows($action, $site->level()) ? \W4OS\Views\Notice::request($action, isset($post['w4os_choice']) ? (string) $post['w4os_choice'] : null) : null;
             $request === null && throw new FormError('w4os.error_invalid_request');
             $site->engine()->call($request['method'], $request['path'], $request['data'], [], false);
             $this->done('w4os.'.\W4OS\Views\Done::key('restart'), $this->grav['uri']->path(), [(string) $action['name']]);
@@ -1560,13 +1561,14 @@ class W4osPlugin extends Plugin
         $type = (string) ($options['type'] ?? '');
         // The engine's description of the list, or of the item (the same actions)
         $described = $item ? $this->site()->openApi()->itemOf($type) : $this->site()->openApi()->listOf($type);
-        $name = (string) ($post['action'] ?? '');
+        // The action, and the way chosen among the ones it offers (restart:now)
+        [$name, $way] = explode(':', (string) ($post['action'] ?? ''), 2) + [1 => null];
         try {
             $row = $described === null ? [] : $this->site()->engine()->item($type, (string) ($post['id'] ?? ''), ! empty($described['scoped']));
             $action = array_column($described === null ? [] : \W4OS\Views\Rows::actions($described, $row, $this->site()->avatar()['uuid'] ?? null, $this->site()->level()), null, 'name')[$name] ?? null;
             $action === null && throw new FormError('w4os.error_invalid_request');
             // The page of the site that takes the token of a mail the action sends (`link`)
-            [$method, $path, $data, $scoped] = \W4OS\Views\Rows::request($action, $row, isset($action['link']) ? $this->site()->forms()->tokenAttributes((string) $action['link']) : []);
+            [$method, $path, $data, $scoped] = \W4OS\Views\Rows::request($action, $row, (isset($action['link']) ? $this->site()->forms()->tokenAttributes((string) $action['link']) : []) + \W4OS\Views\ActionView::chosen($action, $way));
             $this->site()->engine()->call($method, $path, $data, [], $scoped);
             $type === 'avatars' && $this->site()->forgetProfile((string) ($row['name'] ?? ''));
             $query = $item
