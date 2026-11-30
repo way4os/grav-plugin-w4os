@@ -21,7 +21,7 @@ describe('a picture of the grid', function () {
     });
 
     test('is the one tag of the pictures of the lists and the pages of the items, no bare img of a picture of the grid', function () {
-        foreach (['w4os/item-parts', 'forms/fields/w4os_identity/w4os_identity', 'forms/fields/w4os_photo/w4os_photo'] as $template) {
+        foreach (['w4os/item-parts'] as $template) {
             $twig = (string) file_get_contents(dirname(__DIR__)."/templates/$template.html.twig");
             expect($twig)->toContain('w4os_picture_tag(')->not->toContain('src="{{ w4os_picture(');
         }

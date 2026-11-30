@@ -11,5 +11,5 @@
     {% if w4os_start_steps()|filter(item => item.state != 'done')|length > 0 %}
         {% include 'w4os/getting-started.html.twig' %}
     {% endif %}
-    {% include 'forms/form.html.twig' with { form: forms('w4os-profile') } %}
+    {% include 'forms/form.html.twig' with { form: forms('w4os-item') } %}
 {% endif %}

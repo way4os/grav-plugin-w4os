@@ -14,11 +14,7 @@ use W4OS\Views\AccountForm;
  */
 final class Forms
 {
-    /** The profile fields an avatar edits on the site. */
-    public const PROFILE = ['about', 'wants', 'skills', 'languages', 'firstLife', 'profileUrl'];
 
-    /** The check boxes of a profile: lists of the names of their flags (the engine's Avatar::WANTS and Avatar::SKILLS). */
-    public const PROFILE_LISTS = ['wantsList', 'skillsList'];
 
     /**
      * @param array<string,mixed> $config the settings of the plugin
@@ -104,74 +100,6 @@ final class Forms
     }
 
     /**
-     * The names of the boxes checked, sorted: none for nothing (the boxes of a form are posted only when checked).
-     *
-     * @return list<string>
-     */
-    public static function checked(mixed $list): array
-    {
-        return \W4OS\Views\FormView::checked($list);
-    }
-
-    /**
-     * The email and the profile of the avatar signed in: what changed only. A new email changes once the avatar clicks the link
-     * mailed to it.
-     *
-     * @param array<string,mixed> $current the avatar as the engine has it
-     * @param bool $confirm whether a new email waits for its confirmation (the avatar's own form), else it changes at once (a manager)
-     * @param array<string,mixed> $extra more to change in the same call (the role a manager gives)
-     * @return array{avatar: array<string,mixed>, email: ?string, link: ?string} the avatar, the new email waiting for its
-     *     confirmation, its link when it was not mailed (test site)
-     */
-    public function profile(array $current, array $data, bool $confirm = true, array $extra = []): array
-    {
-        $attributes = $extra;
-        // The languages as the viewer keeps them: "Français, English"
-        isset($data['languages']) && ($data['languages'] = implode(', ', array_filter(array_map('trim', preg_split('/[,;]/u', (string) $data['languages']) ?: []))));
-        foreach (self::PROFILE as $key) {
-            if (array_key_exists($key, $data) && trim((string) $data[$key]) !== trim((string) ($current[$key] ?? ''))) {
-                $attributes[$key] = trim((string) $data[$key]);
-            }
-        }
-        foreach (self::PROFILE_LISTS as $key) {
-            if (array_key_exists($key, $data) && ($list = self::checked($data[$key])) !== self::checked($current[$key] ?? [])) {
-                $attributes[$key] = $list;
-            }
-        }
-        // Shown in search (the profile is public)
-        if (array_key_exists('published', $data) && (bool) $data['published'] !== (bool) ($current['published'] ?? false)) {
-            $attributes['published'] = (bool) $data['published'];
-        }
-        $email = trim((string) ($data['email'] ?? ($current['email'] ?? '')));
-        // An avatar's own profile has an email; a manager may leave it empty or clear it (the models and the technical accounts have none)
-        $email === '' && $confirm && throw new FormError('w4os.error_required');
-        $changed = strtolower($email) !== strtolower(trim((string) ($current['email'] ?? '')));
-        if ($changed) {
-            $attributes += $confirm
-                ? ['email' => $email, 'confirmEmail' => true, 'link' => $this->tokenLink('confirm', ['change' => 1])] + ($this->sends() ? [] : ['send' => false])
-                : ['email' => $email];
-        }
-        if ($attributes === []) {
-            return ['avatar' => $current, 'email' => null, 'link' => null];
-        }
-        [$avatar, $meta] = $this->ask(fn () => $this->engine->updateAvatar((string) $current['uuid'], $attributes));
-
-        return ['avatar' => $avatar, 'email' => $changed && $confirm ? $email : null, 'link' => $meta['confirmation']['link'] ?? null];
-    }
-
-    /** A new password for the avatar signed in, once its current one is checked. */
-    public function password(array $avatar, array $data): void
-    {
-        $this->samePassword($data);
-        try {
-            $this->engine->signIn((string) $avatar['name'], (string) ($data['current'] ?? ''));
-        } catch (EngineException $e) {
-            throw $e->problemCode === 'sign-in-refused' ? new FormError('w4os.error_current_password', previous: $e) : $this->error($e);
-        }
-        $this->ask(fn () => $this->engine->updateAvatar((string) $avatar['uuid'], ['password' => (string) $data['password']]));
-    }
-
-    /**
      * What the site adds to a request of the engine that mails a link with a token: the page that takes it, and whether the
      * engine sends the mail.
      *
@@ -188,21 +116,11 @@ final class Forms
      *
      * @param array<string,scalar> $query more of the address
      */
-    private function tokenLink(string $type, array $query = []): string
+    public function tokenLink(string $type, array $query = []): string
     {
         $url = ($this->link)($type);
 
         return $url.(str_contains($url, '?') ? '&' : '?').($query === [] ? '' : http_build_query($query).'&').'token={token}';
-    }
-
-    private function samePassword(array $data): void
-    {
-        if ((string) ($data['password'] ?? '') === '') {
-            throw new FormError('w4os.error_required');
-        }
-        if ((string) $data['password'] !== (string) ($data['password_confirm'] ?? '')) {
-            throw new FormError('w4os.error_password_match');
-        }
     }
 
     /** A call to the engine, its problems as form errors. */

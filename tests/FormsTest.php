@@ -161,67 +161,9 @@ describe('sign-in and passwords', function () {
     test('a registration whose name was taken before its confirmation is told so', function () {
         expect(formError(fn () => forms([[400, problem(400, 'taken meanwhile', 'name-taken')]])->confirm('t')))->toBe('w4os.error_name_taken');
     });
-
-    test('a new password needs the current one', function () {
-        $avatar = ['uuid' => 'u1', 'name' => 'Ada Love'];
-        $forms = forms([[403, problem(403, 'wrong', 'sign-in-refused')]], $log);
-        expect(formError(fn () => $forms->password($avatar, ['current' => 'bad', 'password' => 'n', 'password_confirm' => 'n'])))->toBe('w4os.error_current_password')
-            ->and($log)->toHaveCount(1);
-
-        forms([[200, avatarDocument()], [200, avatarDocument()]], $log)->password($avatar, ['current' => 'old', 'password' => 'n', 'password_confirm' => 'n']);
-        expect($log[1]['method'])->toBe('PATCH')->and($log[1]['body']['data']['attributes'])->toBe(['password' => 'n']);
-    });
 });
 
 describe('account', function () {
-    $current = ['uuid' => 'u1', 'email' => 'ada@example.org', 'about' => 'Hi', 'languages' => ''];
-
-    test('sends what changed only', function () use ($current) {
-        $result = forms([[200, avatarDocument()]], $log)->profile($current, ['email' => 'ada@example.org', 'about' => 'Hello', 'languages' => '']);
-
-        expect($log[0]['url'])->toEndWith('/avatars/u1')
-            ->and($log[0]['body']['data']['attributes'])->toBe(['about' => 'Hello'])
-            ->and($result['email'])->toBeNull();
-    });
-
-    test('a new email waits for the link mailed to it', function () use ($current) {
-        $result = forms([[200, avatarDocument() + ['meta' => ['emailConfirmation' => 'sent']]]], $log)->profile($current, ['email' => 'new@example.org', 'about' => 'Hi']);
-
-        expect($log[0]['body']['data']['attributes'])->toBe(['email' => 'new@example.org', 'confirmEmail' => true, 'link' => 'https://site.example.org/confirm?change=1&token={token}'])
-            ->and($result['email'])->toBe('new@example.org')
-            ->and($result['link'])->toBeNull();
-    });
-
-    test('sends the check boxes as lists of names when they changed, none to clear them', function () use ($current) {
-        $current += ['wantsList' => ['meet', 'build'], 'skillsList' => ['scripting']];
-        $forms = forms([[200, avatarDocument()]], $log);
-        $forms->profile($current, ['email' => 'ada@example.org', 'wantsList' => ['build', 'meet'], 'skillsList' => []]);
-        $forms->profile($current, ['email' => 'ada@example.org', 'wantsList' => ['wantslist-build' => 'build', 'wantslist-meet' => 'meet'], 'skillsList' => ['scripting']]);
-
-        expect($log)->toHaveCount(1)
-            ->and($log[0]['body']['data']['attributes'])->toBe(['skillsList' => []]);
-    });
-
-    test('sends "show in search" when it changed', function () use ($current) {
-        $forms = forms([[200, avatarDocument()]], $log);
-        $forms->profile($current + ['published' => false], ['email' => 'ada@example.org', 'published' => true]);
-        $forms->profile($current + ['published' => true], ['email' => 'ada@example.org', 'published' => true]);
-
-        expect($log)->toHaveCount(1)->and($log[0]['body']['data']['attributes'])->toBe(['published' => true]);
-    });
-
-    test('keeps the languages as the viewer does, whatever the separators typed', function () use ($current) {
-        forms([[200, avatarDocument()]], $log)->profile($current, ['email' => 'ada@example.org', 'languages' => 'Français,English ; Deutsch,']);
-
-        expect($log[0]['body']['data']['attributes'])->toBe(['languages' => 'Français, English, Deutsch']);
-    });
-
-    test('asks nothing when nothing changed', function () use ($current) {
-        forms([], $log)->profile($current, ['email' => 'ada@example.org', 'about' => 'Hi']);
-
-        expect($log)->toBe([]);
-    });
-
     test('a request that mails a token gets the page that takes it, and mails nothing on a test site', function () {
         expect(forms([])->tokenAttributes('reset'))->toBe(['link' => 'https://site.example.org/reset?token={token}'])
             ->and(forms([], config: ['send_mail' => false])->tokenAttributes('reset'))->toBe(['link' => 'https://site.example.org/reset?token={token}', 'send' => false]);

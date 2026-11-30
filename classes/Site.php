@@ -2428,28 +2428,6 @@ final class Site
         return $title !== '' ? $title : $this->gridName();
     }
 
-    /** The languages most avatars speak, besides the ones of the site, suggested for the languages of a profile. */
-    public const USUAL_LANGUAGES = ['en', 'fr', 'de', 'es', 'it', 'nl', 'pt', 'cy', 'pl', 'sv', 'ru', 'ja', 'zh', 'ko', 'ar', 'tr'];
-
-    /**
-     * The names of the languages to suggest for a profile, each in its own language (Français, English, Deutsch): the site's
-     * first, then the usual ones.
-     *
-     * @return list<string>
-     */
-    public function languageNames(): array
-    {
-        $language = $this->grav['language'];
-        $names = [];
-        foreach (array_unique([...array_map('strval', (array) $language->getLanguages()), ...self::USUAL_LANGUAGES]) as $code) {
-            $locale = str_replace('-', '_', $code);
-            $name = class_exists(\Locale::class) ? \Locale::getDisplayLanguage($locale, $locale) : '';
-            $name = $name !== '' && $name !== $code ? $name : (string) \Grav\Common\Language\LanguageCodes::getNativeName($code);
-            $name !== '' && $names[] = mb_strtoupper(mb_substr($name, 0, 1)).mb_substr($name, 1);
-        }
-
-        return array_values(array_unique($names));
-    }
 
     /**
      * The icons of Tabler of the pages of the admin, by their type: the pages of the engine's admin (ADMIN_PLACES), then the
@@ -2731,7 +2709,7 @@ final class Site
     }
 
     /** The settings of the site the engine names (the form `site` of its contract), by the setting of the plugin that holds each. */
-    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'sendMail' => 'send_mail', 'loginPage' => 'login_page'];
+    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'confirmEmail' => 'register.confirm_email', 'sendMail' => 'send_mail', 'loginPage' => 'login_page'];
 
     /** The parts of its database, by the setting of the plugin that holds each; its password is kept apart (a secret). */
     public const SITE_DATABASE = ['host' => 'bundled.database.host', 'port' => 'bundled.database.port', 'database' => 'bundled.database.name', 'user' => 'bundled.database.user'];
@@ -2762,7 +2740,7 @@ final class Site
         }
         $database = array_filter(array_map($get, self::SITE_DATABASE), fn ($value) => $value !== null);
         $database === [] || $values['database'] = $database;
-        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'sendMail', 'loginPage'] as $name) {
+        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'confirmEmail', 'sendMail', 'loginPage'] as $name) {
             ($value = $get(self::SITE_SETTINGS[$name])) === null || $values[$name] = $value;
         }
 

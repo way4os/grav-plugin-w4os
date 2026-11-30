@@ -408,6 +408,8 @@ w4os:
   site_admin_level_help: 'Avatars from this level manage the grid and this site.'
   site_send_mail: Emails
   site_send_mail_help: 'Send confirmation and password reset emails'
+  site_confirm_email: 'Confirm the email'
+  site_confirm_email_help: 'A new avatar, and a new email of an avatar, wait until the link mailed to it is clicked'
   health_group_grid_info: 'Grid info'
   health_group_pages: Pages
   health_group_php: PHP

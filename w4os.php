@@ -529,7 +529,6 @@ class W4osPlugin extends Plugin
         // The classes of the icon of the theme for an icon of the engine (setting icons)
         $twig->addFunction(new \Twig\TwigFunction('w4os_icon', fn (string $icon) => (string) ($this->config->get('plugins.w4os.icons.'.$icon) ?? '')));
         $twig->addFunction(new \Twig\TwigFunction('w4os_can', fn (string $type, string $what = 'change') => $this->site()->can($type, $what)));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_language_names', fn () => $this->site()->languageNames()));
         $twig->addFunction(new \Twig\TwigFunction('w4os_is_viewer', fn () => $this->site()->isViewer()));
         // The layer of the styles of the client: web (a browser) or viewer (Site::layer())
         $twig->addFunction(new \Twig\TwigFunction('w4os_layer', fn () => Site::layer($this->site()->client())));
@@ -563,14 +562,11 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_create', fn (string $type) => $this->site()->createLink($type)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_shortcodes', fn () => Site::shortcodeList($this->site()->openApi()->shortcodesOf())));
         $twig->addFunction(new \Twig\TwigFunction('w4os_creation', fn () => $this->creation()));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_edited', fn () => $this->edited()));
         $twig->addFunction(new \Twig\TwigFunction('w4os_profile_page', fn (?string $name = null) => $this->site()->profilePage($name)));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_avatar_name', fn (?string $uuid) => $this->avatarName($uuid)));
         $twig->addFilter(new \Twig\TwigFilter('w4os_date', fn (int|string|null $value, string $style = 'date') => \W4OS\Views\Dates::format($value, (string) ($this->grav['language']->getLanguage() ?: $this->grav['language']->getDefault() ?: 'en'), $style)));
         // A time of the admin, told again by the browser in its own time (js/dates.js); its zone after it on its own, once for a list
         $twig->addFunction(new \Twig\TwigFunction('w4os_time', fn (int|string|null $value, string $style = 'list', bool $zoned = false) => Site::timeTag($value, (string) ($this->grav['language']->getLanguage() ?: $this->grav['language']->getDefault() ?: 'en'), $style, null, $zoned), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_zone', fn () => Site::zoneTag(), ['is_safe' => ['html']]));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_age', fn (?int $created) => $this->age($created)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_dashboard', fn () => $this->dashboard()));
         // The pages of the grid the site serves the engine was not told yet, for a manager who can announce them (Site::pendingPages())
         $twig->addFunction(new \Twig\TwigFunction('w4os_pending_pages', fn () => $this->pendingPages()));
@@ -585,12 +581,6 @@ class W4osPlugin extends Plugin
             (array) ($page['groups'] ?? []),
             $this->site()->isManager() && is_array($page['form'] ?? null) ? \W4OS\Views\Rows::actions($page['form'], (array) $page['item'], $this->site()->avatar()['uuid'] ?? null, $this->site()->level()) : [],
         )));
-        // Its groups: the name, and the grid of one of another grid (never its address)
-        $twig->addFunction(new \Twig\TwigFunction('w4os_avatar_groups', fn (string $uuid) => array_map(fn (array $group) => [
-            'name' => (string) ($group['name'] ?? ''),
-            'grid' => ($group['local'] ?? true) ? '' : trim((string) ($group['grid'] ?? '')),
-        ], $this->avatarItems($uuid, 'groups'))));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_avatar_items', fn (string $uuid, string $kind) => $this->itemsHtml($uuid, $kind), ['is_safe' => ['html']]));
         // The stream of the profile shown, for its own avatar signed in on the site (not in a viewer): the form that writes a post,
         // the actions of its posts; and the profile of the helpers with them in its stream
         $twig->addFunction(new \Twig\TwigFunction('w4os_posts', fn () => $this->profiled !== null && ! $this->site()->isViewer() && ($this->profiled['uuid'] ?? null) === ($this->site()->avatar()['uuid'] ?? false) ? $this->ownPosts() : null));
@@ -894,9 +884,9 @@ class W4osPlugin extends Plugin
      * Where a form of an item goes once saved, as the engine says for its type (x-list pages.edit.after: Site::afterSave()), the
      * page the visitor came from as the form posts it back.
      */
-    private function savedTo(string $type, string $list, string $item): string
+    private function savedTo(string $type, string $list, string $item, string $page = 'edit'): string
     {
-        $after = (string) ($this->site()->openApi()->listOf($type)['pages']['edit']['after'] ?? '');
+        $after = (string) ($this->site()->openApi()->listOf($type)['pages'][$page]['after'] ?? '');
 
         return Site::afterSave($after, Site::localPath((string) $this->grav['uri']->post('data.back')), $list, $item, $this->site()->profilePage());
     }
@@ -966,29 +956,6 @@ class W4osPlugin extends Plugin
 
             return;
         }
-        $avatar = match ($form->getName()) {
-            'w4os-profile' => self::current(),
-            default => null,
-        };
-        if ($avatar === null) {
-            return;
-        }
-        // The choices of the form (roles, wants, skills) as the engine gives them; without the fields the visitor's level may not
-        // change (an avatar's role below a god)
-        $described = $this->site()->openApi()->itemOf('avatars');
-        // Nor the fields its grid does not allow (the web address of a profile with AllowUserProfileWebURLs false), as the contract
-        // says (their `setting`, off in the settings of the item's grid)
-        $described === null || $form->setFields(Items::without(
-            Items::withOptions((array) $form->get('fields'), $described),
-            Items::unallowed($described, (array) ($avatar['meta']['settings'] ?? [])),
-        ));
-        foreach (array_merge(['email', 'role'], Forms::PROFILE) as $key) {
-            $form->getData()->get($key) === null && $form->setData($key, (string) ($avatar[$key] ?? ''));
-        }
-        foreach (Forms::PROFILE_LISTS as $key) {
-            $form->getData()->get($key) === null && $form->setData($key, Forms::checked($avatar[$key] ?? []));
-        }
-        $form->getData()->get('published') === null && $form->setData('published', (bool) ($avatar['published'] ?? false));
     }
 
     /** The forms of the pages of the plugin: `process: [{w4os: register}]` in their front matter. */
@@ -1001,13 +968,6 @@ class W4osPlugin extends Plugin
         $data = $form->getData()->toArray();
         // The boxes checked, the email and "show in search", as posted: nothing is posted for a box not checked, and an empty email
         // is not kept in the data of the form (which keeps what it was filled with)
-        if ((string) $event['params'] === 'profile') {
-            foreach (Forms::PROFILE_LISTS as $key) {
-                $data[$key] = Forms::checked($this->grav['uri']->post("data.$key") ?? []);
-            }
-            $data['email'] = trim((string) ($this->grav['uri']->post('data.email') ?? ''));
-            $data['published'] = (bool) $this->grav['uri']->post('data.published');
-        }
         $data = Items::posted($data, fn (string $key) => $this->grav['uri']->post("data.$key"));
         $site = $this->site();
         $forms = $site->forms();
@@ -1036,20 +996,6 @@ class W4osPlugin extends Plugin
                         default => $login,
                     }, $vars, text: $said['notice'] === null ? null : $site->notice($said['notice']));
                     // no break: done() redirects
-                case 'profile':
-                    $avatar = $this->requireAvatar();
-                    // A new password first: a wrong current one changes nothing
-                    $password = (string) ($data['password'] ?? '') !== '';
-                    $password && $forms->password($avatar, $data);
-                    $result = $forms->profile(self::current() ?? throw (self::$currentError ?? new FormError('w4os.error_channel_unavailable')), $data);
-                    $site->forgetProfile((string) $avatar['name']);
-                    $key = $result['email'] !== null ? ($result['link'] ? 'w4os.email_pending_test' : 'w4os.email_pending') : ($password ? 'w4os.password_saved' : 'w4os.profile_saved');
-                    $this->done($key, $routes['account'], [htmlspecialchars((string) $result['email']), $this->link($result['link'])]);
-                    // no break
-                case 'password':
-                    $forms->password($this->requireAvatar(), $data);
-                    $this->done('w4os.password_saved', $routes['account']);
-                    // no break
                 case 'create':
                     // A new avatar a manager makes: what the form was given, active at once; its page next
                     $creation = $this->creation();
@@ -1147,14 +1093,23 @@ class W4osPlugin extends Plugin
                     $page = $this->item();
                     $page['item'] === null && throw new FormError('w4os.error_not_found');
                     $changes = $page['view']->changes(array_diff_key((array) ($this->grav['uri']->post('data') ?? []), ['back' => 1]));
+                    // What the page adds: a new email of one's own waits for its confirmation where the site confirms emails
+                    $changes = \W4OS\Views\AccountForm::itemSends((array) ($site->openApi()->listOf($page['type'])['pages'][$page['page']] ?? []), $changes, [
+                        'link' => fn (string $form) => $forms->tokenLink($form, ['change' => 1]), 'sends' => $forms->sends(), 'confirm' => (bool) ($site->config()['register']['confirm_email'] ?? true),
+                    ]);
                     $id = \W4OS\Views\Rows::id($page['item']);
                     try {
                         $saved = $changes === [] ? [] : $site->engine()->call('PATCH', '/'.rawurlencode($page['type']).'/'.rawurlencode($id), ['type' => $page['type'], 'id' => $id, 'attributes' => $changes], [], ! empty($page['form']['scoped']));
                     } catch (EngineException $e) {
                         throw $forms->error($e);
                     }
+                    $page['type'] === 'avatars' && $site->forgetProfile((string) ($page['item']['name'] ?? ''));
                     // Saved: where the engine says (back where one came from), with what is left to do (the engine's reminders)
-                    $here = $this->grav['page']->route().'?'.http_build_query([$page['param'] => $id]);
+                    $here = $page['own'] ? $this->grav['page']->route() : $this->grav['page']->route().'?'.http_build_query([$page['param'] => $id]);
+                    // One's own: the new email waiting for its confirmation (its link on a test site), else saved
+                    $confirmation = $saved['meta']['confirmation'] ?? null;
+                    $page['own'] && $this->done(isset($changes['confirmEmail']) ? (($confirmation['link'] ?? null) ? 'w4os.email_pending_test' : 'w4os.email_pending') : 'w4os.profile_saved',
+                        $this->savedTo($page['type'], $here, $here, $page['page']), [htmlspecialchars((string) ($changes['email'] ?? '')), $this->link($confirmation['link'] ?? null)]);
                     $this->done('w4os.manage_saved', $this->savedTo($page['type'], $page['list'] !== null ? $routes[$page['list']] ?? $here : $here, $here), [(string) ($page['item']['name'] ?? '')], (array) ($saved['meta']['reminders'] ?? []));
             }
         } catch (FormError $e) {
@@ -1751,60 +1706,6 @@ class W4osPlugin extends Plugin
         return $this->site()->avatar() ?? throw new FormError('w4os.error_forbidden');
     }
 
-    /**
-     * The picks, the classifieds or the groups of an avatar, none when the engine cannot tell.
-     *
-     * @return list<array<string,mixed>>
-     */
-    private function avatarItems(string $uuid, string $kind): array
-    {
-        try {
-            return in_array($kind, ['picks', 'classifieds', 'groups'], true) ? $this->site()->engine()->avatarItems($uuid, $kind) : [];
-        } catch (EngineException $e) {
-            $this->grav['log']->warning("w4os: the $kind of $uuid: ".$e->getMessage());
-
-            return [];
-        }
-    }
-
-    /** The age of an account as the viewer says it (joined today, else its days in the form of their number), '' without a date. */
-    private function age(?int $created): string
-    {
-        if ((int) $created <= 0) {
-            return '';
-        }
-        $days = intdiv(max(0, time() - (int) $created), 86400);
-        $language = (string) ($this->grav['language']->getActive() ?: 'en');
-
-        return $days === 0
-            ? $this->site()->translate('w4os.profile_age_today')
-            : sprintf(\W4OS\Engine\I18n\Catalog::plural($language, 'profile_age_days', $days), $days);
-    }
-
-    /**
-     * The picks or the classifieds of an avatar as its profile page shows them: the same rendering, the helpers' (View::items()).
-     */
-    private function itemsHtml(string $uuid, string $kind): string
-    {
-        if (! class_exists(\W4OS\Helpers\View\View::class) || ! method_exists(\W4OS\Helpers\View\View::class, 'items')) {
-            return '';
-        }
-        $templates = \Composer\InstalledVersions::getInstallPath('way4os/w4os-helpers').'/templates';
-        $language = (string) ($this->grav['language']->getActive() ?: 'en');
-
-        return (new \W4OS\Helpers\View\View($templates))->items($kind, $this->avatarItems($uuid, $kind), $this->site()->assetsUrl(), $language);
-    }
-
-    /** The name of an avatar by its UUID (a partner), '' when the engine has none. */
-    private function avatarName(?string $uuid): string
-    {
-        try {
-            return trim((string) $uuid, '0-') === '' ? '' : (string) ($this->site()->forms()->avatar((string) $uuid)['name'] ?? '');
-        } catch (FormError) {
-            return '';
-        }
-    }
-
     /** The HTML of a block of the helpers; the search and the profile take their arguments from the address too. */
     private function block(string $name, array $args = []): string
     {
@@ -2175,7 +2076,7 @@ class W4osPlugin extends Plugin
             $options = (array) ($this->grav['page']->header()->w4os_item ?? []);
             $type = (string) ($options['type'] ?? '');
             $list = $this->site()->openApi()->listOf($type) ?? [];
-            $page = ['type' => $type, 'param' => (string) ($options['param'] ?? 'id'), 'list' => isset($options['list']) ? (string) $options['list'] : null, 'back' => $list['pages']['edit']['back']['label'] ?? null, 'form' => $this->site()->openApi()->itemOf($type), 'item' => null, 'view' => null, 'roles' => [], 'error' => null, 'groups' => [], 'changeable' => false, 'edit' => false];
+            $page = ['type' => $type, 'page' => (string) ($options['page'] ?? 'edit'), 'own' => ! empty($options['own']), 'param' => (string) ($options['param'] ?? 'id'), 'list' => isset($options['list']) ? (string) $options['list'] : null, 'back' => $list['pages']['edit']['back']['label'] ?? null, 'form' => $this->site()->openApi()->itemOf($type), 'item' => null, 'view' => null, 'roles' => [], 'error' => null, 'groups' => [], 'changeable' => false, 'edit' => false];
             $uri = $this->grav['uri'];
             // The lists of its own its page shows as tabs (the parcels of a region: lists, each its type, the filter that keeps it to
             // the item, its label), the one asked (?tab=)
@@ -2184,7 +2085,8 @@ class W4osPlugin extends Plugin
             $page += ['lists' => $lists, 'tab' => in_array($tab, array_column($lists, 'type'), true) ? $tab : null];
             // Its UUID: in the address (?id=, or the parameter of the page: ?avatar=), posted by its form or by an action
             $param = (string) ($options['param'] ?? 'id');
-            $id = trim((string) ($uri->post("data.$param") ?: $uri->post('id') ?: $uri->query($param)));
+            // The avatar signed in on the page of its own (`own`)
+            $id = $page['own'] ? (string) ($this->site()->avatar()['uuid'] ?? '') : trim((string) ($uri->post("data.$param") ?: $uri->post('id') ?: $uri->query($param)));
             try {
                 $page['item'] = $id === '' || $page['form'] === null ? null : ($this->site()->engine()->item($type, $id, ! empty($page['form']['scoped'])) ?: null);
             } catch (EngineException $e) {
@@ -2199,7 +2101,7 @@ class W4osPlugin extends Plugin
                 $page['groups'] = $view->groups;
                 $page['changeable'] = $view->changeable;
                 // The page shows the item; its form (&edit=1, or posted) the fields the visitor changes
-                $page['edit'] = $page['changeable'] && ($uri->query('edit') !== null || $uri->post('__form-name__') === 'w4os-item');
+                $page['edit'] = $page['changeable'] && ($page['own'] || $uri->query('edit') !== null || $uri->post('__form-name__') === 'w4os-item');
             }
         }
 
@@ -2341,23 +2243,6 @@ class W4osPlugin extends Plugin
         }
 
         return $known[$uuid];
-    }
-
-    /** The avatar a manager changes (the UUID the edit form posts, else ?avatar=<UUID> of the page), as the engine has it, once per request. */
-    private function edited(): ?array
-    {
-        static $edited = false;
-        if ($edited === false) {
-            $uri = $this->grav['uri'];
-            $uuid = trim((string) ($uri->post('data.avatar') ?: $uri->query('avatar')));
-            try {
-                $edited = $uuid !== '' && $this->site()->can('avatars') ? $this->site()->forms()->avatar($uuid) : null;
-            } catch (FormError) {
-                $edited = null;
-            }
-        }
-
-        return $edited;
     }
 
     /**

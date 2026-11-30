@@ -43,30 +43,18 @@ describe('a password typed in a form of the site', function () {
                 ($value['type'] ?? '') === 'password' && $fields["$form.$key"] = $value;
             }
         }
-        // The form of an avatar a manager changes: the engine's, as every item
-        $find = function (array $node) use (&$find, &$fields) {
+        // The form of an avatar, the engine's, as every item: as a manager changes it, as the avatar changes its own
+        $find = function (array $node, string $as) use (&$find, &$fields) {
             foreach ($node as $key => $value) {
-                is_array($value) && ($value['type'] ?? '') === 'password' && $fields["item.$key"] = $value;
-                is_array($value) && $find($value);
+                is_array($value) && ($value['type'] ?? '') === 'password' && $fields["$as.$key"] = $value;
+                is_array($value) && $find($value, $as);
             }
         };
-        $find(W4OS\Grav\Items::fields(W4OS\Views\FormView::of($contract->itemOf('avatars'), ['uuid' => 'u1', 'name' => 'Ada Love'], 'm1', true, 250)));
-        // The forms of the pages of the site
-        foreach (['account'] as $page) {
-            $text = (string) file_get_contents(dirname(__DIR__)."/pages/$page.md");
-            $header = Symfony\Component\Yaml\Yaml::parse(explode("---\n", $text)[1]);
-            $find = function (array $node) use (&$find, &$fields, $page) {
-                foreach ($node as $key => $value) {
-                    if (is_array($value)) {
-                        in_array($key, ['password', 'password_confirm'], true) && ($value['type'] ?? '') === 'password' && $fields["$page.$key"] = $value;
-                        $find($value);
-                    }
-                }
-            };
-            $find($header);
-        }
+        $find(W4OS\Grav\Items::fields(W4OS\Views\FormView::of($contract->itemOf('avatars'), ['uuid' => 'u1', 'name' => 'Ada Love'], 'm1', true, 250)), 'manager');
+        $find(W4OS\Grav\Items::fields(W4OS\Views\FormView::of($contract->itemOf('avatars'), ['uuid' => 'u1', 'name' => 'Ada Love'], 'u1', false, 0)), 'self');
 
-        expect(array_keys($fields))->toBe(['register.password', 'register.passwordConfirm', 'reset.password', 'reset.passwordConfirm', 'item.password', 'account.password', 'account.password_confirm']);
+        // The current password asked of the avatar itself, never of a manager
+        expect(array_keys($fields))->toBe(['register.password', 'register.passwordConfirm', 'reset.password', 'reset.passwordConfirm', 'manager.password', 'self.currentPassword', 'self.password']);
         foreach ($fields as $name => $field) {
             expect(array_intersect_key($field, ['minlength' => 1, 'maxlength' => 1, 'pattern' => 1]))->toBe([], $name)
                 ->and(array_diff(array_keys((array) ($field['validate'] ?? [])), ['required']))->toBe([], $name);

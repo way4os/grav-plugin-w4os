@@ -3,129 +3,19 @@ template: default
 w4os: account
 cache_enable: false
 visible: false
+# The avatar signed in changes its own here (x-list pages.mine of the avatars): the form of the item, the engine's (x-form), as the
+# avatar sees it, as in w4os-wp
+w4os_item:
+  type: avatars
+  own: true
+  page: mine
 forms:
-  w4os-profile:
+  w4os-item:
     classes: 'w4os-form w4os-form-profile'
-    fields:
-      # The sections of a profile, in the order of the viewer's tabs
-      profile:
-        type: tabs
-        fields:
-          inworld:
-            type: tab
-            title: w4os.profile_tab_inworld
-            fields:
-              identity:
-                type: w4os_identity
-              about:
-                type: textarea
-                classes: w4os-autogrow
-                label: w4os.about
-                rows: 5
-              groups:
-                type: w4os_groups
-              published:
-                type: checkbox
-                label: w4os.show_in_search
-          web:
-            type: tab
-            title: w4os.profile_tab_web
-            fields:
-              profileUrl:
-                type: url
-                label: w4os.profile_url
-          interests:
-            type: tab
-            title: w4os.profile_tab_interests
-            fields:
-              interests_note:
-                type: w4os_note
-                text: w4os.interests_removed
-              wants_group:
-                type: fieldset
-                legend: w4os.wants
-                classes: w4os-interests
-                fields:
-                  wantsList:
-                    type: checkboxes
-                    label: false
-                    classes: w4os-flags
-                    # Its choices: the engine's (x-form)
-                    options: {}
-                  wants:
-                    type: text
-                    label: false
-                    title: w4os.wants
-              skills_group:
-                type: fieldset
-                legend: w4os.skills
-                classes: w4os-interests
-                fields:
-                  skillsList:
-                    type: checkboxes
-                    label: false
-                    classes: w4os-flags
-                    # Its choices: the engine's (x-form)
-                    options: {}
-                  skills:
-                    type: text
-                    label: false
-                    title: w4os.skills
-              languages:
-                type: w4os_languages
-                label: w4os.languages
-          picks:
-            type: tab
-            title: w4os.profile_tab_picks
-            fields:
-              picks_list:
-                type: w4os_items
-                kind: picks
-          classifieds:
-            type: tab
-            title: w4os.profile_tab_classifieds
-            fields:
-              classifieds_list:
-                type: w4os_items
-                kind: classifieds
-          real_life:
-            type: tab
-            title: w4os.profile_tab_real_life
-            fields:
-              first_picture:
-                type: w4os_photo
-                picture: firstImage
-              firstLife:
-                type: textarea
-                classes: w4os-autogrow
-                label: w4os.real_life
-                rows: 3
-          account:
-            type: tab
-            title: w4os.profile_tab_account
-            fields:
-              email:
-                type: email
-                label: w4os.email
-                autocomplete: email
-                validate: { required: true }
-              # A new password, given with the current one (both optional: the rest of the profile saves without them)
-              current:
-                type: password
-                label: w4os.current_password
-                autocomplete: current-password
-              password:
-                type: password
-                label: w4os.new_password
-                description: w4os.password_help
-                autocomplete: new-password
-              password_confirm:
-                type: password
-                label: w4os.password_confirm
-                autocomplete: new-password
+    # Its fields are the engine's (x-form), set when the form is
+    fields: {}
     buttons:
-      # Save, the theme's button (the profile page of the avatar is a plain link of the page, templates/w4os/account.html.twig)
       - { type: submit, value: w4os.save_button, classes: 'button primary' }
     process:
-      - w4os: profile
+      - w4os: item
 ---

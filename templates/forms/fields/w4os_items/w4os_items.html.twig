@@ -1,3 +1,0 @@
-{# The picks or the classifieds (field.kind) of the avatar of a profile form, read only, rendered as its profile page shows them #}
-{% set avatar = form.name == 'w4os-edit' ? w4os_edited() : w4os_avatar() %}
-{% if avatar %}{{ w4os_avatar_items(avatar.uuid, field.kind) }}{% endif %}
