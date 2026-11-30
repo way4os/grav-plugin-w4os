@@ -170,7 +170,7 @@ describe('the admin the engine says', function () {
 describe('a page of the admin that shows several parts', function () {
     $contract = fn () => new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document());
 
-    test('shows its sections under plain headings in the page, never smaller tabs; none for the section named as the page', function () use ($contract) {
+    test('shows the headings of a tab as plain titles, never smaller tabs; none for the one named as the tab', function () use ($contract) {
         $read = [
             ['part' => ['kind' => 'site', 'section' => 'connection'], 'form' => W4OS\Views\Contract::partForm($contract()->siteFormOf(), ['kind' => 'site', 'section' => 'connection']), 'values' => []],
             ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']], 'form' => W4OS\Views\Contract::sections($contract()->settingsOf('grid'), ['robust']), 'values' => []],
@@ -180,7 +180,7 @@ describe('a page of the admin that shows several parts', function () {
         $fields = W4OS\Grav\Items::fields($view, true, fn ($key) => $key, headings: ['admin_connection']);
         $sections = array_values(array_filter($fields, fn ($field) => ($field['type'] ?? '') === 'fieldset' && str_contains((string) ($field['classes'] ?? ''), 'w4os-section')));
 
-        expect($contract()->adminOf()['sections'])->toBe('headings')
+        expect($contract()->adminOf()['headings'])->toBe('titles')
             // The connection: its fields first, then Robust under its heading, its anchor the one of its place
             ->and(array_column($sections, 'id'))->toBe(['p0-connection', 'p1-robust'])
             ->and(array_map(fn ($section) => $section['legend'] ?? null, $sections))->toBe([null, 'w4os.group_robust'])

@@ -1315,11 +1315,11 @@ class W4osPlugin extends Plugin
         if ($parts === []) {
             return $made[$type] = $none;
         }
-        // Its sections as the engine says every page shows them (x-admin `sections`): under plain headings, none for the ones named
-        // as the page (its label, or the one of its own entry among its children)
+        // Page › sections (its tabs) › headings: the groups of its parts as the engine says a tab shows them (x-admin `headings`):
+        // under plain titles, none for the ones named as the tab (its label, or the one of its own entry among its children)
         $admin = $site->openApi()->adminOf();
         $entry = array_column(Site::adminItems($admin['pages'])[0], null, 'type')[$type] ?? [];
-        $headings = ($admin['sections'] ?? 'tabs') === 'headings' ? array_values(array_filter([(string) ($entry['label'] ?? ''), (string) ($entry['own'] ?? '')])) : null;
+        $headings = ($admin['headings'] ?? 'tabs') === 'titles' ? array_values(array_filter([(string) ($entry['label'] ?? ''), (string) ($entry['own'] ?? '')])) : null;
         // A page of one group of settings is the page of that service: its help, its preview, its tasks
         $single = count($parts) === 1 && $parts[0]['kind'] === 'settings' ? (string) $parts[0]['group'] : null;
         $read = [];

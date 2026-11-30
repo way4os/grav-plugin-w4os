@@ -25,8 +25,9 @@ final class Items
      * @param array<string,string> $pages the pages of the site the address of a page of the grid is chosen among: address => title
      * @param array<string,array{reason: array<string,mixed>}> $locked the settings locked now, by field (meta.locked of the engine): disabled,
      *     a padlock beside them that opens them and says why once (js/locked.js)
-     * @param ?list<string> $headings a page of the admin (x-admin `sections`: `headings`): its sections under plain headings in the
-     *     page, none for the ones named as the page (these labels, keys of the catalog); null, its sections as tabs (an item's form)
+     * @param ?list<string> $headings a tab of the admin (x-admin `headings`: `titles`; page › sections, its tabs › headings): the groups
+     *     of its form under plain titles, none for the ones named as the tab (these labels, keys of the catalog); null, as tabs (an
+     *     item's form, the profile)
      * @return array<string,array<string,mixed>>
      */
     public static function fields(FormView $view, bool $shown = false, ?\Closure $translate = null, string|array $base = '', array $fixed = [], array $pages = [], ?\Closure $placed = null, array $locked = [], ?array $headings = null): array
@@ -112,8 +113,8 @@ final class Items
         }
         $fields = ['id' => ['type' => 'hidden']];
         $shown = array_values(array_filter((array) ($view->form['groups'] ?? []), fn ($group) => isset($groups[$group['name']])));
-        // A page of the admin: each section under a plain heading (its anchor the one of its place, Site::placeTab()), none for the
-        // one named as the page
+        // A tab of the admin: each group under a plain title (its anchor the one of its place, Site::placeTab()), none for the one
+        // named as the tab
         if (count($shown) > 1 && $headings !== null) {
             foreach ($shown as $group) {
                 $fields[$group['name']] = ['type' => 'fieldset', 'id' => (string) $group['name'], 'classes' => 'w4os-section', 'fields' => $groups[$group['name']]]
