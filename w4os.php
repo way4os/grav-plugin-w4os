@@ -782,6 +782,8 @@ class W4osPlugin extends Plugin
         $path = $this->grav['uri']->path();
         $routes = $this->site()->routes();
         $type = array_search($path, $routes, true);
+        // A page of the plugin needs the grid: a site not connected to it says so (to whoever administers the site, what to set)
+        $page !== null && isset($page->header()->w4os) && ! $this->site()->engine()->ready() && $this->grav['messages']->add(\W4OS\Views\Notice::html($this->unconnectedText()), 'warning');
         if ($type === 'confirm' && ($token = (string) $this->grav['uri']->query('token')) !== '') {
             $this->confirm($token);
         } elseif (in_array($type, ['account', 'dashboard', 'shortcodes', 'settings', ...array_keys(Site::ADMIN_TYPES)], true) && $this->site()->avatar() === null) {
@@ -1659,9 +1661,11 @@ class W4osPlugin extends Plugin
     /** The link of the terms page of the registration. */
     private function termsLink(): string
     {
-        $route = (string) ($this->site()->config()['register']['terms'] ?? '');
+        // The terms page of the site (termsPage of x-admin.site)
+        $chosen = (string) ($this->site()->config()['register']['terms'] ?? '');
+        $href = (string) $this->site()->pageHref($chosen);
 
-        return '<a href="'.htmlspecialchars($this->site()->links()->build($route)).'" target="_blank">'.htmlspecialchars($route).'</a>';
+        return '<a href="'.htmlspecialchars($href).'" target="_blank">'.htmlspecialchars($chosen).'</a>';
     }
 
     /**
@@ -1702,10 +1706,24 @@ class W4osPlugin extends Plugin
     private function failureText(\Throwable $e, string $asked): string
     {
         return match (true) {
+            // A site with no engine to ask: said once by the page (onPageInitialized), in plain words
+            \W4OS\Views\Unconnected::is($e) => $this->site()->translate('w4os.site_not_connected'),
             $e instanceof FormError => $this->errorText($e, $asked),
             $e instanceof EngineException => $this->errorText($this->site()->forms()->error($e), $asked),
             default => Failure::line(Failure::of($e), $asked),
         };
+    }
+
+    /**
+     * What a site not connected to its grid says (Unconnected): a plain line to a visitor; to an administrator of the site (Grav's
+     * own accounts, signed in), where its connection is set: its settings file and the key's, or the command on its server.
+     */
+    private function unconnectedText(): string
+    {
+        $user = $this->grav['user'] ?? null;
+        $admin = $user !== null && ($user->authorize('admin.super') || $user->authorize('api.super'));
+
+        return \W4OS\Views\Unconnected::text((bool) $admin, 'user/config/plugins/w4os.yaml (api_url, grid; the key in user/data/w4os/api.json)', $this->site()->texts());
     }
 
     /** @return array{uuid: string, name: string, level: int} */
@@ -2064,6 +2082,11 @@ class W4osPlugin extends Plugin
         try {
             $document = $name === '' ? null : $this->site()->engine()->call('GET', '/avatars/'.rawurlencode($name).'/profile', null, $this->site()->isViewer() ? ['client' => 'viewer'] : []);
         } catch (EngineException $e) {
+            // A site not connected: said once, by the page (onPageInitialized)
+            if (\W4OS\Views\Unconnected::is($e)) {
+                return '';
+            }
+
             return $e->status === 404 ? Site::profileHtml(null, $options, '', '') : '<div class="w4os-block w4os-block-profile"><p class="profile-none">'.htmlspecialchars($this->failureText($e, 'profile')).'</p></div>';
         }
         $page = $document === null ? null : (array) ($document['data']['attributes'] ?? []);

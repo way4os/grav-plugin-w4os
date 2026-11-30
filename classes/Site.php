@@ -1272,6 +1272,22 @@ final class Site
         return (string) ($served[(string) ($field['default'] ?? '')] ?? '');
     }
 
+    /**
+     * The link of a page of the site chosen in its settings (a page field: its address, a route of an earlier version), in the
+     * language of the page when it is one of the site; another site's address as it is; null for none.
+     */
+    public function pageHref(string $chosen): ?string
+    {
+        $chosen = trim($chosen);
+        $base = rtrim((string) $this->grav['uri']->rootUrl(true), '/');
+        if ($chosen === '') {
+            return null;
+        }
+        $ours = str_starts_with($chosen, '/') || $chosen === $base || str_starts_with($chosen, "$base/");
+
+        return $ours ? (string) $this->links()->build(self::loginRoute($chosen, $base, '/')) : $chosen;
+    }
+
     /** The address of the page where a visitor signs in: the one chosen (setting `login_page`), else the engine's default (defaultPage()). */
     public function loginPage(): string
     {
@@ -2644,7 +2660,7 @@ final class Site
     }
 
     /** The settings of the site the engine names (the form `site` of its contract), by the setting of the plugin that holds each. */
-    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'confirmEmail' => 'register.confirm_email', 'sendMail' => 'send_mail', 'loginPage' => 'login_page',
+    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'confirmEmail' => 'register.confirm_email', 'sendMail' => 'send_mail', 'loginPage' => 'login_page', 'termsPage' => 'register.terms',
         'hypergridExamples' => 'hypergrid.examples', 'hypergridCount' => 'hypergrid.count'];
 
     /** The parts of its database, by the setting of the plugin that holds each; its password is kept apart (a secret). */
@@ -2676,7 +2692,7 @@ final class Site
         }
         $database = array_filter(array_map($get, self::SITE_DATABASE), fn ($value) => $value !== null);
         $database === [] || $values['database'] = $database;
-        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'confirmEmail', 'sendMail', 'loginPage', 'hypergridExamples', 'hypergridCount'] as $name) {
+        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'confirmEmail', 'sendMail', 'loginPage', 'termsPage', 'hypergridExamples', 'hypergridCount'] as $name) {
             ($value = $get(self::SITE_SETTINGS[$name])) === null || $values[$name] = $value;
         }
 

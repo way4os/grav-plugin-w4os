@@ -32,8 +32,8 @@ describe('the settings of the site', function () {
         $site = array_merge(array_values(Site::SITE_SETTINGS), array_values(Site::SITE_DATABASE), ['api_key', 'bundled.database.password']);
 
         expect(array_intersect($fields, $site))->toBe([])
-            ->and($fields)->toContain('enabled', 'serve_helpers', 'built_in_css', 'menu', 'cache', 'blocks_timeout', 'register.terms', 'manage.per_page', 'save_accounts', 'routes.admin')
-            ->and($fields)->not->toContain('engine', 'url', 'api_url', 'grid', 'admin_level', 'send_mail', 'register.confirm_email');
+            ->and($fields)->toContain('enabled', 'serve_helpers', 'built_in_css', 'menu', 'cache', 'blocks_timeout', 'manage.per_page', 'save_accounts', 'routes.admin')
+            ->and($fields)->not->toContain('engine', 'url', 'api_url', 'grid', 'admin_level', 'send_mail', 'register.confirm_email', 'register.terms');
     });
 
     test('have their page titled in the language of the page, as every page of the plugin', function () {

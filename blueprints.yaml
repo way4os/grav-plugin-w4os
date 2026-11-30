@@ -68,11 +68,6 @@ form:
           type: tab
           title: w4os.admin_tab_accounts
           fields:
-            register.terms:
-              type: text
-              label: w4os.admin_terms
-              help: w4os.admin_terms_help
-              placeholder: '/terms'
             manage.per_page:
               type: number
               label: w4os.admin_per_page

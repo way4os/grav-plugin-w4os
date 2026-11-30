@@ -359,7 +359,8 @@ w4os:
   settings_need_api: "Not available with a database connection: these settings are in the .ini files of the grid.\nSwitch to an Engine API connection to edit them here."
   admin_connection_settings: 'Connection settings'
   site_connected: 'Connected to %1$s (%2$s).'
-  site_not_connected: 'The site is not connected to a grid yet.'
+  site_not_connected: 'This site is not connected to its grid yet.'
+  site_not_connected_where: 'Set the address of the engine API and its key in %s, or from the server of the site:'
   site_connect: 'Connect it'
   site_needs_pdo_mysql: 'A database connection requires the PHP extension pdo_mysql, missing on this server.'
   admin_health_check: 'Check again'
@@ -411,6 +412,8 @@ w4os:
   site_send_mail: Emails
   site_send_mail_help: 'Send confirmation and password reset emails'
   site_confirm_email: 'Confirm the email'
+  site_terms_page: 'Terms page'
+  site_terms_page_help: 'A page of the site a visitor agrees to before registering; none: no terms to agree to'
   site_hypergrid_examples: 'Grids to name as examples'
   site_hypergrid_examples_help: 'Grids an avatar may come from, a few of them named by the visit from another grid ([hypergrid-visit]); empty: no names'
   site_hypergrid_count: 'Grids named at a time'
