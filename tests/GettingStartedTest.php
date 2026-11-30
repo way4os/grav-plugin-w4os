@@ -36,19 +36,19 @@ function render_start(string $template, array $given, array $context = []): stri
 
 describe('the steps of a newcomer', function () {
     test('the avatar to create first, then the grid to add to the viewer, logging in done once the avatar has been in-world', function () {
-        expect(array_column(Site::steps(false, null), 'state'))->toBe(['next', 'todo', 'todo'])
-            ->and(array_column(Site::steps(true, false), 'state'))->toBe(['done', 'next', 'todo'])
-            ->and(array_column(Site::steps(true, null), 'state'))->toBe(['done', 'next', 'todo'])
-            ->and(array_column(Site::steps(true, true), 'state'))->toBe(['done', 'done', 'done'])
-            ->and(array_column(Site::steps(true, true), 'step'))->toBe(['avatar', 'viewer', 'login'])
+        expect(array_column(W4OS\Views\StartSteps::of(false, null), 'state'))->toBe(['next', 'todo', 'todo'])
+            ->and(array_column(W4OS\Views\StartSteps::of(true, false), 'state'))->toBe(['done', 'next', 'todo'])
+            ->and(array_column(W4OS\Views\StartSteps::of(true, null), 'state'))->toBe(['done', 'next', 'todo'])
+            ->and(array_column(W4OS\Views\StartSteps::of(true, true), 'state'))->toBe(['done', 'done', 'done'])
+            ->and(array_column(W4OS\Views\StartSteps::of(true, true), 'step'))->toBe(['avatar', 'viewer', 'login'])
             // Registration closed: no avatar to create for a visitor (the managers create them), the one signed in keeps its step
-            ->and(Site::steps(false, null, false))->toBe([['step' => 'viewer', 'state' => 'next'], ['step' => 'login', 'state' => 'todo']])
-            ->and(array_column(Site::steps(true, false, false), 'step'))->toBe(['avatar', 'viewer', 'login']);
+            ->and(W4OS\Views\StartSteps::of(false, null, false))->toBe([['step' => 'viewer', 'state' => 'next'], ['step' => 'login', 'state' => 'todo']])
+            ->and(array_column(W4OS\Views\StartSteps::of(true, false, false), 'step'))->toBe(['avatar', 'viewer', 'login']);
     });
 
     test('stand out the one to do now: the avatar to create, a button alone; the grid to add, its button and its login URI; log in, a button alone', function () {
         $links = ['hop' => 'hop:///app/gridmanager/addgrid/grid.example.org%3A8002', 'secondlife' => 'secondlife:///app/gridmanager/addgrid/grid.example.org%3A8002'];
-        $html = render_start('w4os/getting-started.html.twig', ['steps' => Site::steps(false, null), 'uri' => 'grid.example.org:8002', 'links' => $links]);
+        $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'uri' => 'grid.example.org:8002', 'links' => $links]);
 
         expect($html)->toContain('<h2 class="w4os-start-title">w4os.start_title</h2>', 'class="w4os-start-step w4os-start-avatar is-next" aria-current="step"')
             ->and($html)->toContain('<a class="btn btn-primary" href="/register">w4os.start_avatar</a>')
@@ -63,7 +63,7 @@ describe('the steps of a newcomer', function () {
     });
 
     test('mark the avatar done with its name, a link to its profile, the grid to add next', function () {
-        $html = render_start('w4os/getting-started.html.twig', ['steps' => Site::steps(true, false), 'avatar' => ['name' => 'Ada Love'], 'uri' => 'grid.example.org:8002',
+        $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(true, false), 'avatar' => ['name' => 'Ada Love'], 'uri' => 'grid.example.org:8002',
             'links' => ['hop' => 'hop:///app/gridmanager/addgrid/x', 'secondlife' => 'secondlife:///app/gridmanager/addgrid/x']]);
 
         expect($html)->toContain('w4os-start-avatar is-done', '<span class="visually-hidden">w4os.start_done</span>', '<a href="/profile/Ada.Love">w4os.start_avatar_done(Ada Love)</a>', 'w4os-start-viewer is-next', 'w4os-start-login is-todo')
@@ -72,7 +72,7 @@ describe('the steps of a newcomer', function () {
     });
 
     test('the sign-in in place of the avatar to create while registration is closed, the title a site gives', function () {
-        $html = render_start('w4os/getting-started.html.twig', ['steps' => Site::steps(false, null), 'routes' => []], ['start_title' => 'Try it']);
+        $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'routes' => []], ['start_title' => 'Try it']);
 
         expect($html)->toContain('<h2 class="w4os-start-title">Try it</h2>', '<a class="btn btn-primary" href="/login">w4os.log_in</a>')
             ->and($html)->not->toContain('w4os.start_avatar<', 'w4os-login-button', 'w4os-login-uri');
@@ -124,14 +124,14 @@ describe('the grid added to a viewer', function () {
     });
 
     test('takes the texts of a site above and under its steps, a link to a path of the site in the language of the page, nothing when empty', function () {
-        $html = render_start('w4os/getting-started.html.twig', ['steps' => Site::steps(false, null), 'routes' => []],
+        $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'routes' => []],
             ['start_content' => '<p>Three steps</p>', 'start_footer' => '<p><a href="/aide">Aide complète</a></p>']);
 
         expect($html)->toContain('<div class="w4os-start-content"><p>Three steps</p></div>', '<div class="w4os-start-footer"><p><a href="/fr/aide">Aide complète</a></p></div>')
             ->and(strpos($html, 'w4os-start-title'))->toBeLessThan(strpos($html, 'w4os-start-content'))
             ->and(strpos($html, 'w4os-start-content'))->toBeLessThan(strpos($html, 'w4os-start-steps'))
             ->and(strpos($html, 'w4os-start-steps'))->toBeLessThan(strpos($html, 'w4os-start-footer'))
-            ->and(render_start('w4os/getting-started.html.twig', ['steps' => Site::steps(false, null), 'routes' => []]))->not->toContain('w4os-start-content', 'w4os-start-footer')
+            ->and(render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'routes' => []]))->not->toContain('w4os-start-content', 'w4os-start-footer')
             ->and(Site::localLinks('<a href="/fr/aide">a</a> <a href="https://example.org/x">b</a> <a href="//cdn.example.org/y">c</a>', Site::siteLinks('', '/fr', ['en', 'fr'], '/')))
             ->toBe('<a href="/fr/aide">a</a> <a href="https://example.org/x">b</a> <a href="//cdn.example.org/y">c</a>');
     });
@@ -146,7 +146,7 @@ describe('the grid added to a viewer', function () {
     test('prints the texts of a site as HTML where Twig escapes what it prints, as Grav does', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'), ['autoescape' => 'html']);
         $twig->addFunction(link_function('/fr'));
-        $twig->addFunction(new TwigFunction('w4os_start_steps', fn () => Site::steps(false, null)));
+        $twig->addFunction(new TwigFunction('w4os_start_steps', fn () => W4OS\Views\StartSteps::of(false, null)));
         $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
         $twig->addFilter(new TwigFilter('t', fn (string $key) => $key));
         $twig->addFilter(new TwigFilter('w4os_text', function (?string $text, bool $more = false) {
@@ -176,13 +176,13 @@ describe('the grid added to a viewer', function () {
     });
 
     test('for an avatar that has been in the world: signed in as its name, the login URI without the button that adds the grid, Enjoy! to log in', function () {
-        $html = render_start('w4os/getting-started.html.twig', ['steps' => Site::steps(true, true), 'avatar' => ['name' => 'Way Forest'], 'uri' => 'grid.example.org:8002',
+        $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(true, true), 'avatar' => ['name' => 'Way Forest'], 'uri' => 'grid.example.org:8002',
             'links' => ['hop' => 'hop:///app/gridmanager/addgrid/x', 'secondlife' => 'secondlife:///app/gridmanager/addgrid/x']]);
 
         expect($html)->toContain('w4os.start_avatar_done(Way Forest)', '<code class="w4os-login-uri">grid.example.org:8002</code>', '<a class="btn btn-ghost w4os-login-button" href="secondlife:///app/login?grid=grid.example.org%3A8002">w4os.start_login_done</a>')
             ->and($html)->not->toContain('w4os-add-grid-button', 'w4os.start_add_grid', '>w4os.start_login<')
             // Signed in, not yet in the world: the button that adds the grid, Log in
-            ->and(render_start('w4os/getting-started.html.twig', ['steps' => Site::steps(true, false), 'avatar' => ['name' => 'Way Forest'], 'uri' => 'grid.example.org:8002',
+            ->and(render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(true, false), 'avatar' => ['name' => 'Way Forest'], 'uri' => 'grid.example.org:8002',
                 'links' => ['hop' => 'hop:///app/gridmanager/addgrid/x', 'secondlife' => 'secondlife:///app/gridmanager/addgrid/x']]))->toContain('w4os-add-grid-button', '>w4os.start_login</a>');
     });
 });

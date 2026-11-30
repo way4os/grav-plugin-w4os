@@ -3,4 +3,15 @@ template: w4os-admin
 w4os: shortcodes
 cache_enable: false
 visible: false
+# The shortcodes of the site, and the settings of the site they read (the parts the engine says for this page, x-admin): their
+# fields set when the form is made
+form:
+  name: w4os-service
+  classes: 'w4os-form w4os-service'
+  fields:
+    id: { type: hidden }
+  buttons:
+    - { type: submit, value: w4os.action_save, classes: 'btn-primary' }
+  process:
+    - w4os: service
 ---

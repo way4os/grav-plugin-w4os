@@ -1130,49 +1130,11 @@ final class Site
      */
     public function hypergrid(): ?array
     {
-        $visit = self::hypergridVisit($this->info('gatekeeper', fn () => $this->engine()->gatekeeper()));
-
+        // The grids it names: the settings of the site (hypergridExamples, hypergridCount of x-admin.site)
         $hypergrid = (array) ($this->config()['hypergrid'] ?? []);
-        $examples = self::examplesOfDay((array) ($hypergrid['examples'] ?? []), (int) ($hypergrid['count'] ?? 3), gmdate('Y-m-d'));
 
-        return $visit === null ? null : $visit + ['examples' => self::joinOr($examples, $this->translate('w4os.list_or'))];
-    }
-
-    /**
-     * A few names of a list, others each day and the same all day: shuffled by a hash of the day and the name (no storage, the
-     * same on every request and every server of that day, a page kept in a cache stays right); $count 0 or more than the list:
-     * all of them, in the order of the day.
-     *
-     * @return list<string>
-     */
-    public static function examplesOfDay(array $names, int $count, string $day): array
-    {
-        $names = array_values(array_unique(array_filter(array_map(fn ($name) => trim((string) $name), $names), fn (string $name) => $name !== '')));
-        usort($names, fn (string $a, string $b) => strcmp(hash('sha256', "$day|$a"), hash('sha256', "$day|$b")));
-
-        return $count > 0 ? array_slice($names, 0, $count) : $names;
-    }
-
-    /** Names joined as a language lists choices (A, B or C): the others by a comma, the last two by its pattern (list_or); '' for none. */
-    public static function joinOr(array $names, string $pattern): string
-    {
-        $names = array_values(array_filter(array_map(fn ($name) => trim((string) $name), $names), fn (string $name) => $name !== ''));
-        $last = array_pop($names);
-
-        return $last === null ? '' : ($names === [] ? $last : sprintf($pattern, implode(', ', $names), $last));
-    }
-
-    /**
-     * The visit of a grid by its gatekeeper (http://host:port, host:port): its address host:port, to enter in a viewer and to go
-     * to by its teleport link (tpLink()); null without a gatekeeper.
-     *
-     * @return array{address: string}|null
-     */
-    public static function hypergridVisit(string $gatekeeper): ?array
-    {
-        $address = trim($gatekeeper) === '' ? null : Destination::loginUri(trim($gatekeeper));
-
-        return $address === null || $address === '' ? null : ['address' => $address];
+        return \W4OS\Views\HypergridVisit::of($this->info('gatekeeper', fn () => $this->engine()->gatekeeper()), (array) ($hypergrid['examples'] ?? []), (int) ($hypergrid['count'] ?? 3),
+            gmdate('Y-m-d'), $this->translate('w4os.list_or'));
     }
 
     /** The login URI of the grid (host:port), kept for the time of the setting "cache"; empty when the engine cannot tell it. */
@@ -1204,28 +1166,6 @@ final class Site
     public static function loginLink(string $loginUri): ?string
     {
         return $loginUri === '' ? null : 'secondlife:///app/login?grid='.rawurlencode($loginUri);
-    }
-
-    /**
-     * The steps of a newcomer and their state: done, next (the one to do now) or todo. The avatar is done once signed in; adding the
-     * grid to the viewer and logging in are done once the avatar has logged in-world (a viewer that logs in has the grid). Registration
-     * closed ($open false), a visitor has no avatar to create: no such step (the managers create the avatars).
-     *
-     * @return list<array{step: string, state: string}>
-     */
-    public static function steps(bool $signedIn, ?bool $visited, bool $open = true): array
-    {
-        $done = ['avatar' => $signedIn, 'viewer' => $signedIn && $visited === true, 'login' => $signedIn && $visited === true];
-        ! $open && ! $signedIn && $done = array_diff_key($done, ['avatar' => true]);
-        $steps = [];
-        $next = false;
-        foreach ($done as $step => $isDone) {
-            $state = $isDone ? 'done' : ($next ? 'todo' : 'next');
-            $isDone || $next = true;
-            $steps[] = ['step' => $step, 'state' => $state];
-        }
-
-        return $steps;
     }
 
     private function info(string $key, \Closure $value): string
@@ -2488,15 +2428,6 @@ final class Site
      * only this plugin has yet.
      */
     public const OWN_SHORTCODES = [
-        ['name' => 'getting-started', 'description' => 'admin_shortcode_getting_started_help', 'parameters' => [
-            ['name' => 'title', 'label' => 'shortcode_option_title'], ['name' => 'content', 'label' => 'admin_shortcode_option_content'], ['name' => 'footer', 'label' => 'admin_shortcode_option_footer'],
-        ]],
-        ['name' => 'tp-link', 'description' => 'admin_shortcode_tp_link_help', 'parameters' => [
-            ['name' => 'destination', 'label' => 'admin_shortcode_option_destination'], ['name' => 'label', 'label' => 'admin_shortcode_option_label'],
-        ]],
-        ['name' => 'hypergrid-visit', 'description' => 'admin_shortcode_hypergrid_visit_help', 'parameters' => [
-            ['name' => 'title', 'label' => 'shortcode_option_title'], ['name' => 'level', 'label' => 'shortcode_option_level', 'default' => 'h2'],
-        ]],
         ['name' => 'w4os-home', 'encloses' => true, 'description' => 'admin_shortcode_home_help', 'parameters' => []],
         ['name' => 'w4os-guest', 'encloses' => true, 'description' => 'admin_shortcode_guest_help', 'parameters' => []],
         ['name' => 'w4os-register', 'encloses' => true, 'description' => 'admin_shortcode_register_help', 'parameters' => []],
@@ -2709,7 +2640,8 @@ final class Site
     }
 
     /** The settings of the site the engine names (the form `site` of its contract), by the setting of the plugin that holds each. */
-    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'confirmEmail' => 'register.confirm_email', 'sendMail' => 'send_mail', 'loginPage' => 'login_page'];
+    public const SITE_SETTINGS = ['engine' => 'engine', 'loginUri' => 'bundled.login', 'apiUrl' => 'api_url', 'grid' => 'grid', 'helpersUrl' => 'url', 'adminLevel' => 'admin_level', 'confirmEmail' => 'register.confirm_email', 'sendMail' => 'send_mail', 'loginPage' => 'login_page',
+        'hypergridExamples' => 'hypergrid.examples', 'hypergridCount' => 'hypergrid.count'];
 
     /** The parts of its database, by the setting of the plugin that holds each; its password is kept apart (a secret). */
     public const SITE_DATABASE = ['host' => 'bundled.database.host', 'port' => 'bundled.database.port', 'database' => 'bundled.database.name', 'user' => 'bundled.database.user'];
@@ -2740,7 +2672,7 @@ final class Site
         }
         $database = array_filter(array_map($get, self::SITE_DATABASE), fn ($value) => $value !== null);
         $database === [] || $values['database'] = $database;
-        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'confirmEmail', 'sendMail', 'loginPage'] as $name) {
+        foreach (['apiUrl', 'grid', 'helpersUrl', 'adminLevel', 'confirmEmail', 'sendMail', 'loginPage', 'hypergridExamples', 'hypergridCount'] as $name) {
             ($value = $get(self::SITE_SETTINGS[$name])) === null || $values[$name] = $value;
         }
 

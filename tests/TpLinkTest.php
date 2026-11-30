@@ -21,7 +21,9 @@ describe('a teleport link of the site', function () {
     test('is a shortcode and a Twig function of the site, its style and script from the views on every page of the site', function () {
         $php = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
-        expect(array_column(Site::OWN_SHORTCODES, 'name'))->toContain('tp-link')
+        // A shortcode of every site, the engine's (x-shortcodes part teleport), no longer the plugin's own
+        expect(array_column((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->shortcodesOf(), 'part', 'name')['tp-link'] ?? null)->toBe('teleport')
+            ->and(array_column(Site::OWN_SHORTCODES, 'name'))->not->toContain('tp-link', 'getting-started', 'hypergrid-visit')
             // On every page, the admin's too, whatever the page shows or the setting of the built-in styles says
             ->and(strpos($php, "TeleportLink::ASSETS['css'] as \$file"))->toBeLessThan(strpos($php, "        if (\$site) {\n            // Its styles"))
             ->and($php)->not->toContain("built_in_css', true) && \$this->grav['assets']->addCss('plugin://w4os/vendor/way4os/w4os-views")

@@ -523,7 +523,7 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_start_steps', function () {
             $avatar = self::current() ?? [];
 
-            return Site::steps($avatar !== [], array_key_exists('lastSeen', $avatar) ? $avatar['lastSeen'] !== null : null, $this->site()->registrationOpen());
+            return \W4OS\Views\StartSteps::of($avatar !== [], array_key_exists('lastSeen', $avatar) ? $avatar['lastSeen'] !== null : null, $this->site()->registrationOpen());
         }));
         $twig->addFunction(new \Twig\TwigFunction('w4os_logout_route', fn () => Site::logoutRoute($this->site()->routes())));
         $twig->addFunction(new \Twig\TwigFunction('w4os_is_manager', fn () => $this->site()->isManager()));
@@ -1265,7 +1265,8 @@ class W4osPlugin extends Plugin
         $none = ['group' => null, 'view' => null, 'changeable' => false, 'values' => [], 'error' => null, 'warnings' => [], 'help' => [], 'preview' => null, 'submit' => 'action_save',
             'saved' => 'settings_saved', 'tasks' => [], 'run' => false, 'origins' => [], 'meta' => []];
         // What the page shows, as the engine says for its place: forms of settings of the grid and of the site, for the visitor
-        $parts = str_starts_with($type, 'settings_')
+        // The settings pages, and the page of the shortcodes (the settings of the site they read)
+        $parts = str_starts_with($type, 'settings_') || $type === 'shortcodes'
             ? array_values(array_filter(Site::partsAt($site->openApi()->adminOf()['pages'], $type), fn (array $part) => $site->sees($part)))
             : [];
         if ($parts === []) {

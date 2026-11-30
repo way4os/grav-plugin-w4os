@@ -22,10 +22,13 @@ function render_visit(?array $hypergrid, array $context = []): string
 
 describe('the visit of the grid from another one', function () {
     test('is the gatekeeper as host:port, none without a gatekeeper', function () {
-        expect(Site::hypergridVisit('http://demo.w4os.org:3405'))->toBe(['address' => 'demo.w4os.org:3405'])
-            ->and(Site::hypergridVisit('demo.w4os.org:3405')['address'])->toBe('demo.w4os.org:3405')
-            ->and(Site::hypergridVisit(''))->toBeNull()
-            ->and(Site::hypergridVisit('  '))->toBeNull();
+        // The views' visit, the same for every site
+        $visit = fn (string $gatekeeper) => W4OS\Views\HypergridVisit::of($gatekeeper, [], 3, '2026-11-30', '%1$s or %2$s');
+        expect($visit('http://demo.w4os.org:3405'))->toBe(['address' => 'demo.w4os.org:3405', 'examples' => ''])
+            ->and($visit('demo.w4os.org:3405')['address'])->toBe('demo.w4os.org:3405')
+            ->and($visit(''))->toBeNull()
+            ->and($visit('  '))->toBeNull()
+            ->and((string) file_get_contents(dirname(__DIR__).'/classes/Site.php'))->toContain('\\W4OS\\Views\\HypergridVisit::of(');
     });
 
     test('is read from the grid info of the engine (its gatekeeper)', function () {
@@ -51,7 +54,7 @@ describe('the visit of the grid from another one', function () {
     });
 
     test('is a shortcode of the site, its title and level as options', function () {
-        $list = Site::shortcodeList([]);
+        $list = Site::shortcodeList((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->shortcodesOf());
         $codes = array_column($list, 'code');
         $visit = $list[array_search('[hypergrid-visit]', $codes, true)];
 
@@ -65,24 +68,27 @@ describe('the visit of the grid from another one', function () {
 
         expect($with)->toContain('<p>w4os.hg_visit_text_examples(Wolf Territories, Groovy Verse ou Kitely)</p>')
             ->and(render_visit(['address' => 'a.org:8002', 'examples' => '']))->toContain('<p>w4os.hg_visit_text</p>')
-            ->and(Site::joinOr(['Wolf Territories', 'Groovy Verse', 'Alternate Metaverse', 'Kitely'], '%1$s ou %2$s'))->toBe('Wolf Territories, Groovy Verse, Alternate Metaverse ou Kitely')
-            ->and(Site::joinOr(['Kitely', ' '], '%1$s or %2$s'))->toBe('Kitely')
-            ->and(Site::joinOr([], '%1$s or %2$s'))->toBe('')
+            ->and(W4OS\Views\HypergridVisit::joined(['Wolf Territories', 'Groovy Verse', 'Alternate Metaverse', 'Kitely'], '%1$s ou %2$s'))->toBe('Wolf Territories, Groovy Verse, Alternate Metaverse ou Kitely')
+            ->and(W4OS\Views\HypergridVisit::joined(['Kitely', ' '], '%1$s or %2$s'))->toBe('Kitely')
+            ->and(W4OS\Views\HypergridVisit::joined([], '%1$s or %2$s'))->toBe('')
             ->and(Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__).'/w4os.yaml')['hypergrid'])->toBe(['examples' => ['Wolf Territories', 'Groovy Verse', 'GBG World', 'Alternate Metaverse', 'DigiWorldz', 'New Life Italy', 'Neverworld', "Darkheart's Playground", 'Cave Grid', 'Kitely'], 'count' => 3])
-            ->and((string) file_get_contents(dirname(__DIR__).'/blueprints.yaml'))->toContain('hypergrid.examples:', 'hypergrid.count:');
+            // Settings of every site (x-admin.site), their defaults the plugin's own, never in Grav's admin
+            ->and(array_column((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->siteFormOf()['fields'], 'default', 'name')['hypergridExamples'])->toBe(Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__).'/w4os.yaml')['hypergrid']['examples'])
+            ->and(Site::SITE_SETTINGS)->toMatchArray(['hypergridExamples' => 'hypergrid.examples', 'hypergridCount' => 'hypergrid.count'])
+            ->and((string) file_get_contents(dirname(__DIR__).'/blueprints.yaml'))->not->toContain('hypergrid');
     });
 
     test('names a few of the grids, the same all day, others another day, all of them with a count of 0, none without a list', function () {
         $grids = Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__).'/w4os.yaml')['hypergrid']['examples'];
-        $today = Site::examplesOfDay($grids, 3, '2026-11-21');
-        $week = array_map(fn (int $day) => Site::examplesOfDay($grids, 3, sprintf('2026-11-%02d', $day)), range(21, 27));
+        $today = W4OS\Views\HypergridVisit::ofDay($grids, 3, '2026-11-21');
+        $week = array_map(fn (int $day) => W4OS\Views\HypergridVisit::ofDay($grids, 3, sprintf('2026-11-%02d', $day)), range(21, 27));
 
         expect($today)->toHaveCount(3)
             ->and(array_diff($today, $grids))->toBe([])
-            ->and(Site::examplesOfDay($grids, 3, '2026-11-21'))->toBe($today)
+            ->and(W4OS\Views\HypergridVisit::ofDay($grids, 3, '2026-11-21'))->toBe($today)
             ->and(count(array_unique(array_map('serialize', $week))))->toBeGreaterThan(1)
-            ->and(Site::examplesOfDay($grids, 0, '2026-11-21'))->toHaveCount(10)
-            ->and(Site::examplesOfDay(['Kitely', ' ', 'Kitely'], 3, '2026-11-21'))->toBe(['Kitely'])
-            ->and(Site::examplesOfDay([], 3, '2026-11-21'))->toBe([]);
+            ->and(W4OS\Views\HypergridVisit::ofDay($grids, 0, '2026-11-21'))->toHaveCount(10)
+            ->and(W4OS\Views\HypergridVisit::ofDay(['Kitely', ' ', 'Kitely'], 3, '2026-11-21'))->toBe(['Kitely'])
+            ->and(W4OS\Views\HypergridVisit::ofDay([], 3, '2026-11-21'))->toBe([]);
     });
 });
