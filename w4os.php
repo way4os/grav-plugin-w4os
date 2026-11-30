@@ -221,7 +221,38 @@ class W4osPlugin extends Plugin
             return;
         }
         foreach (\W4OS\Views\Notice::listed($document) as $notice) {
-            $this->grav['messages']->add(\W4OS\Views\Notice::html($site->notice($notice)), $notice['level']);
+            // What it asks, done from the notice where the engine can (Restart now), the command under it as the other way
+            $button = Site::noticeButton($notice, $site->level(), Utils::getNonce('w4os-notice'), fn (string $key) => $site->translate($key));
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($site->notice($notice)).$button, $notice['level']);
+        }
+    }
+
+    /**
+     * What a notice of every admin page asks, done (its action: the restart of an instance): the notice as the engine gives it
+     * now, found by its code, never an operation posted; for a manager whose level may; said, then the page again.
+     *
+     * @param array<string,mixed> $post
+     */
+    private function noticeAction(array $post): void
+    {
+        $site = $this->site();
+        $asked = $site->openApi()->adminOf()['notices'] ?? null;
+        if (! Utils::verifyNonce((string) ($post['nonce'] ?? ''), 'w4os-notice') || ! is_array($asked) || ! $site->isManager()) {
+            $this->grav['messages']->add($site->translate('w4os.error_nonce'), 'error');
+
+            return;
+        }
+        try {
+            $notices = array_column(\W4OS\Views\Notice::listed($site->engine()->call($asked['method'], $asked['path'])), null, 'code');
+            $action = $notices[(string) ($post['w4os_notice'] ?? '')]['action'] ?? null;
+            $request = is_array($action) && \W4OS\Views\Notice::allows($action, $site->level()) ? \W4OS\Views\Notice::request($action) : null;
+            $request === null && throw new FormError('w4os.error_invalid_request');
+            $site->engine()->call($request['method'], $request['path'], $request['data'], [], false);
+            $this->done('w4os.'.\W4OS\Views\Done::key('restart'), $this->grav['uri']->path(), [(string) $action['name']]);
+        } catch (EngineException $e) {
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->failureText($e, 'restart')), 'error');
+        } catch (FormError $e) {
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->errorText($e)), 'error');
         }
     }
 
@@ -768,6 +799,9 @@ class W4osPlugin extends Plugin
             ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['action'], $_POST['post']) && $this->postAction((array) $_POST);
         } elseif ($page[0] === 'search') {
             $this->grav['page']->title($this->site()->translate('w4os.search'));
+        } elseif ($type !== false && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['w4os_notice'])) {
+            // The button of a notice of the admin (Restart now), on any page of it
+            $this->noticeAction((array) $_POST);
         } elseif ($type === 'dashboard' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'announce_pages') {
             $this->announcePages((string) ($_POST['nonce'] ?? ''));
         } elseif (Site::serviceGroup((string) $type) !== null && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'run_task') {

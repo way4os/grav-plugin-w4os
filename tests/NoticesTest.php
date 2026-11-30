@@ -39,3 +39,26 @@ test('every error a template of the plugin shows is drawn as a notice, with its 
         expect($source)->toContain("{{ $error|w4os_notice }}", $template)->not->toContain("{{ $error }}");
     }
 });
+
+describe('a notice of a restart', function () {
+    $action = ['label' => 'action_restart_now', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance', 'name' => 'demo',
+        'attributes' => ['simulators' => false], 'ask' => 'ask_restart_robust', 'access' => ['level' => 200, 'self' => false]];
+    $notice = ['level' => 'warning', 'kind' => 'restart', 'code' => 'restart-robust', 'params' => [], 'detail' => "robust service needs to be restarted\nopensim restart demo --robust", 'action' => $action];
+    $translate = fn (string $key) => "[$key]";
+
+    test('has the button that does it, asked first, for who may; the command stays under it', function () use ($notice, $translate) {
+        $html = Site::noticeButton($notice, 250, 'n0nce', $translate);
+
+        expect($html)->toContain('<form method="post" class="w4os-notice-action', 'name="w4os_notice" value="restart-robust"', 'name="nonce" value="n0nce"',
+            'data-w4os-ask="[w4os.ask_restart_robust]"', '>[w4os.action_restart_now]</button>')
+            // Not for who may not, nor for a notice with nothing to do
+            ->and(Site::noticeButton($notice, 100, 'n0nce', $translate))->toBe('')
+            ->and(Site::noticeButton(array_diff_key($notice, ['action' => 1]), 250, 'n0nce', $translate))->toBe('');
+    });
+
+    test('is done on any page of the admin, by the operation the engine gives it now, never one posted', function () {
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+
+        expect($plugin)->toContain("isset(\$_POST['w4os_notice'])", '\\W4OS\\Views\\Notice::request($action)', "Utils::verifyNonce((string) (\$post['nonce'] ?? ''), 'w4os-notice')");
+    });
+});

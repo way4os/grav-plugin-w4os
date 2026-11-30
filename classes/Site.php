@@ -3639,6 +3639,28 @@ final class Site
     }
 
     /**
+     * The button that does what a notice asks (its `action`: Restart now), posted to the page, the question of the engine asked
+     * first; empty for a notice with nothing to do, or for someone whose level may not (the access of the action).
+     *
+     * @param array<string,mixed> $notice
+     * @param \Closure(string $key): string $translate
+     */
+    public static function noticeButton(array $notice, int $level, string $nonce, \Closure $translate): string
+    {
+        $action = $notice['action'] ?? null;
+        if (! is_array($action) || \W4OS\Views\Notice::request($action) === null || ! \W4OS\Views\Notice::allows($action, $level)) {
+            return '';
+        }
+        $e = fn (string $text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $ask = isset($action['ask']) ? $translate('w4os.'.$action['ask']) : '';
+
+        return '<form method="post" class="w4os-notice-action mt-2"><input type="hidden" name="w4os_notice" value="'.$e((string) $notice['code']).'">'
+            .'<input type="hidden" name="nonce" value="'.$e($nonce).'">'
+            .'<button type="submit" class="btn btn-sm btn-warning"'.($ask === '' ? '' : ' data-w4os-ask="'.$e($ask).'" onclick="return confirm(this.dataset.w4osAsk)"').'>'
+            .$e($translate('w4os.'.($action['label'] ?? 'action_restart'))).'</button></form>';
+    }
+
+    /**
      * The text of a notice (Site::notice()), with the translation of a key of the language files given.
      *
      * @param string|array{code?: string, params?: array<string,scalar>, detail?: string} $notice

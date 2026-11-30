@@ -118,7 +118,7 @@ describe('what the engine tells a manager on every admin page', function () {
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
         expect($plugin)->toContain("str_contains(\$output, '<!-- w4os:admin-messages -->') && \$this->adminNotices();")
-            ->and($plugin)->toContain("\$site->openApi()->adminOf()['notices']", '\\W4OS\\Views\\Notice::listed($document)', "\$site->notice(\$notice)), \$notice['level']")
+            ->and($plugin)->toContain("\$site->openApi()->adminOf()['notices']", '\\W4OS\\Views\\Notice::listed($document)', "\$site->notice(\$notice)).\$button, \$notice['level']")
             ->and((new Contract(EngineContract::document()))->adminOf()['notices'])->toBe(['operation' => 'listNotices', 'method' => 'GET', 'path' => '/notices']);
     });
 });
