@@ -108,7 +108,6 @@ w4os:
   setting_console_user: 'Defnyddiwr y consol'
   setting_console_pass: 'Cyfrinair y consol'
   setting_console_port: 'Porth y consol'
-  setting_console_port_help: "Porth consol pell Robust, sy'n ei yrru."
   setting_assets_service_uri: 'URI gwasanaeth asedau'
   setting_profile_service_uri: 'URI gwasanaeth proffiliau'
   uri_default_robust: 'Rhagosodiad: cyfeiriad Robust.'
@@ -120,7 +119,6 @@ w4os:
   exclude_nomail: 'Cyfrifon heb gyfeiriad ebost'
   exclude_hypergrid: 'Ymwelwyr Hypergrid'
   setting_allow_multiple_avatars: 'Caniatáu sawl afatar'
-  setting_allow_multiple_avatars_help: 'Caniatáu mwy nag un afatar ar gyfer cyfeiriad ebost unigol.'
   setting_reserved_names: 'Enwau gwaharddedig'
   setting_reserved_names_help: 'No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid.'
   settings_economy: "Gosodiadau'r economi"
@@ -162,7 +160,6 @@ w4os:
   provide_path: Llwybr
   provide_offline_help_core: "Nid yw modiwl negeseuon all-lein craidd OpenSimulator yn delio â'r opsiwn anfon ebost ymlaen sydd ar gael yng ngosodiadau'r viewer."
   economy_helper_uri: 'URI helper economi'
-  economy_helper_uri_help: 'Rhaid gosod yr URL yn ffurfweddiad Robust.'
   economy_help_helpers: "Mae helpers economi yn sgriptiau ychwanegol sydd eu hangen os wyt ti'n rhedeg economi ar dy grid (gydag arian cyfred go iawn neu ffug)."
   economy_help_scripts: "Mae sgriptiau'r helpers yn caniatáu cyfathrebu rhwng y gweinydd arian a'r grid: diweddariad balans cyfredol, amcangyfrif cost arian cyfred, gwerthu tir a gwrthrychau, taliadau ..."
   economy_help_module: 'Dim ond yr helpers gwe sydd eu hangen ar fodiwl y gweinydd arian y mae’r ategyn hwn yn eu darparu. Rhaid gosod a ffurfweddu modiwl trydydd parti ar yr efelychydd, er enghraifft:'
@@ -178,7 +175,6 @@ w4os:
   money_script_access_key_help: 'Dewisa allwedd mynediad unigryw a’i gosod yn MoneyServer.ini'
   search_engine_url: 'URL y peiriant chwilio'
   search_url_help_viewer: 'URL y peiriant chwilio a ddefnyddir gan y viewer i ddarparu canlyniadau chwilio (heb ddadleuon).'
-  search_url_help_one: "Dim ond un y gellir ei osod, mae'r llinellau eraill yn enghreifftiau amgen."
   search_url_help_web: "Sylwa fod URL Chwilio yn wahanol i URL chwilio Gwe, nad yw W4OS yn ei drin ar hyn o bryd. Mae chwiliad gwe yn berthnasol os oes gen ti dudalen chwilio gwe sy'n ymroddedig i gynnwys grid, sy'n darparu canlyniadau gydag URLs yn y byd (hop:// neu secondlife://). Mae'n ddewisol a chyfeirir ato yma dim ond i ddadamwyso gosodiadau sydd yn anffodus ag enwau tebyg."
   search_register_url: 'URL Cofrestru Chwilio'
   search_include_2do: 'Cynnwys 2do.directory'
@@ -186,9 +182,7 @@ w4os:
   search_register_help_2do: "Argymhellir cofrestru ar 2do.directory: yna mae rhanbarthau'r grid i'w cael yn chwiliad y gridiau eraill hefyd."
   web_search_url: "URL chwilio'r we"
   web_search_help: "Tudalen we lle mae pobl yn chwilio lleoedd, digwyddiadau a phobl y grid; mae'r viewers yn ei hagor o'u ffenestr chwilio. Mae URL y peiriant chwilio uchod yn beth arall: mae'r efelychwyr yn ei galw, does neb yn ei gweld."
-  tip_web_search: "Ffurflen chwilio i'r cyhoedd"
   search_register_help_data: 'Gwasanaeth data, a ddefnyddir i gofrestru rhanbarthau, gwrthrychau neu dir ar werth.'
-  search_register_help_several: 'Gelli di gofrestru gyda sawl peiriant chwilio.'
   search_register_help_prefix: 'Rhaid i bob llinell fod â dynodwr unigryw yn dechrau gyda "DATA_SRV_"'
   events_help_fetch: "URL gweinydd HYPEvents, a ddefnyddir i nôl digwyddiadau sydd i ddod a'u gwneud ar gael yn y chwiliad."
   search_intro: 'Search of the places, the events and the classifieds of the grid, from the search window of the viewers.'
@@ -231,15 +225,10 @@ w4os:
   tip_economy_url: 'Lle mae currency.php a landtool.php'
   tip_gloebit_environment: 'Blwch tywod i brofi, cynhyrchu i werthu'
   tip_gloebit_keys: 'O dy gyfrif masnachwr Gloebit'
-  tip_currency_rate: "US$ am 1000 o unedau'r byd"
-  tip_money_script_key: 'Yr un fath yn MoneyServer.ini'
   tip_podex_message: 'Yn cael ei ddangos cyn y teleportio'
   tip_podex_url: 'Lle mae terfynellau Podex'
   tip_search_url: "Yn cael ei defnyddio'n uniongyrchol gan yr efelychwyr"
-  tip_guide_source: 'URL neu ffeil o gyrchfannau'
-  tip_guide_url: "Y dudalen y mae'r viewers yn ei dangos"
   tip_offline_url: 'Yn cael ei galw gan yr efelychwyr'
-  tip_assets_url: "Lle mae lluniau'r byd yn cael eu gweini"
   motd_welcome: 'Croeso i %1$s, %2$s!'
   motd_visitor: teithiwr
   motd_avatar: 'Croeso, %s'
@@ -251,7 +240,6 @@ w4os:
   guide_help_feature: "Mae'r canllaw cyrchfannau yn nodwedd Viewer 3, sy'n darparu ffenestr gydag awgrymiadau lleoedd."
   guide_help_places: "Er nad yw'n orfodol, ac na fydd pob afatar yn elwa ohono, mae'n ffordd ddefnyddiol o gynnig rhestr o leoedd i'w gweld iddynt, o dy grid dy hun neu o'r tu allan."
   offline_helper: 'Helper negeseuon all-lein'
-  offline_helper_help: 'Gosoda’r URL yn ffurfweddiadau OpenSimulator.'
   assets_url: 'URL y gweinydd asedau gwe'
   assets_external_help: "Os yw 'Darparu Gweinydd Asedau Gwe' wedi'i analluogi, mae angen gosod gwasanaeth trydydd parti a rhoi ei URL yma er mwyn i'r ategyn weithio'n iawn."
   assets_path_help: "Unrhyw lwybr o dan y wefan: mae'r injan yn gweini'r lluniau yno, beth bynnag am yr helpers."
@@ -705,32 +693,24 @@ w4os:
   setting_welcome_help: "Y dudalen groeso a ddangosir yn y viewer gyda'r ffurflen mewngofnodi. Tudalen fer, heb sgrolio, gyda dim ond gwybodaeth hanfodol. Mae'n ofynnol, neu o leiaf yn cael ei argymell yn fawr."
   setting_economy: Economi
   setting_economy_help: "Arian a rhai gwasanaethau eraill y mae'r viewer yn eu holi. Nid yw'r afatarau yn eu hagor yn uniongyrchol."
-  setting_about: 'Am y grid hwn'
-  settings_grid_info: 'Grid info'
-  settings_menu_grid_info: 'Grid info'
-  grid_info_intro: 'The pages the grid announces to the viewers, shown in their grid manager: set each one here, or on its own page.'
-  setting_set_on_page: 'Set on its own page'
-  setting_about_help: "Tudalen wybodaeth fanwl ar dy wefan, trwy ddolen a ddangosir ar dudalen mewngofnodi'r viewer."
+  setting_about: 'Tudalen Amdanom'
+  value_none: Dim
+  grid_info_intro: 'What the grid is, and the pages it announces to the viewers, shown in their grid manager: each one chosen here.'
   setting_register: 'Tudalen gofrestru'
   setting_groups_external: 'Cyfeiriad grwpiau ar gyfer gridiau eraill'
   setting_registration: Cofrestru
   setting_registration_help: "Ar gau, nid yw'r grid yn cyhoeddi tudalen gofrestru ac nid yw ei wefannau'n creu afatar newydd."
   registration_open: 'Ar agor'
   registration_closed: 'Ar gau'
-  setting_register_help: 'Dolen i gofrestru afatar.'
   setting_register_default: 'Left empty, the site shows the registration where its profiles are.'
   site_login_page: 'Login page'
-  site_login_page_help: 'The page of the site where a visitor signs in. Left empty, the page of the profiles.'
-  setting_help: Cymorth
-  setting_help_help: 'Dolen i dudalen gymorth ar dy wefan.'
-  setting_password: 'Adferiad cyfrinair'
-  setting_password_help: 'Dolen i dudalen cyfrinair coll.'
-  setting_grid_status: 'Statws grid'
-  setting_grid_status_help: 'Tudalen statws y grid.'
+  site_login_page_help: 'Os yn wag, tudalen y proffiliau.'
+  setting_help: 'Tudalen gymorth'
+  setting_password: 'Tudalen adfer cyfrinair'
+  setting_grid_status: 'Tudalen statws y grid'
   setting_grid_status_rss: 'Ffrwd statws y grid'
   setting_grid_status_rss_help: "Ffrwd statws y grid y mae'r viewers yn ei darllen (RSS)."
   setting_web_profile: 'Proffil afatar'
-  setting_web_profile_help: 'Yr URL sylfaenol ar gyfer proffiliau gwe afatar.'
   web_profile_tags_help: 'The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it.'
   web_address_page: 'Dewiswch dudalen'
   web_address_helpers: 'Provided by the helpers'

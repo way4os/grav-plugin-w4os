@@ -10,9 +10,13 @@
   <legend class="{{ form_field_outer_label_classes ?? 'col-12 col-md-3 col-form-label' }}">
     <span class="form-label">{{ field.label|t }}</span>
     {%- if field.help %}<small class="form-hint">{{ field.help|t }}</small>{% endif %}
+    {#- The page of the other settings of its service, under its label #}
+    {%- if field.w4os_link %}<small class="form-hint w4os-settings-link"><a href="{{ field.w4os_link.url|e('html_attr') }}">{{ field.w4os_link.text|t }}</a></small>{% endif %}
   </legend>
   <div class="{{ form_field_outer_data_classes ?? 'col-12 col-md-9' }} w4os-fieldset-parts">
     {% include 'forms/default/fields.html.twig' with {name: field.name, fields: field.fields} %}
+    {#- The whole address it gives, between its inputs and its description (js/web-address.js keeps it as it is chosen) #}
+    {% if field.w4os_final is defined %}<div class="form-text w4os-final-url"{% if field.w4os_final == '' %} hidden{% endif %}>{{ field.w4os_final }}</div>{% endif %}
     {% if field.description is defined %}<span class="form-description">{{ (form_field_description ?? field.description|t)|raw }}</span>{% endif %}
   </div>
 </fieldset>

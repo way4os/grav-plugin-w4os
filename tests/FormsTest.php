@@ -222,7 +222,7 @@ describe('the pages of an account', function () {
             ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->not->toContain("redirectLangSafe(\$this->grav['config']->get('plugins.login.route'");
     });
 
-    test('have their settings with the avatars: the login page a page of the site to choose, the registration page a page or a custom URL', function () {
+    test('have their settings with the avatars: the login page a page of the site to choose, the registration page a page or a custom URL, chosen on the grid info', function () {
         $contract = new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document());
         $pages = ['https://example.org/profile' => 'Avatar profile (/profile)'];
         $site = W4OS\Views\Contract::sections($contract->siteFormOf(), ['avatars']);
@@ -231,8 +231,9 @@ describe('the pages of an account', function () {
 
         expect($fields['loginPage'])->toMatchArray(['type' => 'select', 'label' => 'w4os.site_login_page'])
             // The page chosen before is kept when it is none of the pages now
-            ->and($fields['loginPage']['options'])->toBe(['' => '', 'https://example.org/profile' => 'Avatar profile (/profile)', 'https://example.org/members' => 'https://example.org/members'])
-            ->and($avatars['registerPage'])->toMatchArray(['type' => 'fieldset', 'classes' => 'w4os-web-address', 'label' => 'w4os.setting_register'])
+            ->and($fields['loginPage']['options'])->toBe(['' => 'w4os.value_none', 'https://example.org/profile' => 'Avatar profile (/profile)', 'https://example.org/members' => 'https://example.org/members'])
+            // Shown with the avatars as the grid info has it, changed there
+            ->and($avatars['registerPage'])->toMatchArray(['type' => 'fieldset', 'classes' => 'w4os-web-address', 'label' => 'w4os.setting_register', 'disabled' => true])
             // The helpers have no registration page
             ->and(array_keys($avatars['registerPage']['fields']))->toBe(['registerPage.way', 'registerPage.page', 'registerPage.url']);
     });

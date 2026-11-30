@@ -1485,7 +1485,7 @@ final class Site
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_splash' => '/splash', 'settings_offline' => '/offline',
-        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_gridinfo' => '/grid/info', 'settings_site' => '/site', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
+        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_site' => '/site', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -2399,7 +2399,7 @@ final class Site
      */
     public const ADMIN_ICONS = [
         'dashboard' => 'ti ti-layout-dashboard',
-        'settings_grid' => 'ti ti-world-cog', 'settings_connection' => 'ti ti-plug-connected', 'settings_gridinfo' => 'ti ti-info-circle',
+        'settings_grid' => 'ti ti-world-cog',
         'simulators' => 'ti ti-server',
         'regions' => 'ti ti-map', 'settings_map' => 'ti ti-map-2',
         'manage' => 'ti ti-users', 'models' => 'ti ti-shirt', 'flux' => 'ti ti-message-circle', 'settings_avatars' => 'ti ti-user-cog',
@@ -2493,7 +2493,7 @@ final class Site
      */
     public const ADMIN_PLACES = [
         'dashboard' => 'dashboard',
-        'grid' => 'settings_grid', 'grid/connection' => 'settings_connection', 'grid/info' => 'settings_gridinfo',
+        'grid' => 'settings_grid',
         'simulators' => 'simulators',
         'regions' => 'regions', 'regions/map' => 'settings_map',
         'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',
@@ -2594,11 +2594,16 @@ final class Site
     {
         $part = (array) ($place['part'] ?? []);
         $section = (string) (((array) ($part['sections'] ?? []))[0] ?? '');
-        if ($section === '') {
-            return '';
-        }
-        foreach (self::partsAt($pages, $type) as $index => $shown) {
-            if (($shown['kind'] ?? '') === ($part['kind'] ?? '') && ($shown['group'] ?? '') === ($part['group'] ?? '') && in_array($section, (array) ($shown['sections'] ?? []), true)) {
+        $parts = self::partsAt($pages, $type);
+        foreach ($parts as $index => $shown) {
+            if (($shown['kind'] ?? '') !== ($part['kind'] ?? '') || ($shown['group'] ?? '') !== ($part['group'] ?? '')) {
+                continue;
+            }
+            // A part of no section is a tab of its own where the page has several parts (p<index>)
+            if ($section === '') {
+                return count($parts) > 1 && ! isset($shown['sections']) ? "#p$index" : '';
+            }
+            if (in_array($section, (array) ($shown['sections'] ?? []), true)) {
                 return '#'.str_replace('_', '-', "p$index-$section");
             }
         }

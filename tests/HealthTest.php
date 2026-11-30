@@ -92,22 +92,22 @@ describe('the health page of the admin', function () {
         $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => "[$key]"));
         $twig->addFunction(new \Twig\TwigFunction('w4os_time', fn ($value) => '', ['is_safe' => ['html']]));
         $row = ['id' => 'x', 'label' => 'SRV_ProfileServerURI', 'kind' => 'address', 'url' => 'http://example.org/profile', 'level' => 'error', 'status' => '404'];
-        $with = $twig->render('w4os/health-row.html.twig', ['row' => $row + ['settingUrl' => '/w4os/grid/connection']]);
+        $with = $twig->render('w4os/health-row.html.twig', ['row' => $row + ['settingUrl' => '/w4os/grid']]);
 
-        // The page of the plugin that shows the part: the section of the grid form where it is, the page of a service
-        expect(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('settings_connection')
-            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'gridName']))->toBe('settings_grid')
-            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]]))->toBe('settings_grid')
-            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'helpPage']))->toBe('settings_gridinfo')
-            // On the tab of its field, where its page has several
-            ->and(Site::placeTab($pages, 'settings_grid', ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], 'field' => 'webProfileUrl']))->toBe('#p0-avatars')
-            ->and(Site::placeTab($pages, 'settings_connection', ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('#p1-robust')
+        // The page of the plugin that shows the part: the section of the grid form where it is, the grid info, the page of a service
+        expect(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('settings_grid')
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'gridName']))->toBe('settings_grid')
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'helpPage']))->toBe('settings_grid')
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'avatars'], 'field' => 'excludeFromStats']))->toBe('settings_avatars')
+            // On the tab of its field, where its page has several; the grid info is its first
+            ->and(Site::placeTab($pages, 'settings_grid', ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('#p2-robust')
+            ->and(Site::placeTab($pages, 'settings_grid', ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'webProfileUrl']))->toBe('#p0')
             ->and(Site::placeTab($pages, 'settings_splash', ['part' => ['kind' => 'settings', 'group' => 'splash'], 'field' => 'welcomePage']))->toBe('')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'path']))->toBe('settings_search')
             // No part, or one no page shows: no link
             ->and(Site::settingPage($pages, ['label' => 'welcome']))->toBeNull()
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'nothing']]))->toBeNull()
-            ->and($with)->toContain('href="&#x2F;w4os&#x2F;grid&#x2F;connection"', '[w4os.action_edit]')
+            ->and($with)->toContain('href="&#x2F;w4os&#x2F;grid"', '[w4os.action_edit]')
             ->and($twig->render('w4os/health-row.html.twig', ['row' => $row]))->not->toContain('w4os.action_edit');
     });
 

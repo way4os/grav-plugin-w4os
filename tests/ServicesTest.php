@@ -22,7 +22,8 @@ describe('the settings pages of the services of the grid', function () {
         expect(array_slice($pages, array_search('settings_avatars', $pages, true) + 1, 7))->toBe(['settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets'])
             ->and(admin_titles()['settings_helpers'])->toBe(['title' => 'w4os.site_helpers', 'pretitle' => 'w4os.group_services'])
             ->and($routes['settings_helpers'])->toBe('/w4os/helpers')
-            ->and($routes['settings_connection'])->toBe('/w4os/grid/connection')
+            ->and($routes['settings_grid'])->toBe('/w4os/grid')
+            ->and($routes)->not->toHaveKey('settings_connection')
             ->and(array_unique(array_column(array_intersect_key(admin_titles(), $services), 'pretitle')))->toBe(['w4os.group_services'])
             ->and(Site::serviceGroup('models'))->toBeNull();
     });
@@ -144,7 +145,8 @@ describe('the settings pages of the services of the grid', function () {
         $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('economy');
         $fields = Items::fields(FormView::of($form, ['provide' => true, 'economyModule' => 'Gloebit', 'path' => 'helpers'], null, true, 250), shown: true, translate: $t, base: 'http://grid.example.org/');
 
-        expect($fields['path'])->toMatchArray(['type' => 'w4os_path', 'base' => 'http://grid.example.org/', 'help' => 'w4os.tip_economy_url', 'description' => '[economy_helper_uri_help]'])
+        expect($fields['path'])->toMatchArray(['type' => 'w4os_path', 'base' => 'http://grid.example.org/', 'help' => 'w4os.tip_economy_url'])
+            ->and($fields['path'])->not->toHaveKey('description')
             ->and($fields['gloebitConfiguration'])->toMatchArray(['type' => 'display', 'label' => 'w4os.gloebit_configuration'])
             ->and($fields['gloebitConfiguration']['content'])->toContain('[gloebit_help_crash] [gloebit_help_linux]');
     });

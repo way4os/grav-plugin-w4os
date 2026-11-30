@@ -35,7 +35,7 @@ describe('bundled engine', function () {
         $taken = array_filter($routes, fn (string $route) => $route === '/helpers' || str_starts_with($route, '/helpers/') || Embedded::answers($route, 'https://example.org/helpers', $configured));
 
         expect($taken)->toBe([])
-            ->and(array_keys($routes))->toContain('settings_helpers', 'settings_connection', 'settings_grid')
+            ->and(array_keys($routes))->toContain('settings_helpers', 'settings_grid')
             ->and($routes['settings_helpers'])->toBe('/w4os/helpers')
             // The helpers do answer what is theirs, beside it
             ->and(Embedded::answers('/helpers/query.php', 'https://example.org/helpers', $configured))->toBeTrue();

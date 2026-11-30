@@ -4,4 +4,5 @@
     {{ form_field_label|raw }}
     {%- if form_field_required %} <span class="required">*</span>{% endif -%}
     {%- if field.help %}<small class="form-hint">{{ field.help|t }}</small>{% endif -%}
+    {%- if field.w4os_link %}<small class="form-hint w4os-settings-link"><a href="{{ field.w4os_link.url|e('html_attr') }}">{{ field.w4os_link.text|t }}</a></small>{% endif -%}
 {%- endblock %}

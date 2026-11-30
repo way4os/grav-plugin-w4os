@@ -25,20 +25,18 @@ describe('the settings of the grid and of its avatars', function () {
             ->and(is_file(dirname(__DIR__).'/pages/settings_map.md'))->toBeTrue();
     });
 
-    test('the grid in the tabs of its groups: Grid, Robust, Services, Avatars', function () {
+    test('the grid in the tabs of its groups: Robust, Services, Links', function () {
         $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('grid');
         $fields = Items::fields(FormView::of($form, [], null, true, 250), shown: true);
         $tabs = $fields['groups']['fields'];
 
         expect($fields['groups']['type'])->toBe('tabs')
-            ->and(array_keys($tabs))->toBe(['grid', 'robust', 'services', 'avatars', 'links'])
+            ->and(array_keys($tabs))->toBe(['robust', 'services', 'links'])
             // The form of the grid whole; a page of the admin shows the sections the engine says for it (the teleport links, under the site)
             ->and(Site::settingPage((new Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'], ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]))->toBe('settings_links')
             ->and(admin_titles()['settings_links'])->toBe(['title' => 'w4os.group_links', 'pretitle' => 'w4os.admin_site'])
-            ->and($tabs['grid']['title'])->toBe('w4os.settings_menu_grid')
             ->and(array_keys($tabs['robust']['fields']))->toContain('gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort')
             ->and($tabs['robust']['fields']['database'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_robust_database'])
-            ->and($tabs['avatars']['fields']['excludeFromStats'])->toMatchArray(['type' => 'checkboxes'])
             ->and($tabs['robust']['fields']['consolePass'])->toMatchArray(['type' => 'password']);
 
         return $tabs;
@@ -58,7 +56,7 @@ describe('the settings of the grid and of its avatars', function () {
             ->and(Items::conditions(FormView::of($form, [], null, true, 250)))->toBe([])
             ->and(Items::defaulted(FormView::of($form, [], null, true, 250)))->toBeTrue()
             ->and(Items::defaulted(FormView::of((new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('avatars'), [], null, true, 250)))->toBeFalse();
-    })->depends('the grid in the tabs of its groups: Grid, Robust, Services, Avatars');
+    })->depends('the grid in the tabs of its groups: Robust, Services, Links');
 
     test('a Use default unchecked is no more checked, though the form was filled with it', function () {
         $data = ['assetServerUri' => ['useDefault' => true, 'value' => 'http://a.example.org:8003'], 'moneyDatabase' => ['useDefault' => true], 'gridName' => 'Mine'];
@@ -69,12 +67,13 @@ describe('the settings of the grid and of its avatars', function () {
             ->and($posted['gridName'])->toBe('Mine');
     });
 
-    test('the names an avatar may not take as a list, one by line; several avatars by email as a box', function () {
+    test('the names an avatar may not take as a list, one by line; several avatars by email as a box; the avatars left out of the statistics with them', function () {
         $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('avatars');
         $fields = Items::fields(FormView::of($form, ['reservedNames' => ['Default', 'Test']], null, true, 250), shown: true);
 
         expect($fields['reservedNames'])->toMatchArray(['type' => 'array', 'value_only' => true])
-            ->and($fields['allowMultipleAvatars']['type'])->toBe('checkbox');
+            ->and($fields['allowMultipleAvatars']['type'])->toBe('checkbox')
+            ->and($fields['excludeFromStats'])->toMatchArray(['type' => 'checkboxes']);
     });
 });
 

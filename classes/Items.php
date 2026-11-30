@@ -66,14 +66,24 @@ final class Items
                     }
                     $input = self::hidden($input);
                 }
+                // The settings of its service on a page of their own (`settings`): a link to it under its label, named for that page
+                if (isset($field['settings']['part']) && $placed !== null && ($url = $placed(['part' => (array) $field['settings']['part']])) !== null) {
+                    $input['w4os_link'] = ['url' => $url, 'text' => 'w4os.'.$field['settings']['title']];
+                }
+                // The whole address a web address gives, under its inputs (FormView::finalUrl())
+                ($field['type'] ?? '') === 'web-address' && $input['w4os_final'] = FormView::finalUrl($field, (array) ($view->item[$field['name']] ?? []));
                 $groups[$field['group']][$field['name']] = $input;
             } elseif (in_array($field['name'], $readOnly, true)) {
                 $input = ['disabled' => true] + array_diff_key(self::input($field, $translate, $base), ['validate' => 1]);
-                // Set on a page of its own (`place`, the grid info): a link to it under the field
-                if (isset($field['place']) && $placed !== null && ($url = $placed((array) $field['place'])) !== null) {
-                    $input['description'] = '['.($translate ?? fn ($key) => $key)('setting_set_on_page').']('.$url.')';
-                    $input['markdown'] = true;
+                // Its parts too (a web address: its way, its page, its path, its address)
+                foreach ($input['fields'] ?? [] as $name => $part) {
+                    $input['fields'][$name] = ['disabled' => true] + array_diff_key($part, ['validate' => 1]);
                 }
+                // Chosen on a page of its own (`place`): a link to it under its label, named for that page
+                if (isset($field['place']) && $placed !== null && ($url = $placed((array) $field['place'])) !== null) {
+                    $input['w4os_link'] = ['url' => $url, 'text' => 'w4os.'.(string) ($field['place']['title'] ?? '')];
+                }
+                ($field['type'] ?? '') === 'web-address' && $input['w4os_final'] = FormView::finalUrl($field, (array) ($view->item[$field['name']] ?? []));
                 $groups[$field['group']][$field['name']] = FormView::met($field, $view->item) ? $input : self::hidden($input);
             } else {
                 continue;
@@ -81,7 +91,7 @@ final class Items
             // A page of the site: the pages to choose from, the one chosen kept when it is none of them; none chosen is its default
             if (($field['type'] ?? '') === 'page') {
                 $chosen = rtrim((string) ($view->item[$field['name']] ?? ''), '/');
-                $groups[$field['group']][$field['name']]['options'] = ['' => ''] + $pages + ($chosen === '' || isset($pages[$chosen]) ? [] : [$chosen => $chosen]);
+                $groups[$field['group']][$field['name']]['options'] = ['' => isset($field['empty']) ? ($translate ?? fn ($key) => $key)('w4os.'.$field['empty']) : ''] + $pages + ($chosen === '' || isset($pages[$chosen]) ? [] : [$chosen => $chosen]);
                 empty($field['searchable']) || $groups[$field['group']][$field['name']]['datasets']['w4os-searchable'] = '1';
             }
             // The address of a page for people: the pages of the site to choose from, the base of the helpers its path is under
@@ -132,7 +142,8 @@ final class Items
             foreach (array_keys($pages) as $address) {
                 rtrim((string) $address, '/') === $chosen && $chosen !== '' && $chosen = (string) $address;
             }
-            $input['fields'][$name.'.page']['options'] = ['' => ''] + $pages + ($chosen === '' ? [] : [$chosen => $pages[$chosen] ?? $chosen]);
+            // The empty choice said as the field says it (None)
+            $input['fields'][$name.'.page']['options'] = ['' => (string) ($input['fields'][$name.'.page']['w4os_empty'] ?? '')] + $pages + ($chosen === '' ? [] : [$chosen => $pages[$chosen] ?? $chosen]);
             $chosen === '' || $input['fields'][$name.'.page']['default'] = $chosen;
         }
         if (isset($input['fields'][$name.'.path'])) {
@@ -363,7 +374,8 @@ final class Items
                     'datasets' => ['w4os-default' => (string) ($field['helpersPath'] ?? '')]]],
                 // The pages of the site chosen by typing a part of their name, each with its address (two pages may have one name)
                 'page' => [$name.'.page', ['type' => 'select', 'label' => false, 'options' => ['' => ''], 'outerclasses' => 'w4os-way w4os-way-page']
-                    + (empty($field['searchable']) ? [] : ['datasets' => ['w4os-searchable' => '1']])],
+                    + (empty($field['searchable']) ? [] : ['datasets' => ['w4os-searchable' => '1']])
+                    + (isset($field['empty']) ? ['w4os_empty' => ($translate ?? fn ($key) => $key)('w4os.'.$field['empty'])] : [])],
                 'url' => [$name.'.url', ['type' => 'url', 'label' => false, 'outerclasses' => 'w4os-way w4os-way-url']],
             ];
             foreach (array_keys($ways) as $way) {

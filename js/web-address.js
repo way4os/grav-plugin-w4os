@@ -22,9 +22,13 @@ document.querySelectorAll('fieldset.w4os-web-address').forEach((fieldset) => {
     const page = fieldset.querySelector('select[name$="[page]"]');
     const path = fieldset.querySelector('input[name$="[path]"]');
     const url = fieldset.querySelector('input[name$="[url]"]');
-    const shown = document.createElement('div');
-    shown.className = 'form-text w4os-final-url';
-    fieldset.appendChild(shown);
+    // Between its inputs and its description (the template puts it there), else after its inputs
+    let shown = fieldset.querySelector('.w4os-final-url');
+    if (!shown) {
+        shown = document.createElement('div');
+        shown.className = 'form-text w4os-final-url';
+        fieldset.appendChild(shown);
+    }
     const update = () => {
         let address = '';
         if (way() === 'helpers' && path) {

@@ -6,15 +6,15 @@ use W4OS\Grav\Site;
 use W4OS\Views\Contract;
 use W4OS\Views\FormView;
 
-/** The field of a page of the grid for people on the form of the grid, for a value the engine gives. */
+/** The field of a page of the grid for people on the grid info, for a value the engine gives. */
 function webAddressField(array $value, array $pages = []): array
 {
-    $form = (new Contract(EngineContract::document()))->settingsOf('grid');
+    $form = (new Contract(EngineContract::document()))->settingsOf('gridinfo');
     // The texts of the catalog, in English
     $translate = fn (string $key) => W4OS\Engine\I18n\Catalog::MESSAGES[substr($key, 5)] ?? $key;
     $fields = Items::fields(FormView::of($form, ['webProfileUrl' => $value], null, true, 250), shown: true, translate: $translate, pages: $pages);
 
-    return $fields['groups']['fields']['avatars']['fields']['webProfileUrl'];
+    return $fields['webProfileUrl'];
 }
 
 describe('the address of a page of the grid for people', function () {
@@ -31,13 +31,14 @@ describe('the address of a page of the grid for people', function () {
             ->and($parts['webProfileUrl.way'])->toMatchArray(['type' => 'radio', 'options' => ['helpers' => 'w4os.web_address_helpers', 'page' => 'w4os.web_address_page', 'url' => 'w4os.web_address_url']])
             // Each way its input, shown when its way is chosen
             // The pages chosen by typing, each with its address; the path alone, its whole address under the field, never the base before it
-            ->and($parts['webProfileUrl.page'])->toMatchArray(['type' => 'select', 'options' => ['' => ''] + $pages, 'outerclasses' => 'w4os-way w4os-way-page', 'datasets' => ['w4os-searchable' => '1']])
+            ->and($parts['webProfileUrl.page'])->toMatchArray(['type' => 'select', 'options' => ['' => 'None'] + $pages, 'outerclasses' => 'w4os-way w4os-way-page', 'datasets' => ['w4os-searchable' => '1']])
             ->and($parts['webProfileUrl.path'])->toMatchArray(['type' => 'w4os_path', 'base' => '', 'placeholder' => 'profile', 'outerclasses' => 'w4os-way w4os-way-helpers',
                 'datasets' => ['w4os-default' => 'profile', 'w4os-base' => 'https://example.org/helpers/']])
             ->and((string) file_get_contents(dirname(__DIR__).'/js/web-address.js'))->toContain('select[data-w4os-searchable]', "searchField: ['text', 'value']", 'w4os-final-url', 'path.dataset.w4osBase')
             ->and($parts['webProfileUrl.url'])->toMatchArray(['type' => 'url', 'outerclasses' => 'w4os-way w4os-way-url'])
-            // Its help names the tag an address may have
-            ->and($field['description'])->toContain('[AGENT_NAME]');
+            // Its help names the tag an address may have; the whole address it gives under it
+            ->and($field['description'])->toContain('[AGENT_NAME]')
+            ->and($field['w4os_final'])->toBe('https://example.org/helpers/profile');
     });
 
     test('has the page the grid has chosen among the pages of the site, one that is none of them kept as it is', function () use ($pages) {
@@ -47,7 +48,7 @@ describe('the address of a page of the grid for people', function () {
         $helpers = webAddressField(['way' => 'helpers', 'url' => 'https://example.org/helpers/profile'] + $base, $pages)['fields']['webProfileUrl.page'];
 
         expect($known['default'])->toBe('https://example.org/people')
-            ->and($other['options'])->toBe(['' => ''] + $pages + ['https://example.org/avatars' => 'https://example.org/avatars'])
+            ->and($other['options'])->toBe(['' => 'None'] + $pages + ['https://example.org/avatars' => 'https://example.org/avatars'])
             ->and($other['default'])->toBe('https://example.org/avatars')
             // Another way: no page chosen
             ->and($helpers)->not->toHaveKey('default');
@@ -92,8 +93,32 @@ describe('the address of a page of the grid for people', function () {
     });
 });
 
+describe('the grid info', function () {
+    test('leads from an address to the other settings of its service, from one it only shows to the page where it is chosen', function () {
+        $contract = new Contract(EngineContract::document());
+        $adminPages = $contract->adminOf()['pages'];
+        $placed = fn (array $place) => Site::settingPage($adminPages, $place);
+        $fields = Items::fields(FormView::of($contract->settingsOf('gridinfo'), [], null, true, 250), shown: true, placed: $placed);
+        $field = (string) file_get_contents(dirname(__DIR__).'/templates/forms/layouts/field/w4os-admin-field.html.twig');
+        $fieldset = (string) file_get_contents(dirname(__DIR__).'/templates/forms/fields/fieldset/w4os-admin-fieldset.html.twig');
+
+        expect(array_slice(array_keys(array_diff_key($fields, ['id' => 1])), 0, 4))->toBe(['loginUri', 'gridName', 'gridNick', 'welcomeMessage'])
+            ->and($fields['welcomePage']['w4os_link'])->toBe(['url' => 'settings_splash', 'text' => 'w4os.settings_splash'])
+            ->and($fields['registerPage']['w4os_link'])->toBe(['url' => 'settings_avatars', 'text' => 'w4os.settings_avatars'])
+            ->and($fields['webSearchUrl']['w4os_link'])->toBe(['url' => 'settings_search', 'text' => 'w4os.settings_search'])
+            ->and($fields['helpPage'])->not->toHaveKey('w4os_link')
+            // Shown here, chosen on the page of its service: its link, no other text
+            ->and($fields['economyUrl'])->toMatchArray(['disabled' => true, 'w4os_link' => ['url' => 'settings_economy', 'text' => 'w4os.settings_economy']])
+            ->and($fields['economyUrl'])->not->toHaveKey('description')
+            ->and($fields['destinationGuide']['w4os_link'])->toBe(['url' => 'settings_guide', 'text' => 'w4os.settings_guide'])
+            // Under the label, in a field and in a fieldset
+            ->and($field)->toContain('field.w4os_link.url', 'field.w4os_link.text|t')
+            ->and($fieldset)->toContain('field.w4os_link.url', 'field.w4os_final');
+    });
+});
+
 describe('the splash page of the grid', function () {
-    test('has its page of settings under the services of the admin, as the engine places it, with the address of the page and the blocks of the helpers', function () {
+    test('has its page of settings under the services of the admin, as the engine places it, with the address of the page as the grid info has it and the blocks of the helpers', function () {
         $routes = Site::adminRoutes(['admin' => '/w4os'], []);
         $form = (new Contract(EngineContract::document()))->settingsOf('splash');
         $view = FormView::of($form, ['welcomePage' => ['way' => 'helpers', 'url' => 'https://example.org/helpers/splash', 'path' => 'splash', 'base' => 'https://example.org/helpers/'],
@@ -107,7 +132,10 @@ describe('the splash page of the grid', function () {
             ->and(Site::ADMIN_OPERATIONS['settings_splash'])->toBe(['get', '/grids/{grid}/settings/splash'])
             ->and($page)->toMatchArray(['template' => 'w4os-admin', 'w4os' => 'settings_splash'])
             ->and($page['form']['name'])->toBe('w4os-service')
-            ->and($fields['welcomePage'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.settings_splash', 'classes' => 'w4os-web-address'])
+            ->and($fields['welcomePage'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_welcome', 'classes' => 'w4os-web-address', 'disabled' => true])
+            // Chosen on the grid info, on the page of the grid
+            ->and(Items::fields($view, shown: true, placed: fn (array $place) => Site::settingPage((new Contract(EngineContract::document()))->adminOf()['pages'], $place))['welcomePage']['w4os_link'])
+            ->toBe(['url' => 'settings_grid', 'text' => 'w4os.group_grid_info'])
             // The helpers first, as the engine offers the ways; the blocks with the page of the helpers alone
             ->and(array_keys($fields['welcomePage']['fields']['welcomePage.way']['options']))->toBe(['helpers', 'page', 'url'])
             ->and(Items::conditions($view)['splashBlocks'] ?? null)->toBe(['welcomePage.way' => ['helpers']])
