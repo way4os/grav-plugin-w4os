@@ -106,8 +106,8 @@ function parts_functions(array $given = []): array
     return [
         new Twig\TwigFunction('w4os_subtitle', fn (W4OS\Views\RowView $row) => W4OS\Views\ListHtml::subtitle($row, ['t' => test_texts(), 'client' => 'browser']), ['is_safe' => ['html']]),
         new Twig\TwigFunction('w4os_address', fn (string $uri, string $prefer = 'addgrid', array $only = ['addgrid', 'copy']) => W4OS\Views\TeleportLink::address(test_place($uri), $uri, 'browser', test_texts(), $prefer, $only), ['is_safe' => ['html']]),
-        new Twig\TwigFunction('w4os_hypergrid_visit', fn (string $title = '', string $level = 'h2') => W4OS\Views\HypergridVisit::html($given['hypergrid'] === null ? null : $given['hypergrid'] + ['examples' => ''], $given['hypergrid'] === null ? [] : test_place($given['hypergrid']['address']), 'browser', test_texts(), $title, $level), ['is_safe' => ['html']]),
-        new Twig\TwigFunction('w4os_start', fn (string $title = '', string $level = 'h2', string $content = '', string $footer = '') => W4OS\Views\StartSteps::html($given['steps'], ['buttons' => W4OS\Grav\Site::BUTTONS,
+        new Twig\TwigFunction('w4os_hypergrid_visit', fn (?string $title = null, string $level = 'h2') => W4OS\Views\HypergridVisit::html($given['hypergrid'] === null ? null : $given['hypergrid'] + ['examples' => ''], $given['hypergrid'] === null ? [] : test_place($given['hypergrid']['address']), 'browser', test_texts(), $title, $level), ['is_safe' => ['html']]),
+        new Twig\TwigFunction('w4os_start', fn (?string $title = null, string $level = 'h2', string $content = '', string $footer = '') => W4OS\Views\StartSteps::html($given['steps'], ['buttons' => W4OS\Grav\Site::BUTTONS,
             'avatar' => $given['avatar'] === [] ? null : (string) ($given['avatar']['name'] ?? ''), 'profile' => '/profile/'.str_replace(' ', '.', (string) ($given['avatar']['name'] ?? '')),
             'register' => $given['routes']['register'] ?? null, 'signIn' => $given['signIn'], 'uri' => $given['uri'], 'place' => test_place($given['uri']), 'addGrid' => $given['links']['hop'] ?? null,
             'title' => $title, 'level' => $level, 'content' => $content, 'footer' => $footer,

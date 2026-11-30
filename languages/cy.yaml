@@ -878,7 +878,7 @@ w4os:
   service_assets_help: "Mae angen gweinydd asedau gwe i arddangos asedau yn y byd (o'r grid) ar y wefan (e.e. lluniau proffil)."
   service_instant_message: 'Gwasanaeth negeseuon gwib'
   service_instant_message_help: 'Y negeseuon rhwng afatarau gridiau gwahanol (hypergrid).'
-  health_unset: "Heb ei osod: heb ei weini na'i brofi."
+  health_unset: Dim
   health_options_all: "holl opsiynau'r grid"
   health_options_missing: 'ar goll: %s'
   health_module_unconfigured: "%s wedi'i osod ond heb ei ffurfweddu, i ffwrdd: %s i'w gosod"

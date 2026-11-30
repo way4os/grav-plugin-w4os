@@ -72,6 +72,16 @@ describe('the steps of a newcomer', function () {
             ->and($html)->not->toContain('w4os.start_avatar<');
     });
 
+    test('its title: the default on a page of the site that gives none, none for a shortcode written without one or emptied', function () {
+        $page = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'routes' => []]);
+        $emptied = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'routes' => []], ['start_title' => '']);
+
+        expect($page)->toContain('<h2 class="w4os-start-title">w4os.start_title</h2>')
+            ->and($emptied)->not->toContain('w4os-start-title')
+            // The shortcode gives what is written, empty when nothing is: never the default
+            ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("'start_title' => trim((string) \$shortcode->getParameter('title', ''))");
+    });
+
     test('the sign-in in place of the avatar to create while registration is closed, the title a site gives', function () {
         $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'routes' => []], ['start_title' => 'Try it']);
 
@@ -144,7 +154,7 @@ describe('the grid added to a viewer', function () {
     test('on the home page, has the texts the page gives it (start_title, start_content, start_footer)', function () {
         $home = (string) file_get_contents(dirname(__DIR__).'/templates/w4os/home.html.twig');
 
-        expect($home)->toContain("start_title: start_title ?? grav.page.header.start_title ?? ''", "start_content: start_content ?? grav.page.header.start_content ?? ''", "start_footer: start_footer ?? grav.page.header.start_footer ?? ''")
+        expect($home)->toContain("start_title: start_title ?? grav.page.header.start_title ?? null", "start_content: start_content ?? grav.page.header.start_content ?? ''", "start_footer: start_footer ?? grav.page.header.start_footer ?? ''")
             ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("'start_content' => trim((string) \$shortcode->getParameter('content', ''))", "'start_footer' => trim((string) \$shortcode->getParameter('footer', ''))");
     });
 

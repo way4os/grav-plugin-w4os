@@ -614,8 +614,8 @@ class W4osPlugin extends Plugin
         // The line under the name of a row of a list, drawn by the views (its teleport link for a destination)
         $twig->addFunction(new \Twig\TwigFunction('w4os_subtitle', fn (\W4OS\Views\RowView $row) => \W4OS\Views\ListHtml::subtitle($row, Site::cellOptions(fn (string $key, array $vars = []) => $this->site()->translate($key, $vars), $this->language(), $this->pictureTag(...), fn (string $uuid) => $this->avatarOf($uuid), 'list', false, true, $this->site()->client())), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_address', fn (string $uri, string $prefer = 'addgrid', array $only = ['addgrid', 'copy']) => \W4OS\Views\TeleportLink::address($this->site()->place($uri), $uri, $this->site()->client(), $this->site()->texts(), $prefer, array_values(array_map('strval', $only))), ['is_safe' => ['html']]));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_hypergrid_visit', fn (string $title = '', string $level = 'h2') => \W4OS\Views\HypergridVisit::html($visit = $this->site()->hypergrid(), $visit === null ? [] : $this->site()->place($visit['address']), $this->site()->client(), $this->site()->texts(), $title, $level), ['is_safe' => ['html']]));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_start', fn (string $title = '', string $level = 'h2', string $content = '', string $footer = '') => $this->startHtml($title, $level, $content, $footer), ['is_safe' => ['html']]));
+        $twig->addFunction(new \Twig\TwigFunction('w4os_hypergrid_visit', fn (?string $title = null, string $level = 'h2') => \W4OS\Views\HypergridVisit::html($visit = $this->site()->hypergrid(), $visit === null ? [] : $this->site()->place($visit['address']), $this->site()->client(), $this->site()->texts(), $title, $level), ['is_safe' => ['html']]));
+        $twig->addFunction(new \Twig\TwigFunction('w4os_start', fn (?string $title = null, string $level = 'h2', string $content = '', string $footer = '') => $this->startHtml($title, $level, $content, $footer), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_tp_link', fn (?string $destination, ?string $label = null, ?string $html = null, ?string $prefer = null, ?array $only = null) => $this->site()->tpLink((string) $destination, $label, $html, $prefer, $only), ['is_safe' => ['html']]));
         // A picture of the grid that never shows broken: its picture, else for a person the engine's silhouette, faint (Site::pictureTag());
         // a size of 0, the one its class gives
@@ -2076,7 +2076,7 @@ class W4osPlugin extends Plugin
      * The steps of a newcomer drawn by the views (StartSteps), from the avatar signed in (logged in-world once when it has a last
      * visit, unknown when the engine does not say) and the pages of the site; the site's texts above and under them (HTML).
      */
-    private function startHtml(string $title, string $level, string $content, string $footer): string
+    private function startHtml(?string $title, string $level, string $content, string $footer): string
     {
         $site = $this->site();
         $avatar = self::current() ?? [];

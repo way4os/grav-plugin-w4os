@@ -32,7 +32,7 @@
                     {{ w4os_block('motd', {level: 'h3'}) }}
                 {% endblock %}
                 {% block w4os_home_connect %}
-                    {% include 'w4os/getting-started.html.twig' with {start_level: 'h3', start_title: start_title ?? grav.page.header.start_title ?? '', start_content: start_content ?? grav.page.header.start_content ?? '', start_footer: start_footer ?? grav.page.header.start_footer ?? ''} %}
+                    {% include 'w4os/getting-started.html.twig' with {start_level: 'h3', start_title: start_title ?? grav.page.header.start_title ?? null, start_content: start_content ?? grav.page.header.start_content ?? '', start_footer: start_footer ?? grav.page.header.start_footer ?? ''} %}
                 {% endblock %}
                 {% block w4os_home_grid_extra %}{% endblock %}
             {% endblock %}

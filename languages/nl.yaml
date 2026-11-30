@@ -878,7 +878,7 @@ w4os:
   service_assets_help: "Een webassets-server is nodig om in-world assets (uit het grid) op de website te tonen (bijv. profielfoto's)."
   service_instant_message: 'Service voor directe berichten'
   service_instant_message_help: 'De berichten tussen de avatars van verschillende grids (hypergrid).'
-  health_unset: 'Niet ingesteld: niet geleverd en niet getest.'
+  health_unset: Geen
   health_options_all: 'alle opties van het grid'
   health_options_missing: 'ontbreken: %s'
   health_module_unconfigured: '%s geïnstalleerd maar niet ingesteld, uit: %s in te stellen'

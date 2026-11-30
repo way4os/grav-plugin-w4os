@@ -2476,7 +2476,8 @@ final class Site
                 'code' => ($shortcode['encloses'] ?? false) ? "[$name]…[/$name]" : "[$name]",
                 'help' => (string) ($shortcode['description'] ?? ''),
                 'options' => array_map(fn (array $parameter) => [
-                    'option' => $parameter['name'].(isset($parameter['default']) ? '='.$parameter['default'] : ''),
+                    // A title has none: written without one, a block shows none (its default is for an editor that adds it)
+                    'option' => $parameter['name'].(isset($parameter['default']) && $parameter['name'] !== 'title' ? '='.$parameter['default'] : ''),
                     'help' => (string) ($parameter['label'] ?? ''),
                 ], array_values((array) ($shortcode['parameters'] ?? []))),
             ] + (isset($shortcode['block'], $shortcode['preview']) ? ['block' => (string) $shortcode['block'], 'preview' => ['title' => ''] + (array) $shortcode['preview']] : []);

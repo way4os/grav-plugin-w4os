@@ -878,7 +878,7 @@ w4os:
   service_assets_help: 'Un serveur web de ressources (web assets server) est requis pour afficher les images du monde virtuel sur le site web (par exemple les images de profil).'
   service_instant_message: 'Service des messages instantanés'
   service_instant_message_help: 'Les messages entre les avatars de grilles différentes (hypergrid).'
-  health_unset: 'Non défini : ni servi ni testé.'
+  health_unset: Aucune
   health_options_all: 'toutes les options de la grille'
   health_options_missing: 'manquantes : %s'
   health_module_unconfigured: '%s installé mais pas configuré, désactivé : %s à régler'

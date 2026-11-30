@@ -878,7 +878,7 @@ w4os:
   service_assets_help: 'Ein Web-Assets-Server wird benötigt, um In-World-Assets (aus dem Grid) auf der Website anzuzeigen (z. B. Profilbilder).'
   service_instant_message: Sofortnachrichtendienst
   service_instant_message_help: 'Die Nachrichten zwischen den Avataren verschiedener Grids (Hypergrid).'
-  health_unset: 'Nicht gesetzt: weder bereitgestellt noch getestet.'
+  health_unset: Keine
   health_options_all: 'alle Optionen des Grids'
   health_options_missing: 'fehlen: %s'
   health_module_unconfigured: '%s installiert, aber nicht eingerichtet, aus: %s einzustellen'

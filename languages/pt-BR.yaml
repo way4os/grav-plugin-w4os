@@ -878,7 +878,7 @@ w4os:
   service_assets_help: 'É necessário um servidor de ativos web para exibir ativos do mundo virtual (do grid) no site (por exemplo, fotos de perfil).'
   service_instant_message: 'Serviço de mensagens instantâneas'
   service_instant_message_help: 'As mensagens entre os avatares de grids diferentes (hypergrid).'
-  health_unset: 'Não definido: nem servido nem testado.'
+  health_unset: Nenhuma
   health_options_all: 'todas as opções do grid'
   health_options_missing: 'faltando: %s'
   health_module_unconfigured: '%s instalado mas não configurado, desligado: %s a definir'

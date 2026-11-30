@@ -1,4 +1,4 @@
 {# The Connect block, drawn by the views (StartSteps, w4os_start()): create the avatar, add the grid to the viewer, log in. start_title:
-   its title, Connect by default; start_level: its level, h2 by default; start_content and start_footer: texts of the site (Markdown)
+   its title, Connect when none is given, none when it is empty (a shortcode written without one); start_level: its level, h2 by default; start_content and start_footer: texts of the site (Markdown)
    between the title and the steps, and under them, nothing when empty. #}
-{{ w4os_start(start_title|default(''), start_level|default('h2'), start_content|default('')|trim ? start_content|w4os_text : '', start_footer|default('')|trim ? start_footer|w4os_text(true) : '') }}
+{{ w4os_start(start_title ?? null, start_level|default('h2'), start_content|default('')|trim ? start_content|w4os_text : '', start_footer|default('')|trim ? start_footer|w4os_text(true) : '') }}

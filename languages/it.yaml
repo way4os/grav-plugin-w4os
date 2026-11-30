@@ -878,7 +878,7 @@ w4os:
   service_assets_help: 'È necessario un server di risorse web per visualizzare le risorse in-world (dalla griglia) sul sito web (ad esempio, le immagini del profilo).'
   service_instant_message: 'Servizio messaggi istantanei'
   service_instant_message_help: 'I messaggi tra gli avatar di griglie diverse (hypergrid).'
-  health_unset: 'Non impostato: né servito né testato.'
+  health_unset: Nessuna
   health_options_all: 'tutte le opzioni della griglia'
   health_options_missing: 'mancanti: %s'
   health_module_unconfigured: '%s installato ma non configurato, spento: %s da impostare'

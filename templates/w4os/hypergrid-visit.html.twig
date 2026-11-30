@@ -1,3 +1,4 @@
 {# The visit of the grid for the avatars of other grids, drawn by the views (HypergridVisit, w4os_hypergrid_visit()); nothing when the
-   grid is not reachable by hypergrid. hg_title: its title (Visit from another grid by default); hg_level: the level of its title (h2). #}
-{{ w4os_hypergrid_visit(hg_title|default(''), hg_level|default('h2')) }}
+   grid is not reachable by hypergrid. hg_title: its title (Visit from another grid when none is given; none when it is empty: a
+   shortcode written without one); hg_level: the level of its title (h2). #}
+{{ w4os_hypergrid_visit(hg_title ?? null, hg_level|default('h2')) }}
