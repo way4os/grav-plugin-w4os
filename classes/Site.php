@@ -1719,7 +1719,7 @@ final class Site
     }
 
     /** The type of a page of the plugin each item of the menu of the visitor leads to (x-menu, by its name). */
-    public const USER_MENU_TYPES = ['me' => 'profile', 'edit' => 'account', 'logout' => 'logout', 'login' => 'login', 'register' => 'register', 'forgot' => 'forgot'];
+    public const USER_MENU_TYPES = ['me' => 'profile', 'create' => 'register', 'edit' => 'account', 'logout' => 'logout', 'login' => 'login', 'register' => 'register', 'forgot' => 'forgot'];
 
     /**
      * The menu of the site, one menu of the pages (as every theme draws them): the search; the menu of the visitor as the engine says

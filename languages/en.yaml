@@ -340,6 +340,13 @@ w4os:
   connection_sqlite_failed: 'SQLite unreadable'
   menu_admin: Admin
   menu_account: 'My avatar'
+  menu_when_signed_in: Sign-in
+  menu_signed_in: 'Signed in'
+  menu_signed_out: 'Not signed in'
+  menu_when_avatar: Avatar
+  menu_with_avatar: 'Has an avatar'
+  menu_without_avatar: 'Has no avatar'
+  menu_when_level: 'Lowest role'
   dashboard_title: Dashboard
   action_filter: Filter
   admin_menu_list: List
@@ -886,6 +893,7 @@ w4os:
   health_grid_info_broken: 'the grid info is not well-formed UTF-8 XML, the viewers refuse the grid: %s. Its values must be ASCII (opensim settings GRID grid --set gridName=...)'
   health_matches_grid_info: 'matches %s of get_grid_info'
   health_differs_grid_info: 'differs from %s of get_grid_info'
+  health_restart_removed: 'removed from the config, still announced: restart Robust (%s of get_grid_info)'
   health_web_search: 'Web search'
   health_offline_robust: 'served by Robust (module V2)'
   health_groups_external_status: 'unreachable by the other grids'

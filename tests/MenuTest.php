@@ -35,8 +35,8 @@ describe('the menu of the site', function () {
             ->and(array_column($children, 'type'))->toBe(['account', 'logout'])
             ->and(array_column($children, 'label'))->toBe(['w4os.edit_profile', 'w4os.logout'])
             ->and($children[1]['route'])->toBe('/account/logout')
-            // An account without an avatar: no profile to lead to, its sign out in its place
-            ->and(array_column(Site::menuEntries($routes, grav_user_menu(['signedIn' => true, 'name' => 'ada', 'avatar' => false], ['profile' => null, 'edit' => null] + $pages), []), 'type'))->toBe(['search', 'logout']);
+            // An account without an avatar: no profile to lead to, making one and its sign out in its place
+            ->and(array_column(Site::menuEntries($routes, grav_user_menu(['signedIn' => true, 'name' => 'ada', 'avatar' => false], ['profile' => null, 'edit' => null] + $pages), []), 'type'))->toBe(['search', 'register', 'logout']);
     });
 
     test('has the admin for a manager, its sections under it, the dashboard its own link', function () use ($routes, $pages, $admin, $entry) {
