@@ -1,20 +1,16 @@
-{# The menu of the visitor, for the top bar of a theme. Signed in: the name of the avatar leads to its profile page, its list (on
-   hover or focus) has the edit page of its profile and sign out (the managers have the admin menu, w4os/admin-menu.html.twig). Not signed in: "Log in" leads to the login page, its list has
-   register and lost password. #}
-{% set routes = config.plugins.w4os.routes %}
-{% set login_route = config.plugins.login.route|default('/login') %}
+{# The menu of the visitor, for the top bar of a theme, as the engine says it (x-menu, drawn by the views: w4os_user_menu()). Signed
+   in: the name of the avatar leads to its profile page, its list (on hover or focus) has the edit page of its profile and sign out
+   (the managers have the admin menu, w4os/admin-menu.html.twig). Not signed in: "Log in" leads to the login page, its list has
+   register and lost password. An item without a page of its own (an account without an avatar) is its name, its list under it. #}
+{% set icons = {me: 'fa-user', login: 'fa-right-to-bracket'} %}
+{% for item in w4os_user_menu() %}
 <div class="w4os-user-menu">
-    {% if grav.user.authenticated %}
-        <a class="w4os-user-current" href="{{ grav.user.w4os ? w4os_profile_page() : w4os_url(login_route) }}" aria-haspopup="true"><i class="fa-solid fa-user" aria-hidden="true"></i> {{ grav.user.fullname ?: grav.user.username }}</a>
-        <ul class="w4os-user-list">
-            {% if grav.user.w4os %}<li><a href="{{ w4os_url(routes.account) }}">{{ 'w4os.edit_profile'|t }}</a></li>{% endif %}
-            <li><a href="{{ url(uri.addNonce((uri.path)|trim('/') ~ '/task' ~ config.system.param_sep ~ 'login.logout', 'logout-form', 'logout-nonce'))|e }}">{{ 'w4os.logout'|t }}</a></li>
-        </ul>
-    {% else %}
-        <a class="w4os-user-current" href="{{ w4os_url(login_route) }}" aria-haspopup="true"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> {{ 'w4os.log_in'|t }}</a>
-        <ul class="w4os-user-list">
-            {% if w4os_route('register') %}<li><a href="{{ w4os_url(w4os_route('register')) }}">{{ 'w4os.register'|t }}</a></li>{% endif %}
-            <li><a href="{{ w4os_url(routes.forgot) }}">{{ 'w4os.forgot_title'|t }}</a></li>
-        </ul>
+    {% set icon = icons[item.name] ?? null %}
+    {% if item.url %}<a class="w4os-user-current" href="{{ item.url|e }}" aria-haspopup="true">{% else %}<span class="w4os-user-current" tabindex="0" aria-haspopup="true">{% endif %}{% if icon %}<i class="fa-solid {{ icon }}" aria-hidden="true"></i> {% endif %}{{ item.label }}{% if item.url %}</a>{% else %}</span>{% endif %}
+    {% if item.children %}
+    <ul class="w4os-user-list">
+        {% for child in item.children %}<li><a href="{{ child.url|e }}">{{ child.label }}</a></li>{% endfor %}
+    </ul>
     {% endif %}
 </div>
+{% endfor %}

@@ -1718,31 +1718,74 @@ final class Site
         return $end === false ? $html : substr($html, 0, $end + 7).$links.substr($html, $end + 7);
     }
 
+    /** The type of a page of the plugin each item of the menu of the visitor leads to (x-menu, by its name). */
+    public const USER_MENU_TYPES = ['me' => 'profile', 'edit' => 'account', 'logout' => 'logout', 'login' => 'login', 'register' => 'register', 'forgot' => 'forgot'];
+
     /**
-     * The menu of the site, one menu of the pages (as every theme draws them): the search; my avatar, to the profile, with under it
-     * once signed in the edit of the profile and sign out; the admin for a manager, to its dashboard, its sections under it.
+     * The menu of the site, one menu of the pages (as every theme draws them): the search; the menu of the visitor as the engine says
+     * it (x-menu, userMenu(): the name of the avatar to its profile, the edit of the profile and sign out under it; else signing in,
+     * the registration and a lost password under it); the admin for a manager, to its dashboard, its sections under it. An item of
+     * the visitor without a page of its own (an account without an avatar) leaves its items in its place.
      *
      * @param array<string,string> $routes the routes of the plugin
+     * @param list<array{name: string, label: string, url: ?string, children: list<array<string,mixed>>}> $user the menu of the visitor
+     *     (UserMenu::of(), its pages as routes, its labels as keys)
      * @param list<array{type: string, route: string, label: string}> $admin the sections of the admin the visitor opens
      * @return list<array{type: string, route: string, label: string, children: list<array<string,mixed>>}>
      */
-    public static function menuEntries(array $routes, bool $signedIn, array $admin): array
+    public static function menuEntries(array $routes, array $user, array $admin): array
     {
         $entries = [];
         isset($routes['search']) && $entries[] = ['type' => 'search', 'route' => $routes['search'], 'label' => 'w4os.search', 'children' => []];
-        $mine = $signedIn && isset($routes['account']) ? [
-            ['type' => 'account', 'route' => $routes['account'], 'label' => 'w4os.edit_profile'],
-            ['type' => 'logout', 'route' => self::logoutRoute($routes), 'label' => 'w4os.logout'],
-        ] : [];
-        // A visitor: signing in (the page of the Login plugin) and creating an avatar
-        if (! $signedIn) {
-            isset($routes['login']) && $mine[] = ['type' => 'login', 'route' => $routes['login'], 'label' => 'w4os.login_title'];
-            isset($routes['register']) && $mine[] = ['type' => 'register', 'route' => $routes['register'], 'label' => 'w4os.register_title'];
+        foreach ($user as $item) {
+            array_push($entries, ...($item['url'] !== null ? [self::userMenuEntry($item)] : self::userMenuEntries((array) $item['children'])));
         }
-        isset($routes['profile']) && $entries[] = ['type' => 'profile', 'route' => $routes['profile'], 'label' => 'w4os.menu_account', 'children' => $mine];
         $admin === [] || ! isset($routes['dashboard']) || $entries[] = ['type' => 'admin', 'route' => $routes['dashboard'], 'label' => 'w4os.menu_admin', 'children' => $admin];
 
         return $entries;
+    }
+
+    /** An item of the menu of the visitor as an entry of the menu of the site, its items with a page of their own under it. */
+    private static function userMenuEntry(array $item): array
+    {
+        return ['type' => self::USER_MENU_TYPES[$item['name']] ?? (string) $item['name'], 'route' => (string) $item['url'], 'label' => (string) $item['label'],
+            'children' => self::userMenuEntries((array) $item['children'])];
+    }
+
+    /** @return list<array<string,mixed>> the items of the menu of the visitor that have a page of their own, as entries */
+    private static function userMenuEntries(array $items): array
+    {
+        return array_map(self::userMenuEntry(...), array_values(array_filter($items, fn (array $item) => $item['url'] !== null)));
+    }
+
+    /**
+     * The menu of the visitor as the engine says it (x-menu), drawn by the views (UserMenu::of()) with the pages of the site: the
+     * profile of the avatar signed in, the edit of its profile, sign out, sign in (the Login plugin's page), the registration while
+     * it is open, a lost password. Its labels in the language of the page, its pages whole addresses (the top bar of a theme); with
+     * `$tree`, their routes and the keys of their labels (the pages of the menu of the site, menuEntries()).
+     *
+     * @return list<array{name: string, label: string, url: ?string, children: list<array<string,mixed>>}>
+     */
+    public function userMenu(bool $tree = false): array
+    {
+        $user = $this->grav['user'] ?? null;
+        $signedIn = (bool) ($user->authenticated ?? false);
+        $avatar = $this->avatar();
+        $routes = $this->routes();
+        $login = '/'.trim((string) ($this->grav['config']->get('plugins.login.route') ?: '/login'), '/');
+        $at = fn (?string $route) => $route === null ? null : ($tree ? $route : $this->links()->build($route));
+        $uri = $this->grav['uri'];
+        $pages = [
+            'profile' => $avatar === null ? null : ($tree ? ($routes['profile'] ?? null) : $this->profilePage()),
+            'edit' => $avatar === null ? null : $at($routes['account'] ?? null),
+            'logout' => $tree ? self::logoutRoute($routes) : \Grav\Common\Utils::url($uri->addNonce(trim((string) $uri->path(), '/').'/task'.$this->grav['config']->get('system.param_sep', ':').'login.logout', 'logout-form', 'logout-nonce')),
+            'login' => $at($tree ? ($routes['login'] ?? $login) : $login),
+            'register' => $at($routes['register'] ?? null),
+            'forgot' => $at($routes['forgot'] ?? null),
+        ];
+        $visitor = ['signedIn' => $signedIn, 'name' => $signedIn ? (string) ($user->fullname ?: $user->username) : null, 'avatar' => $avatar !== null, 'level' => $this->level()];
+
+        return \W4OS\Views\UserMenu::of($this->openApi()->menuOf()['items'], $visitor, $pages, $tree ? fn (string $key) => 'w4os.'.$key : $this->texts());
     }
 
     /** The route that signs the visitor out (the task of the Login plugin), under the account. */
@@ -1780,7 +1823,7 @@ final class Site
         }
         $root = $this->grav['pages']->root();
         $routes = $this->routes() + ['login' => '/'.trim((string) ($this->grav['config']->get('plugins.login.route') ?: '/login'), '/')];
-        foreach (self::menuEntries($routes, $this->avatar() !== null, $this->isManager() ? $this->adminSections() : []) as $entry) {
+        foreach (self::menuEntries($routes, $this->userMenu(true), $this->isManager() ? $this->adminSections() : []) as $entry) {
             $this->menuPage($entry, $root);
         }
     }

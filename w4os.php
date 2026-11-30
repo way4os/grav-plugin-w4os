@@ -510,6 +510,8 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_avatar_of', fn (string $uuid) => $this->avatarOf($uuid)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_count', fn (string $key, int $n) => $this->site()->count($key, $n)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_route', fn (string $type) => $this->site()->routes()[$type] ?? null));
+        // The menu of the visitor as the engine says it (x-menu, Site::userMenu()), for the top bar of a theme (w4os/user-menu.html.twig)
+        $twig->addFunction(new \Twig\TwigFunction('w4os_user_menu', fn () => $this->site()->userMenu()));
         // The links of the page of a form of an account to the other forms, as the engine says them (x-account)
         $twig->addFunction(new \Twig\TwigFunction('w4os_account_links', fn (string $form) => $this->accountLinks($form)));
         // A form of an account as the engine describes it (x-account), with what its page is missing of what its address gives
