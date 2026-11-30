@@ -314,6 +314,8 @@ w4os:
   regions_title: Regioni
   search_regions: 'Nome della regione'
   regions_count: '%d regioni'
+  parcels_count: '%d parcels'
+  parcels_search: 'Search Parcels'
   no_regions: 'Nessuna regione'
   regions_online: '%1$s online su %2$s'
   simulators_title: Simulatori

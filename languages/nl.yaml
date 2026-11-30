@@ -314,6 +314,8 @@ w4os:
   regions_title: "Regio's"
   search_regions: 'Naam van de regio'
   regions_count: "%d regio's"
+  parcels_count: '%d parcels'
+  parcels_search: 'Search Parcels'
   no_regions: 'Geen regio'
   regions_online: '%1$s van %2$s online'
   simulators_title: Simulators

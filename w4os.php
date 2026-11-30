@@ -2081,9 +2081,14 @@ class W4osPlugin extends Plugin
             $list = $this->site()->openApi()->listOf($type) ?? [];
             $page = ['type' => $type, 'page' => (string) ($options['page'] ?? 'edit'), 'own' => ! empty($options['own']), 'param' => (string) ($options['param'] ?? 'id'), 'list' => isset($options['list']) ? (string) $options['list'] : null, 'back' => $list['pages']['edit']['back']['label'] ?? null, 'form' => $this->site()->openApi()->itemOf($type), 'item' => null, 'view' => null, 'roles' => [], 'error' => null, 'groups' => [], 'changeable' => false, 'edit' => false];
             $uri = $this->grav['uri'];
-            // The lists of its own its page shows as tabs (the parcels of a region: lists, each its type, the filter that keeps it to
-            // the item, its label), the one asked (?tab=)
-            $lists = array_values(array_filter((array) ($options['lists'] ?? []), fn ($list) => is_array($list) && isset($list['type'], $list['filter'])));
+            // The lists of its own its page shows as tabs, as the engine says (x-list pages: the parcels of a region, each its type, the
+            // filter that keeps it to the item), named by their own texts; the one asked (?tab=)
+            $lists = [];
+            foreach ((array) ($list['pages'][$page['page']]['lists'] ?? []) as $own) {
+                $texts = (array) (is_array($own) && isset($own['type'], $own['filter']) ? ($this->site()->openApi()->listOf((string) $own['type'])['texts'] ?? null) : null);
+                $texts === [] || $lists[] = ['type' => (string) $own['type'], 'filter' => (string) $own['filter'], 'label' => (string) ($texts['title'] ?? $own['type']),
+                    'search' => (string) ($texts['placeholder'] ?? 'search'), 'empty' => (string) ($texts['empty'] ?? 'list_empty'), 'count' => (string) ($texts['count'] ?? '')];
+            }
             $tab = (string) $uri->query('tab');
             $page += ['lists' => $lists, 'tab' => in_array($tab, array_column($lists, 'type'), true) ? $tab : null];
             // Its UUID: in the address (?id=, or the parameter of the page: ?avatar=), posted by its form or by an action

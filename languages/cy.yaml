@@ -314,6 +314,8 @@ w4os:
   regions_title: Rhanbarthau
   search_regions: "Enw'r rhanbarth"
   regions_count: '%d rhanbarth'
+  parcels_count: '%d parcels'
+  parcels_search: 'Search Parcels'
   no_regions: 'Dim rhanbarth'
   regions_online: '%1$s ar-lein o %2$s'
   simulators_title: Efelychwyr
