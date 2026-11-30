@@ -244,7 +244,12 @@ class W4osPlugin extends Plugin
         }
         try {
             $notices = array_column(\W4OS\Views\Notice::listed($site->engine()->call($asked['method'], $asked['path'])), null, 'code');
-            $action = $notices[(string) ($post['w4os_notice'] ?? '')]['action'] ?? null;
+            $code = (string) ($post['w4os_notice'] ?? '');
+            // A notice of every page as the engine gives it now, else a reminder of the last save shown with its button
+            $kept = (array) ($this->grav['session']->w4os_reminders ?? []);
+            $action = $notices[$code]['action'] ?? $kept[$code] ?? null;
+            unset($kept[$code]);
+            $this->grav['session']->w4os_reminders = $kept;
             $request = is_array($action) && \W4OS\Views\Notice::allows($action, $site->level()) ? \W4OS\Views\Notice::request($action) : null;
             $request === null && throw new FormError('w4os.error_invalid_request');
             $site->engine()->call($request['method'], $request['path'], $request['data'], [], false);
@@ -1054,16 +1059,18 @@ class W4osPlugin extends Plugin
                         isset($stored['secrets']['api_key']) && $site->saveApiKey($stored['secrets']['api_key']);
                         isset($stored['secrets']['database_password']) && $site->saveDatabasePassword($stored['secrets']['database_password']);
                     }
+                    // What each save leaves to do (the engine's reminders: a restart), said after its message
+                    $reminders = [];
                     foreach ($split['settings'] as $group => $changed) {
                         try {
-                            $site->engine()->updateSettings((string) $group, $changed);
+                            $reminders = [...$reminders, ...(array) ($site->engine()->call('PATCH', '/settings/'.rawurlencode((string) $group), ['type' => 'settings', 'id' => (string) $group, 'attributes' => $changed])['meta']['reminders'] ?? [])];
                             $group === 'assets' && $site->forgetAssetsRoute();
                             $group === 'avatars' && $site->forgetRegistration();
                         } catch (EngineException $e) {
                             throw $forms->error($e);
                         }
                     }
-                    $this->done('w4os.'.$service['saved'], $this->grav['uri']->path(), notes: $service['group'] === 'parts' ? [] : $this->servicePageNotes((string) $service['group']));
+                    $this->done('w4os.'.$service['saved'], $this->grav['uri']->path(), notes: [...$reminders, ...($service['group'] === 'parts' ? [] : $this->servicePageNotes((string) $service['group']))]);
                     // no break
                 case 'settings':
                     $site->canSettings() || throw new FormError('w4os.error_forbidden');
@@ -1673,8 +1680,11 @@ class W4osPlugin extends Plugin
     private function done(string $key, string $route, array $vars = [], array $notes = [], ?string $text = null): never
     {
         $this->grav['messages']->add($text === null ? $this->site()->translate($key, $vars) : \W4OS\Views\Notice::html($text), 'info');
+        // The reminders shown with their button are kept: the button does what the engine said, never what is posted
+        $actions = array_column(array_filter($notes, fn ($note) => is_array($note) && is_array($note['action'] ?? null)), 'action', 'code');
+        $actions === [] || $this->grav['session']->w4os_reminders = $actions;
         foreach ($notes as $note) {
-            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->site()->notice(is_array($note) ? $note : (string) $note)), 'warning');
+            $this->grav['messages']->add(\W4OS\Views\Notice::html($this->site()->notice(is_array($note) ? $note : (string) $note)).(is_array($note) ? Site::noticeButton($note, $this->site()->level(), Utils::getNonce('w4os-notice'), fn (string $key) => $this->site()->translate($key)) : ''), 'warning');
         }
         $this->grav->redirectLangSafe($route, 303);
         exit;

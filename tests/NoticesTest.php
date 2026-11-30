@@ -62,3 +62,16 @@ describe('a notice of a restart', function () {
         expect($plugin)->toContain("isset(\$_POST['w4os_notice'])", '\\W4OS\\Views\\Notice::request($action)', "Utils::verifyNonce((string) (\$post['nonce'] ?? ''), 'w4os-notice')");
     });
 });
+
+describe('what a save leaves to do', function () {
+    test('is said after the message of the save, each reminder with the button that does it', function () {
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+
+        // The reminders of the engine (meta.reminders of the PATCH of each group of settings), with the notes of the page
+        expect($plugin)->toContain("\$reminders = [...\$reminders, ...(array) (\$site->engine()->call('PATCH', '/settings/'.rawurlencode((string) \$group)", 'notes: [...$reminders,')
+            // Each with its button, as on every page of the admin
+            ->and($plugin)->toContain('$this->grav[\'messages\']->add(\\W4OS\\Views\\Notice::html($this->site()->notice(is_array($note) ? $note : (string) $note)).(is_array($note) ? Site::noticeButton($note,')
+            // Its button does what the engine said, kept for the session, once
+            ->and($plugin)->toContain('$this->grav[\'session\']->w4os_reminders = $actions;', '$action = $notices[$code][\'action\'] ?? $kept[$code] ?? null;');
+    });
+});
