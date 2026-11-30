@@ -28,23 +28,4 @@ final class Posts
 
         return $fields;
     }
-
-    /**
-     * The profile of the helpers with the form at the top of its stream (after its title) and the actions of each post at its end;
-     * a profile without a stream as it is.
-     *
-     * @param \Closure(string $post): string $actions the HTML of the actions of a post, by its id
-     */
-    public static function inFeed(string $html, string $form, \Closure $actions): string
-    {
-        if (preg_match('#<section id="profile-feed"[^>]*>\s*<h2>.*?</h2>#s', $html, $match, PREG_OFFSET_CAPTURE) !== 1) {
-            return $html;
-        }
-        $end = $match[0][1] + strlen($match[0][0]);
-        $close = strpos($html, '</section>', $end);
-        $close === false && $close = strlen($html);
-        $feed = (string) preg_replace_callback('#(<article id="profile-post-([^"]+)"[^>]*>.*?)(</article>)#s', fn ($m) => $m[1].$actions(html_entity_decode($m[2], ENT_QUOTES)).$m[3], substr($html, $end, $close - $end));
-
-        return substr($html, 0, $end).$form.$feed.substr($html, $close);
-    }
 }

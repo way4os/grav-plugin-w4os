@@ -46,6 +46,48 @@ final class Site
     }
 
     /**
+     * The page of a profile as the engine gives it (`GET /avatars/{name}/profile`), drawn by w4os-views as on every site
+     * (ProfileHtml): its banner, then the tabs of its sections (none for an empty one, but the stream its avatar writes in), the one asked open (`?section=`), else the
+     * one the engine opens on; for its own avatar the form of a post at the top of its stream, the actions of each post in it. A
+     * profile not published says so; null, an avatar that has no page.
+     *
+     * @param ?array<string,mixed> $page the page of the profile (its data's attributes)
+     * @param array<string,mixed> $options the options of ProfileHtml
+     * @param string $here the address of the profile, its tabs after it
+     * @param ?\Closure(string $id): string $actions the HTML of the actions of a post
+     */
+    public static function profileHtml(?array $page, array $options, string $asked, string $here, string $compose = '', ?\Closure $actions = null): string
+    {
+        $wrap = fn (string $html) => '<div class="w4os-block w4os-block-profile">'.$html.'</div>';
+        if ($page === null) {
+            return $wrap(\W4OS\Views\ProfileHtml::missing($options));
+        }
+        $html = \W4OS\Views\ProfileHtml::banner($page, $options);
+        if (empty($page['published'])) {
+            return $wrap($html.\W4OS\Views\ProfileHtml::unpublished($options));
+        }
+        $sections = array_column((array) ($page['sections'] ?? []), null, 'name');
+        if ($sections === []) {
+            return $wrap($html);
+        }
+        $open = isset($sections[$asked]) ? $asked : (string) ($page['open'] ?? array_key_first($sections));
+        $e = fn (string $text) => htmlspecialchars($text, ENT_QUOTES);
+        $tabs = '';
+        foreach ($sections as $name => $section) {
+            // An empty stream keeps its tab where its avatar writes in it
+            (empty($section['empty']) || $name === $open || ($compose !== '' && ($section['items'] ?? null) === 'posts')) && $tabs .= '<li><a href="'.$e($here.'?'.http_build_query(['section' => $name])).'"'.($name === $open ? ' aria-current="page"' : '').'>'
+                .$e((string) ($options['t'])((string) ($section['label'] ?? $name), [])).'</a></li>';
+        }
+        $shown = isset($sections[$open]) ? \W4OS\Views\ProfileHtml::section((array) $sections[$open], $options) : '';
+        if (($sections[$open]['items'] ?? null) === 'posts') {
+            $actions === null || $shown = (string) preg_replace_callback('#(<article id="profile-post-([^"]+)" class="profile-post">.*?)(</article>)#s', fn (array $m) => $m[1].$actions(html_entity_decode($m[2], ENT_QUOTES)).$m[3], $shown);
+            $shown = $compose.$shown;
+        }
+
+        return $wrap($html.'<nav class="w4os-profile-tabs"><ul>'.$tabs.'</ul></nav>'.($shown === '' ? '' : '<section class="profile-section profile-section-'.$e($open).'">'.$shown.'</section>'));
+    }
+
+    /**
      * The options of a cell of w4os-views (ListHtml::cell()) in the admin: its texts the keys of the plugin (`w4os.`), its pictures
      * as thumbnails (a person round), the map of a region a bigger one, its avatars as the engine has them, its times told by the
      * browser in its own time (timeTag()).

@@ -12,6 +12,8 @@ function themeless_twig(bool $viewer = true): Environment
     $twig->addFunction(picture_tag_function());
     // A block with its title, none when the page asks it without (an empty title)
     $twig->addFunction(new TwigFunction('w4os_block', fn (string $name, array $args = []) => "<section class=\"block block-$name\">".(($args['title'] ?? null) === '' ? '' : '<h1 class="block-title">Bart Simpson</h1>').'</section>', ['is_safe' => ['html']]));
+    // The page of a profile: the engine's for Bart Simpson, drawn by w4os-views, its name its title in a viewer
+    $twig->addFunction(new TwigFunction('w4os_profile', fn (string $compose = '', $view = null, bool $titled = false) => W4OS\Grav\Site::profileHtml(['name' => 'Bart Simpson', 'published' => true, 'banner' => ['picture' => null, 'title' => '', 'fields' => []], 'sections' => []], ['t' => fn (string $key) => $key, 'title' => $titled], '', '/profile'), ['is_safe' => ['html']]));
     $twig->addFunction(new TwigFunction('w4os_page_args', fn () => ['name' => 'Bart.Simpson']));
     $twig->addFunction(new TwigFunction('w4os_is_viewer', fn () => $viewer));
     $twig->addFunction(new TwigFunction('w4os_layer', fn () => $viewer ? 'viewer' : 'web'));
@@ -60,7 +62,7 @@ describe('themes', function () {
 
         expect($html)->toStartWith('<!doctype html>')
             ->toContain('<body class="w4os-viewer viewer">', '<link href="plugin://w4os/vendor/way4os/w4os-helpers/assets/css/page.css">', '<link href="plugin://w4os/vendor/way4os/w4os-helpers/assets/css/page.viewer.css">',
-                '<div class="w4os w4os-page w4os-profile">', '<section class="block block-profile">')
+                '<div class="w4os w4os-page w4os-profile">', '<div class="w4os-block w4os-block-profile">')
             // As the helpers' own pages in a viewer: the block is the page there, under its own title (the guide's panel has its
             // title in it), no other one around it
             ->and(substr_count($html, '<h1'))->toBe(1)
@@ -205,7 +207,7 @@ describe('the title of a page of the plugin', function () {
     test('is the theme\'s to show: the content of the page has none, its block neither', function () {
         $html = themeless_twig(false)->render('w4os/page.html.twig', ['page' => ['title' => 'Bart Simpson', 'header' => ['w4os' => 'profile', 'w4os_block' => 'profile']]]);
 
-        expect($html)->toContain('<section class="block block-profile">')->not->toContain('<h1');
+        expect($html)->toContain('<div class="w4os-block w4os-block-profile">')->not->toContain('<h1');
     });
 });
 
@@ -216,7 +218,7 @@ describe('the actions of a page of the plugin', function () {
         $html = $twig->render('w4os/page.html.twig', ['page' => ['title' => 'Bart Simpson', 'header' => ['w4os' => 'profile', 'w4os_block' => 'profile']]]);
 
         expect($html)->toContain('<div class="w4os-page-actions">', 'href="&#x2F;account"', 'aria-label="&#x5B;w4os.edit_profile&#x5D;"', 'title="&#x5B;w4os.edit_profile&#x5D;"', '<svg', 'stroke="currentColor"')
-            ->and(strpos($html, 'w4os-page-actions'))->toBeLessThan(strpos($html, '<section class="block block-profile">'))
+            ->and(strpos($html, 'w4os-page-actions'))->toBeLessThan(strpos($html, '<div class="w4os-block w4os-block-profile">'))
             ->and($html)->not->toContain('class="button"');
     });
 

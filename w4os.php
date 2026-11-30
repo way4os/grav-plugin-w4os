@@ -594,7 +594,9 @@ class W4osPlugin extends Plugin
         // The stream of the profile shown, for its own avatar signed in on the site (not in a viewer): the form that writes a post,
         // the actions of its posts; and the profile of the helpers with them in its stream
         $twig->addFunction(new \Twig\TwigFunction('w4os_posts', fn () => $this->profiled !== null && ! $this->site()->isViewer() && ($this->profiled['uuid'] ?? null) === ($this->site()->avatar()['uuid'] ?? false) ? $this->ownPosts() : null));
-        $twig->addFunction(new \Twig\TwigFunction('w4os_in_feed', fn (string $html, string $form, \W4OS\Views\PostsView $view) => Posts::inFeed($this->withBlocks($html), $form, fn (string $post) => $this->grav['twig']->processTemplate('w4os/post-actions.html.twig', ['view' => $view, 'post' => $post])), ['is_safe' => ['html']]));
+        // The page of a profile, the engine's drawn by w4os-views (Site::profileHtml()); for its own avatar, the form of a post and the
+        // actions of its posts in its stream
+        $twig->addFunction(new \Twig\TwigFunction('w4os_profile', fn (string $compose = '', ?\W4OS\Views\PostsView $view = null, bool $titled = false) => $this->profileHtml($compose, $view, $titled), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_profile_edit_url', fn () => $this->profiled === null ? null : $this->site()->profileEditUrl($this->profiled)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_logo', fn (string $name) => $this->site()->logo($name)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_grid_logo', fn () => $this->site()->gridLogo()));
@@ -604,7 +606,7 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_tp_link', fn (?string $destination, ?string $label = null, ?string $html = null, ?string $prefer = null, ?array $only = null) => $this->site()->tpLink((string) $destination, $label, $html, $prefer, $only), ['is_safe' => ['html']]));
         // A picture of the grid that never shows broken: its picture, else for a person the engine's silhouette, faint (Site::pictureTag());
         // a size of 0, the one its class gives
-        $pictureTag = fn (?string $uuid, ?string $default = null, string $class = '', int $size = 32) => Site::pictureTag(Site::hasPicture($uuid) ? $this->site()->picture($uuid, $default) : null, $default === 'person' ? ($this->site()->silhouetteUrl() ?? $this->site()->picture(null, 'person')) : null, $class, $size ?: null);
+        $pictureTag = $this->pictureTag(...);
         $twig->addFunction(new \Twig\TwigFunction('w4os_picture_tag', $pictureTag, ['is_safe' => ['html']]));
         // A cell of a list or of an item, drawn by w4os-views as on every site (ListHtml::cell()), its pictures and its times the admin's
         $twig->addFunction(new \Twig\TwigFunction('w4os_cell', fn (array $column, array $item, string $dates = 'list', bool $zoned = false, bool $counted = true) => \W4OS\Views\ListHtml::cell($column, $item,
@@ -2105,6 +2107,40 @@ class W4osPlugin extends Plugin
         $avatar === null
             ? $page->modifyHeader('http_response_code', Site::profileStatus($error))
             : $page->title((string) $avatar['name']);
+    }
+
+    /** A picture of the grid that never shows broken: its picture, else for a person the engine's silhouette, faint (Site::pictureTag()). */
+    private function pictureTag(?string $uuid, ?string $default = null, string $class = '', int $size = 32): string
+    {
+        return Site::pictureTag(Site::hasPicture($uuid) ? $this->site()->picture($uuid, $default) : null, $default === 'person' ? ($this->site()->silhouetteUrl() ?? $this->site()->picture(null, 'person')) : null, $class, $size ?: null);
+    }
+
+    /**
+     * The page of the profile the address names (/profile/First.Last, the avatar signed in on /profile), as the engine gives it
+     * (`GET /avatars/{name}/profile`, the sections of a viewer in a viewer's panel), drawn by Site::profileHtml(), its name its title
+     * when the page has none of its own (`titled`: a viewer's panel); what the engine said when it fails.
+     */
+    private function profileHtml(string $compose, ?\W4OS\Views\PostsView $view, bool $titled = false): string
+    {
+        $name = trim(str_replace(' ', '.', (string) ($this->profiled['name'] ?? $this->pageArgs()['name'] ?? '')));
+        $options = [
+            't' => fn (string $key, array $vars = []) => $this->site()->translate('w4os.'.$key, $vars),
+            'language' => $this->language(),
+            'picture' => fn (?string $picture, ?string $default, string $of) => $this->pictureTag($picture, $default, 'profile-photo', 256),
+            'profile' => fn (string $other) => $this->site()->profilePage($other),
+            'teleport' => fn (string $link, string $label) => $this->site()->tpLink($link, $label),
+            // Its name its title in a viewer's panel; on a page of the theme, the theme's title
+            'title' => $titled,
+        ];
+        try {
+            $document = $name === '' ? null : $this->site()->engine()->call('GET', '/avatars/'.rawurlencode($name).'/profile', null, $this->site()->isViewer() ? ['client' => 'viewer'] : []);
+        } catch (EngineException $e) {
+            return $e->status === 404 ? Site::profileHtml(null, $options, '', '') : '<div class="w4os-block w4os-block-profile"><p class="profile-none">'.htmlspecialchars($this->failureText($e, 'profile')).'</p></div>';
+        }
+        $page = $document === null ? null : (array) ($document['data']['attributes'] ?? []);
+
+        return Site::profileHtml($page, $options, (string) $this->grav['uri']->query('section'), $this->site()->profilePage((string) ($page['name'] ?? $name)), $compose,
+            $view === null ? null : fn (string $post) => $this->grav['twig']->processTemplate('w4os/post-actions.html.twig', ['view' => $view, 'post' => $post]));
     }
 
     /**
