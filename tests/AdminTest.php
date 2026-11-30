@@ -170,6 +170,25 @@ describe('the admin the engine says', function () {
 describe('a page of the admin that shows several parts', function () {
     $contract = fn () => new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document());
 
+    test('shows its sections under plain headings in the page, never smaller tabs; none for the section named as the page', function () use ($contract) {
+        $read = [
+            ['part' => ['kind' => 'site', 'section' => 'connection'], 'form' => W4OS\Views\Contract::partForm($contract()->siteFormOf(), ['kind' => 'site', 'section' => 'connection']), 'values' => []],
+            ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']], 'form' => W4OS\Views\Contract::sections($contract()->settingsOf('grid'), ['robust']), 'values' => []],
+        ];
+        $merged = Site::mergedForm($read);
+        $view = W4OS\Views\FormView::of($merged['form'], $merged['values'], null, true, 250);
+        $fields = W4OS\Grav\Items::fields($view, true, fn ($key) => $key, headings: ['admin_connection']);
+        $sections = array_values(array_filter($fields, fn ($field) => ($field['type'] ?? '') === 'fieldset' && str_contains((string) ($field['classes'] ?? ''), 'w4os-section')));
+
+        expect($contract()->adminOf()['sections'])->toBe('headings')
+            // The connection: its fields first, then Robust under its heading, its anchor the one of its place
+            ->and(array_column($sections, 'id'))->toBe(['p0-connection', 'p1-robust'])
+            ->and(array_map(fn ($section) => $section['legend'] ?? null, $sections))->toBe([null, 'w4os.group_robust'])
+            ->and(json_encode($fields))->not->toContain('"type":"tabs"')
+            // An item's form keeps its tabs (the profile)
+            ->and(W4OS\Grav\Items::fields($view, true, fn ($key) => $key))->toHaveKey('groups');
+    });
+
     test('shows the parts of its place, as the engine says them: forms of settings and of the site, none for a list', function () use ($contract) {
         $pages = $contract()->adminOf()['pages'];
 
@@ -177,7 +196,7 @@ describe('a page of the admin that shows several parts', function () {
         expect(Site::partsAt($pages, 'settings_grid'))->toBe([['kind' => 'settings', 'group' => 'gridinfo']])
             ->and(Site::partsAt($pages, 'settings_connection'))->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
             // The site's settings, the bridge's part none here (the plugin has no settings of its own beside them)
-            ->and(Site::partsAt($pages, 'settings_site'))->toBe([['kind' => 'site', 'section' => 'avatars']])
+            ->and(Site::partsAt($pages, 'settings_site'))->toBe([['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_settings']])
             ->and(Site::partsAt($pages, 'settings_links'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]])
             ->and(Site::partsAt($pages, 'settings_helpers'))->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
             ->and(Site::partsAt($pages, 'settings_avatars'))->toBe([['kind' => 'settings', 'group' => 'avatars']])

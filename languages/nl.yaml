@@ -363,6 +363,7 @@ w4os:
   admin_health_check: 'Opnieuw controleren'
   admin_health_checked: 'gecontroleerd %s'
   admin_settings: Settings
+  admin_platform: Platform
   admin_connection: Connection
   admin_site: Site
   admin_shortcodes: Shortcodes

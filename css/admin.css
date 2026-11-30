@@ -143,6 +143,9 @@
 .w4os-admin .form-field input.form-control { max-width: 20rem; }
 .w4os-admin .form-field select.form-select { width: auto; max-width: 100%; }
 .w4os-admin .form-field .ts-wrapper { display: inline-block; width: auto; min-width: min(26rem, 100%); max-width: 100%; }
+/* A section of a page of settings: a plain heading over its fields, no frame (x-admin sections: headings) */
+.w4os-admin fieldset.w4os-section { border: 0; padding: 0; margin: 0; min-width: 0; }
+.w4os-admin fieldset.w4os-section > legend { float: none; width: auto; margin: 1.5rem 0 .75rem; padding: 0; font-size: 1.1rem; font-weight: 600; }
 /* A page chooser being typed in: the text typed alone, the page chosen back when the list closes without a choice */
 .w4os-admin .ts-wrapper.single.dropdown-active .ts-control .item { display: none; }
 /* A field of parts (a database, an address with its Use default): its label where the others have theirs, its parts beside it, each

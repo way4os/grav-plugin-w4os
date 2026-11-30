@@ -970,7 +970,7 @@ class W4osPlugin extends Plugin
                 // The pages of the site, for an address of the grid that is one of them
                 $pages = array_filter($service['view']->fields, fn (array $field) => in_array($field['type'] ?? '', ['web-address', 'page'], true)) === [] ? []
                     : Site::pageChoices($this->grav['pages']->all()->routable()->published(), (string) $this->grav['uri']->rootUrl(true), $this->servedTitles());
-                $this->viewForm($form, $service['view'], true, $bases, (array) ($service['meta']['fixed'] ?? []), $pages, (array) ($service['meta']['locked'] ?? []));
+                $this->viewForm($form, $service['view'], true, $bases, (array) ($service['meta']['fixed'] ?? []), $pages, (array) ($service['meta']['locked'] ?? []), $service['headings']);
                 $form->set('buttons', $service['changeable'] ? array_map(fn (array $button) => ['value' => 'w4os.'.$service['submit']] + $button, (array) $form->get('buttons')) : []);
             }
 
@@ -1306,7 +1306,7 @@ class W4osPlugin extends Plugin
         }
         $site = $this->site();
         $none = ['group' => null, 'view' => null, 'changeable' => false, 'values' => [], 'error' => null, 'warnings' => [], 'help' => [], 'preview' => null, 'submit' => 'action_save',
-            'saved' => 'settings_saved', 'tasks' => [], 'run' => false, 'origins' => [], 'meta' => []];
+            'saved' => 'settings_saved', 'tasks' => [], 'run' => false, 'origins' => [], 'meta' => [], 'headings' => null];
         // What the page shows, as the engine says for its place: forms of settings of the grid and of the site, for the visitor
         // The settings pages, and the page of the shortcodes (the settings of the site they read)
         $parts = str_starts_with($type, 'settings_') || $type === 'shortcodes'
@@ -1315,6 +1315,11 @@ class W4osPlugin extends Plugin
         if ($parts === []) {
             return $made[$type] = $none;
         }
+        // Its sections as the engine says every page shows them (x-admin `sections`): under plain headings, none for the ones named
+        // as the page (its label, or the one of its own entry among its children)
+        $admin = $site->openApi()->adminOf();
+        $entry = array_column(Site::adminItems($admin['pages'])[0], null, 'type')[$type] ?? [];
+        $headings = ($admin['sections'] ?? 'tabs') === 'headings' ? array_values(array_filter([(string) ($entry['label'] ?? ''), (string) ($entry['own'] ?? '')])) : null;
         // A page of one group of settings is the page of that service: its help, its preview, its tasks
         $single = count($parts) === 1 && $parts[0]['kind'] === 'settings' ? (string) $parts[0]['group'] : null;
         $read = [];
@@ -1361,6 +1366,7 @@ class W4osPlugin extends Plugin
             'group' => $single ?? 'parts', 'view' => $view, 'changeable' => $view->changeable, 'values' => $merged['values'], 'origins' => $merged['origins'], 'warnings' => $failed,
             'meta' => $single !== null ? (array) ($metas[$single] ?? []) : ['fixed' => $fixed, 'locked' => $locked],
             'locked' => array_map(fn (array $meta) => (array) ($meta['locked'] ?? []), $metas),
+            'headings' => $headings,
             // What the page is in one sentence, at its top; the points of its help, beside it
             'intro' => $single !== null && isset($first['intro']) ? (string) $first['intro'] : null,
             'help' => $single !== null ? (array) ($first['description'] ?? []) : [], 'preview' => $single !== null ? ($first['preview'] ?? null) : null,
@@ -2199,7 +2205,7 @@ class W4osPlugin extends Plugin
      * A form of the site from the form of the viewer (w4os-views FormView): its fields, filled with the values of the item, and the
      * conditions its script shows or hides them by as it is changed (js/conditions.js).
      */
-    private function viewForm($form, \W4OS\Views\FormView $view, bool $shown = false, string|array $base = '', array $fixed = [], array $pages = [], array $locked = []): void
+    private function viewForm($form, \W4OS\Views\FormView $view, bool $shown = false, string|array $base = '', array $fixed = [], array $pages = [], array $locked = [], ?array $headings = null): void
     {
         $base = $base !== '' ? $base : rtrim((string) $this->grav['uri']->rootUrl(true), '/');
         // The pages of the site chosen by typing, a web address shown whole as it is chosen
@@ -2215,7 +2221,7 @@ class W4osPlugin extends Plugin
 
                 // On the tab of its field where the page has several
                 return $type !== null && isset($this->site()->routes()[$type]) ? $this->site()->url($type).Site::placeTab($pages, $type, $place) : null;
-            }, $locked);
+            }, $locked, $headings);
         $form->setFields($fields);
         foreach (Items::values($fields, $view->values) as $key => $value) {
             $form->getData()->get($key) === null && $form->setData($key, $value);

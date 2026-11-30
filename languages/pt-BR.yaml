@@ -363,6 +363,7 @@ w4os:
   admin_health_check: 'Verificar de novo'
   admin_health_checked: 'verificado %s'
   admin_settings: Settings
+  admin_platform: Platform
   admin_connection: Connection
   admin_site: Site
   admin_shortcodes: Shortcodes
