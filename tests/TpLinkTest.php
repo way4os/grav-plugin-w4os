@@ -22,6 +22,9 @@ describe('a teleport link of the site', function () {
         $php = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
         expect(array_column(Site::OWN_SHORTCODES, 'name'))->toContain('tp-link')
+            // On every page, the admin's too, whatever the page shows or the setting of the built-in styles says
+            ->and(strpos($php, "TeleportLink::ASSETS['css'] as \$file"))->toBeLessThan(strpos($php, "        if (\$site) {\n            // Its styles"))
+            ->and($php)->not->toContain("built_in_css', true) && \$this->grav['assets']->addCss('plugin://w4os/vendor/way4os/w4os-views")
             ->and($php)->toContain("\$handlers->add('tp-link'", "new \\Twig\\TwigFunction('w4os_tp_link'", "TeleportLink::ASSETS['js'] as \$file", "addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.\$file", "addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.\$file")
             // Its style and script the views' own (one source for every bridge), none left in the plugin
             ->and(dirname(__DIR__).'/vendor/way4os/w4os-views/assets/'.\W4OS\Views\TeleportLink::ASSETS['js'][0])->toBeFile()

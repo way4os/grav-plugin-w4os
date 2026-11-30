@@ -639,6 +639,14 @@ class W4osPlugin extends Plugin
     {
         $page = $this->grav['page'] ?? null;
         $site = Site::siteStyles($page?->template(), $page ? ($page->header()->w4os ?? null) : null);
+        // The teleport links' own style and script (TeleportLink::ASSETS, from the views) on every page, of the site and of the admin,
+        // always: a link can be anywhere (a menu, the text of a page, a block, a shortcode)
+        foreach (\W4OS\Views\TeleportLink::ASSETS['css'] as $file) {
+            $this->grav['assets']->addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file);
+        }
+        foreach (\W4OS\Views\TeleportLink::ASSETS['js'] as $file) {
+            $this->grav['assets']->addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file, ['group' => 'bottom', 'loading' => 'defer']);
+        }
         if ($site) {
             // Its styles: the common ones, then the ones of the client alone (w4os.web.css in a browser, w4os.viewer.css in a viewer)
             if ($this->config->get('plugins.w4os.built_in_css', true)) {
@@ -648,14 +656,6 @@ class W4osPlugin extends Plugin
             // The pages of the admin menu beside it, inside the window (a browser's: a viewer shows no admin menu)
             Site::layer($this->site()->client()) === 'web' && $this->grav['assets']->addJs('plugin://w4os/js/menus.js', ['group' => 'bottom', 'loading' => 'defer']);
             $this->backdrop();
-            // The teleport links' own style and script (TeleportLink::ASSETS, from the views), on the pages of the site: a link in a
-            // text kept in a cache needs them too
-            foreach (\W4OS\Views\TeleportLink::ASSETS['css'] as $file) {
-                $this->config->get('plugins.w4os.built_in_css', true) && $this->grav['assets']->addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file);
-            }
-            foreach (\W4OS\Views\TeleportLink::ASSETS['js'] as $file) {
-                $this->grav['assets']->addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file, ['group' => 'bottom', 'loading' => 'defer']);
-            }
         }
         // The files of the blocks the text of a page shows (its shortcodes), before the theme writes its head
         if ($page !== null && ! $this->sitePage()) {
