@@ -29,9 +29,19 @@ function render_list(?array $list, array $items, array $meta, array $links = [],
         public function addJs(string $url, array $options = []): void {}
     };
 
-    return $twig->render('w4os/list.html.twig', ['list' => $list, 'items' => $items, 'meta' => $meta, 'query' => $query, 'fixed' => $fixed, 'error' => $error, 'links' => $links, 'assets' => $assets,
-        'texts' => ['search' => 'w4os.search_simulators', 'empty' => 'w4os.no_simulators', 'count' => 'w4os.simulators_count', 'title' => 'w4os.simulators_title']]);
+    return $twig->render('w4os/list.html.twig', ['list' => $list, 'items' => $items, 'meta' => $meta, 'query' => $query, 'fixed' => $fixed, 'error' => $error, 'links' => $links, 'assets' => $assets]);
 }
+
+describe('the texts of a list', function () {
+    test('are the ones the engine gives the list: its search, what it says without a row, its title; no page writes its own', function () {
+        $avatars = (new OpenApi(Contract::document()))->listOf('avatars');
+        $empty = render_list($avatars, [], ['total' => 0]);
+        $pages = array_map(fn (string $name) => (string) file_get_contents(dirname(__DIR__)."/templates/w4os/$name.html.twig"), ['manage', 'regions', 'simulators', 'flux']);
+
+        expect($empty)->toContain('w4os.avatars_search', '[w4os.list_empty]')
+            ->and(implode('', $pages))->not->toContain('texts:', 'search_avatars', 'no_avatars', 'search_regions', 'no_regions', 'search_simulators', 'no_simulators', 'flux_search');
+    });
+});
 
 describe('the list of a page of the admin', function () {
     $simulators = (new OpenApi(Contract::document()))->listOf('simulators');
@@ -178,7 +188,7 @@ describe('the list of a page of the admin', function () {
     });
 
     test('says so in one sentence when it has no row', function () use ($simulators) {
-        expect(render_list($simulators, [], ['total' => 0]))->toContain('<div class="empty">', '<p class="empty-title">[w4os.no_simulators]</p>')
+        expect(render_list($simulators, [], ['total' => 0]))->toContain('<div class="empty">', '<p class="empty-title">[w4os.list_empty]</p>')
             ->not->toContain('<table');
     });
 

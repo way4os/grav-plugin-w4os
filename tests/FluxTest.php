@@ -20,6 +20,7 @@ describe('the posts of the grid in the admin (Flux)', function () {
         $template = (string) @file_get_contents(dirname(__DIR__).'/templates/w4os/flux.html.twig');
 
         expect($header['w4os_list']['type'] ?? null)->toBe('posts')
-            ->and($template)->toContain('data.list.texts');
+            // Its texts are the ones of its list, read by the list itself (ListPageTest)
+            ->and($template)->not->toContain('texts:');
     });
 });

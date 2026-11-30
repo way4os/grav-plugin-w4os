@@ -3,6 +3,5 @@
 {% set data = w4os_list(page.header.w4os_list ?? {type: 'simulators'}) %}
 {% set links = w4os_route('simulator') ? [{key: w4os_can('simulators') ? 'action_edit' : 'action_view_item', url: w4os_url(w4os_route('simulator')) ~ '?id={uuid}'}] : [] %}
 {% include 'w4os/list.html.twig' with {
-    list: data.list, items: data.items, meta: data.meta, query: data.query, fixed: data.fixed ?? {}, error: data.error, links: links,
-    texts: {search: 'w4os.search_simulators', empty: 'w4os.no_simulators', count: 'w4os.simulators_count', title: 'w4os.simulators_title'}
+    list: data.list, items: data.items, meta: data.meta, query: data.query, fixed: data.fixed ?? {}, error: data.error, links: links
 } %}

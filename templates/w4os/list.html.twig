@@ -1,12 +1,22 @@
 {# A list of the engine as the admin draws it (Tabler), from the engine's description of it (Contract::listOf() of w4os-views:
    its columns and their types, its sorts, its filters and their values, its search, the actions of a row). Variables: list,
    items, meta, query (the query of the page), fixed (the filters the page always asks one value of: their column and the filter
-   are left out), error, texts (the keys of its search placeholder, of no row, of the count, of its title), links (the links of a
+   are left out), error, texts (for a list the engine gives none of its own), links (the links of a
    row: key, url with {uuid}, or attribute: the address the row gives; the first one is the link of its name). The labels of the
    engine are keys of its catalog, under w4os.
    What it shows comes from w4os-views (ListView): its first column is the name of the row, the secondary ones show in their column
    on a wide screen (xl), in a grey line under the name on a narrower one; the status (indicators) and the menu (vertical dots) at every width. #}
 {% import 'w4os/list-cells.html.twig' as cells %}
+{# Its texts, the ones the engine gives the list (x-list texts): its search, what it says without a row, its count, its title; for
+   a list the engine gives none (the parcels of a region), the ones its page passes (texts) #}
+{% set said = list.texts ?? {} %}
+{% set passed = texts ?? {} %}
+{% set texts = {
+    search: said.placeholder is defined ? 'w4os.' ~ said.placeholder : (passed.search ?? 'w4os.search'),
+    empty: said.empty is defined ? 'w4os.' ~ said.empty : (passed.empty ?? 'w4os.list_empty'),
+    count: said.count is defined ? 'w4os.' ~ said.count : (passed.count ?? null),
+    title: said.title is defined ? 'w4os.' ~ said.title : (passed.title ?? 'w4os.admin_menu_list')
+} %}
 {# What to show, from w4os-views (ListView): the filters and what the page asks of them, the columns and the secondary ones, the
    rows with their link, address, indicators and menu, the filters chosen and the query that removes them, the pages #}
 {# None when the engine does not describe the list (it does not answer): the error alone #}
@@ -65,7 +75,7 @@
     {# The zone of its times, said once here rather than on each row #}
     {% set timed = view.columns|filter(c => c.type == 'datetime' or (c.definition.parts ?? [])|filter(p => (p.type ?? '') == 'datetime')|length > 0)|length > 0 %}
     <p class="text-secondary w4os-count mb-2">
-        {{ w4os_count(texts.count, view.total) }}
+        {{ texts.count ? w4os_count(texts.count, view.total) : view.total }}
         {%- if timed and view.rows is not empty %} · {{ 'w4os.admin_times_zone'|t(w4os_zone())|raw }}{% endif %}
         {% if view.activeFilters %} · {{ w4os_count('w4os.filters_active', view.activeFilters) }} <a class="text-secondary" href="?{{ view.clearQuery|url_encode }}" title="{{ 'w4os.filter_clear'|t|e('html_attr') }}" aria-label="{{ 'w4os.filter_clear'|t|e('html_attr') }}"><i class="ti ti-x" aria-hidden="true"></i></a>{% endif %}
     </p>
