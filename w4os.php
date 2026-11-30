@@ -693,10 +693,20 @@ class W4osPlugin extends Plugin
                 ));
             }
         }
-        // [login-uri]: the address alone, in a text; [login-uri add-grid]: with the button that adds the grid to a viewer
-        $handlers->add('login-uri', fn ($shortcode) => array_key_exists('add-grid', (array) $shortcode->getParameters())
-            ? $this->grav['twig']->processTemplate('w4os/add-grid.html.twig')
-            : $this->grav['twig']->processTemplate('w4os/login-uri.html.twig', ['uri' => $this->site()->loginUri()]));
+        // The shortcodes of a value of the grid, as the engine lists them (`value`): where the site finds each value; [login-uri]
+        // the address alone in a text, with its add_grid option the button that adds the grid to a viewer
+        $values = [
+            'loginUri' => fn (array $args) => ! empty($args['add_grid'])
+                ? $this->grav['twig']->processTemplate('w4os/add-grid.html.twig')
+                : $this->grav['twig']->processTemplate('w4os/login-uri.html.twig', ['uri' => $this->site()->loginUri()]),
+            'gridName' => fn () => htmlspecialchars($this->site()->gridName()),
+            'siteUrl' => fn () => htmlspecialchars(rtrim((string) $this->grav['uri']->rootUrl(true), '/')),
+        ];
+        foreach ($this->site()->openApi()->shortcodesOf() as $said) {
+            foreach (isset($said['value'], $values[$said['value']]) ? [$said['name'], ...(array) ($said['aliases'] ?? [])] : [] as $name) {
+                $handlers->add((string) $name, fn ($shortcode) => $values[$said['value']](\W4OS\Engine\Api\Shortcodes::argumentsOf($said, (array) $shortcode->getParameters())));
+            }
+        }
         // [getting-started title="..." content="..." footer="..."]: the Connect block, the next step to do standing out, the texts of
         // the site above and under its steps (templates/w4os/getting-started.html.twig)
         $handlers->add('getting-started', fn ($shortcode) => $this->grav['twig']->processTemplate('w4os/getting-started.html.twig', [
@@ -711,8 +721,6 @@ class W4osPlugin extends Plugin
             'hg_title' => trim((string) $shortcode->getParameter('title', '')),
             'hg_level' => preg_match('/^h[2-6]$/', (string) $shortcode->getParameter('level', '')) === 1 ? (string) $shortcode->getParameter('level') : 'h2',
         ]));
-        $handlers->add('base_url', fn () => htmlspecialchars(rtrim((string) $this->grav['uri']->rootUrl(true), '/')));
-        $handlers->add('grid-name', fn () => htmlspecialchars($this->site()->gridName()));
         $handlers->add('site-title', fn () => htmlspecialchars($this->site()->title()));
         $handlers->add('site-slogan', fn () => htmlspecialchars($this->site()->slogan()));
         $handlers->add('w4os-guest', fn ($shortcode) => $this->site()->avatar() === null ? (string) $shortcode->getContent() : '');

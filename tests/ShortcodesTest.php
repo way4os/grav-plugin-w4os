@@ -72,3 +72,15 @@ describe('the page of the shortcodes', function () {
             ->and($asked['popular_places']['count'] ?? null)->toBe(3);
     });
 });
+
+describe('the shortcodes of a value of the grid', function () {
+    test('are the ones the engine lists with a value, registered by its list: their names, their aliases, their options', function () {
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+        $values = array_column(array_filter(W4OS\Engine\Api\Contract::document()['x-shortcodes'], fn (array $said) => isset($said['value'])), 'value', 'name');
+
+        // Each value the engine names has where the site finds it; nothing registered by hand for them any more
+        expect($values)->toBe(['login-uri' => 'loginUri', 'grid-name' => 'gridName', 'base_url' => 'siteUrl'])
+            ->and($plugin)->toContain("foreach (isset(\$said['value'], \$values[\$said['value']]) ? [\$said['name'], ...(array) (\$said['aliases'] ?? [])] : [] as \$name)", "'loginUri' =>", "'gridName' =>", "'siteUrl' =>")
+            ->and($plugin)->not->toContain("\$handlers->add('login-uri'", "\$handlers->add('base_url'", "\$handlers->add('grid-name'");
+    });
+});
