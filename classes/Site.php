@@ -1485,7 +1485,7 @@ final class Site
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_splash' => '/splash', 'settings_offline' => '/offline',
-        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
+        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_gridinfo' => '/grid/info', 'settings_site' => '/site', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -1877,7 +1877,7 @@ final class Site
         [$items, $sections] = self::adminItems($pages);
         $labels = array_column($items, 'label', 'type') + array_map(fn (array $section) => $section['label'], $sections);
         $titles = [];
-        foreach ([...$items, ['type' => 'settings', 'parent' => 'site']] as $item) {
+        foreach ([...$items, ['type' => 'settings', 'parent' => 'settings_site']] as $item) {
             $titles[$item['type']] = ['title' => isset($item['label']) ? 'w4os.'.$item['label'] : self::titleKey($item['type'])]
                 + (isset($item['parent'], $labels[$item['parent']]) ? ['pretitle' => 'w4os.'.$labels[$item['parent']]] : []);
         }
@@ -2399,13 +2399,13 @@ final class Site
      */
     public const ADMIN_ICONS = [
         'dashboard' => 'ti ti-layout-dashboard',
-        'settings_grid' => 'ti ti-world-cog', 'settings_connection' => 'ti ti-plug-connected',
+        'settings_grid' => 'ti ti-world-cog', 'settings_connection' => 'ti ti-plug-connected', 'settings_gridinfo' => 'ti ti-info-circle',
         'simulators' => 'ti ti-server',
         'regions' => 'ti ti-map', 'settings_map' => 'ti ti-map-2',
         'manage' => 'ti ti-users', 'models' => 'ti ti-shirt', 'flux' => 'ti ti-message-circle', 'settings_avatars' => 'ti ti-user-cog',
         'settings_helpers' => 'ti ti-apps', 'settings_search' => 'ti ti-search', 'settings_guide' => 'ti ti-map-pin', 'settings_splash' => 'ti ti-app-window',
         'settings_economy' => 'ti ti-coin', 'settings_offline' => 'ti ti-mail', 'settings_assets' => 'ti ti-photo',
-        'settings_links' => 'ti ti-link', 'shortcodes' => 'ti ti-code',
+        'settings_site' => 'ti ti-world-www', 'settings_links' => 'ti ti-link', 'shortcodes' => 'ti ti-code',
         'health' => 'ti ti-heartbeat',
         'settings' => 'ti ti-settings',
     ];
@@ -2417,7 +2417,6 @@ final class Site
      */
     public const ADMIN_GROUPS = [
         'services' => ['heading' => true],
-        'site' => ['icon' => 'ti ti-world-www'],
     ];
 
     /**
@@ -2494,13 +2493,13 @@ final class Site
      */
     public const ADMIN_PLACES = [
         'dashboard' => 'dashboard',
-        'grid' => 'settings_grid', 'grid/connection' => 'settings_connection',
+        'grid' => 'settings_grid', 'grid/connection' => 'settings_connection', 'grid/info' => 'settings_gridinfo',
         'simulators' => 'simulators',
         'regions' => 'regions', 'regions/map' => 'settings_map',
         'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',
         'services/helpers' => 'settings_helpers', 'services/search' => 'settings_search', 'services/guide' => 'settings_guide', 'services/splash' => 'settings_splash',
         'services/economy' => 'settings_economy', 'services/offline' => 'settings_offline', 'services/assets' => 'settings_assets',
-        'site/links' => 'settings_links', 'site/shortcodes' => 'shortcodes',
+        'site' => 'settings_site', 'site/links' => 'settings_links', 'site/shortcodes' => 'shortcodes',
         'health' => 'health',
     ];
 
@@ -2761,7 +2760,7 @@ final class Site
 
     public const ADMIN_OPERATIONS = ['health' => ['get', '/grids/{grid}/health'], 'models' => ['get', '/grids/{grid}/settings/models'], 'new' => ['post', '/grids/{grid}/avatars'],
         'settings_economy' => ['get', '/grids/{grid}/settings/economy'], 'settings_search' => ['get', '/grids/{grid}/settings/search'],
-        'settings_guide' => ['get', '/grids/{grid}/settings/guide'], 'settings_splash' => ['get', '/grids/{grid}/settings/splash'], 'settings_offline' => ['get', '/grids/{grid}/settings/offline'],
+        'settings_guide' => ['get', '/grids/{grid}/settings/guide'], 'settings_splash' => ['get', '/grids/{grid}/settings/splash'], 'settings_gridinfo' => ['get', '/grids/{grid}/settings/gridinfo'], 'settings_offline' => ['get', '/grids/{grid}/settings/offline'],
         'settings_assets' => ['get', '/grids/{grid}/settings/assets'], 'settings_grid' => ['get', '/grids/{grid}/settings/grid'],
         'settings_avatars' => ['get', '/grids/{grid}/settings/avatars'], 'settings_map' => ['get', '/grids/{grid}/settings/map']];
 
@@ -2788,9 +2787,9 @@ final class Site
     {
         [$entries] = self::adminItems(\W4OS\Views\AdminMenu::of($this->openApi()->adminOf()['pages'], fn (array $part) => $this->sees($part)));
         $items = array_map(fn (array $entry) => ['label' => 'w4os.'.$entry['label']] + $entry, $entries);
-        $settings = $this->canSettings() ? [['type' => 'settings', 'label' => self::titleKey('settings'), 'parent' => 'site']] : [];
+        $settings = $this->canSettings() ? [['type' => 'settings', 'label' => self::titleKey('settings'), 'parent' => 'settings_site']] : [];
 
-        return array_values(array_filter(self::aroundSection($items, 'site', $settings, []), fn (array $entry) => isset($this->routes()[$entry['type']])));
+        return array_values(array_filter(self::aroundSection($items, 'settings_site', $settings, []), fn (array $entry) => isset($this->routes()[$entry['type']])));
     }
 
     /**
@@ -2812,9 +2811,9 @@ final class Site
         $route = self::gravAdminRoute((array) $this->grav['config']->get('plugins', []));
         $user = $this->grav['user'] ?? null;
         $pages = $route !== null && $user && ($user->authorize('api.super') || $user->authorize('admin.super'))
-            ? [['type' => 'grav_pages', 'label' => $this->translate('w4os.admin_grav_pages'), 'url' => rtrim($this->grav['uri']->rootUrl(false), '/').$route.'/pages', 'icon' => 'ti ti-files', 'active' => false, 'parent' => 'site']]
+            ? [['type' => 'grav_pages', 'label' => $this->translate('w4os.admin_grav_pages'), 'url' => rtrim($this->grav['uri']->rootUrl(false), '/').$route.'/pages', 'icon' => 'ti ti-files', 'active' => false, 'parent' => 'settings_site']]
             : [];
-        $items = self::aroundSection($items, 'site', [], $pages);
+        $items = self::aroundSection($items, 'settings_site', [], $pages);
         $event = new \RocketTheme\Toolbox\Event\Event(['items' => $items]);
         $this->grav->fireEvent('onW4osAdminMenu', $event);
 

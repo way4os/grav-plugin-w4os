@@ -211,19 +211,30 @@ class W4osPlugin extends Plugin
     private function adminNotices(): void
     {
         $site = $this->site();
-        $asked = $site->openApi()->adminOf()['notices'] ?? null;
-        if (! is_array($asked) || ! $site->isManager()) {
-            return;
-        }
-        try {
-            $document = $site->engine()->call($asked['method'], $asked['path']);
-        } catch (\Throwable) {
-            return;
-        }
-        foreach (\W4OS\Views\Notice::listed($document) as $notice) {
+        foreach ($this->lastingNotices() as $notice) {
             // What it asks, done from the notice where the engine can (Restart now), the command under it as the other way
             $button = Site::noticeButton($notice, $site->level(), Utils::getNonce('w4os-notice'), fn (string $key) => $site->translate($key));
             $this->grav['messages']->add(\W4OS\Views\Notice::html($site->notice($notice)).$button, $notice['level']);
+        }
+    }
+
+    /**
+     * The notices every admin page shows, as the engine gives them now (x-admin.notices, Notice::listed()); none for a visitor who
+     * is no manager, from an engine that has none, or that cannot be asked.
+     *
+     * @return list<array<string,mixed>>
+     */
+    private function lastingNotices(): array
+    {
+        $site = $this->site();
+        $asked = $site->openApi()->adminOf()['notices'] ?? null;
+        if (! is_array($asked) || ! $site->isManager()) {
+            return [];
+        }
+        try {
+            return \W4OS\Views\Notice::listed($site->engine()->call($asked['method'], $asked['path']));
+        } catch (\Throwable) {
+            return [];
         }
     }
 
@@ -1060,6 +1071,8 @@ class W4osPlugin extends Plugin
                             throw $forms->error($e);
                         }
                     }
+                    // What the notices of every page say already (the engine checks the grid again with the change): said once, there
+                    $reminders = \W4OS\Views\Notice::unsaid($reminders, $this->lastingNotices());
                     $this->done('w4os.'.$service['saved'], $this->grav['uri']->path(), notes: [...$reminders, ...($service['group'] === 'parts' ? [] : $this->servicePageNotes((string) $service['group']))]);
                     // no break
                 case 'settings':
@@ -2181,7 +2194,13 @@ class W4osPlugin extends Plugin
     private function viewForm($form, \W4OS\Views\FormView $view, bool $shown = false, string|array $base = '', array $fixed = [], array $pages = []): void
     {
         $base = $base !== '' ? $base : rtrim((string) $this->grav['uri']->rootUrl(true), '/');
-        $fields = Items::fields($view, $shown, fn (string $key) => $this->site()->translate($key), $base, $fixed, $pages);
+        $fields = Items::fields($view, $shown, fn (string $key) => $this->site()->translate($key), $base, $fixed, $pages,
+            // A setting set on a page of its own: the page of the plugin that shows its part
+            function (array $place): ?string {
+                $type = Site::settingPage($this->site()->openApi()->adminOf()['pages'], $place);
+
+                return $type !== null && isset($this->site()->routes()[$type]) ? $this->site()->url($type) : null;
+            });
         $form->setFields($fields);
         foreach (Items::values($fields, $view->values) as $key => $value) {
             $form->getData()->get($key) === null && $form->setData($key, $value);

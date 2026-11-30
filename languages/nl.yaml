@@ -706,6 +706,10 @@ w4os:
   setting_economy: Economie
   setting_economy_help: "Valuta's en enkele andere diensten die de viewer opvraagt. De avatars openen ze niet rechtstreeks."
   setting_about: 'Over dit grid'
+  settings_grid_info: 'Grid info'
+  settings_menu_grid_info: 'Grid info'
+  grid_info_intro: 'The pages the grid announces to the viewers, shown in their grid manager: set each one here, or on its own page.'
+  setting_set_on_page: 'Set on its own page'
   setting_about_help: 'Gedetailleerde informatiepagina op je website, via een link op de inlogpagina van de viewer.'
   setting_register: 'Registratie pagina'
   setting_groups_external: 'Groepsadres voor andere grids'

@@ -25,7 +25,7 @@ final class Items
      * @param array<string,string> $pages the pages of the site the address of a page of the grid is chosen among: address => title
      * @return array<string,array<string,mixed>>
      */
-    public static function fields(FormView $view, bool $shown = false, ?\Closure $translate = null, string|array $base = '', array $fixed = [], array $pages = []): array
+    public static function fields(FormView $view, bool $shown = false, ?\Closure $translate = null, string|array $base = '', array $fixed = [], array $pages = [], ?\Closure $placed = null): array
     {
         $changed = array_column($view->fields, 'name');
         $readOnly = $shown ? array_column($view->shown, 'name') : [];
@@ -69,6 +69,11 @@ final class Items
                 $groups[$field['group']][$field['name']] = $input;
             } elseif (in_array($field['name'], $readOnly, true)) {
                 $input = ['disabled' => true] + array_diff_key(self::input($field, $translate, $base), ['validate' => 1]);
+                // Set on a page of its own (`place`, the grid info): a link to it under the field
+                if (isset($field['place']) && $placed !== null && ($url = $placed((array) $field['place'])) !== null) {
+                    $input['description'] = '['.($translate ?? fn ($key) => $key)('setting_set_on_page').']('.$url.')';
+                    $input['markdown'] = true;
+                }
                 $groups[$field['group']][$field['name']] = FormView::met($field, $view->item) ? $input : self::hidden($input);
             } else {
                 continue;

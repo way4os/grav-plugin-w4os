@@ -18,7 +18,7 @@ describe('admin', function () {
         expect(array_keys(Site::ADMIN_ICONS))->toBe([...array_values(Site::ADMIN_PLACES), 'settings'])
             ->and(Site::ADMIN_ICONS)->each->toStartWith('ti ti-')
             // Services a heading (services with nothing in common), the site an entry of its own; their labels are the engine's
-            ->and(Site::ADMIN_GROUPS)->toBe(['services' => ['heading' => true], 'site' => ['icon' => 'ti ti-world-www']]);
+            ->and(Site::ADMIN_GROUPS)->toBe(['services' => ['heading' => true]]);
     });
 
     test('is a layout of its own (Tabler), the site\'s identity in its sidebar, the sections the visitor opens', function () {
@@ -93,6 +93,7 @@ describe('the admin the engine says', function () {
             ->and($titles['settings_economy'])->toBe(['title' => 'w4os.settings_menu_economy', 'pretitle' => 'w4os.group_services'])
             // The settings of the site that are the plugin's alone: under the site
             ->and($titles['settings'])->toBe(['title' => 'w4os.admin_site_settings', 'pretitle' => 'w4os.admin_site'])
+            ->and($titles['settings_site'])->toBe(['title' => 'w4os.admin_site'])
             ->and(Site::adminTitles([]))->toBe(['settings' => ['title' => 'w4os.admin_site_settings']]);
     });
 
@@ -109,20 +110,20 @@ describe('the admin the engine says', function () {
         [$items, $sections] = Site::adminItems($pages);
         $parents = array_column(array_filter($items, fn (array $item) => isset($item['parent'])), 'parent', 'type');
 
-        expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars',
-            'settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets', 'settings_links', 'shortcodes', 'health'])
-            ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
+        expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'settings_gridinfo', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars',
+            'settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets', 'settings_site', 'settings_links', 'shortcodes', 'health'])
+            ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_gridinfo' => 'settings_grid', 'settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
                 'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_splash' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
-                'settings_links' => 'site', 'shortcodes' => 'site'])
+                'settings_links' => 'settings_site', 'shortcodes' => 'settings_site'])
             // An entry is named as its page; how the first one under a parent is named is the menu's own (menuTree())
             ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title'])
             // The settings of the avatars are Settings, under Avatars; how the teleport links are written, under the site
             ->and(array_column($items, null, 'type')['settings_avatars'])->toBe(['type' => 'settings_avatars', 'label' => 'admin_settings', 'parent' => 'manage'])
-            ->and(array_column($items, null, 'type')['settings_links'])->toBe(['type' => 'settings_links', 'label' => 'group_links', 'parent' => 'site'])
+            ->and(array_column($items, null, 'type')['settings_links'])->toBe(['type' => 'settings_links', 'label' => 'group_links', 'parent' => 'settings_site'])
             ->and(array_column($items, null, 'type')['settings_grid'])->toBe(['type' => 'settings_grid', 'label' => 'settings_menu_grid'])
             ->and(array_column($items, null, 'type')['settings_helpers'])->toBe(['type' => 'settings_helpers', 'label' => 'site_helpers', 'parent' => 'services'])
             // A page that shows nothing itself is a section of the menu, under the label the engine has for it
-            ->and($sections)->toBe(['services' => ['label' => 'group_services'], 'site' => ['label' => 'admin_site']])
+            ->and($sections)->toBe(['services' => ['label' => 'group_services']])
             ->and(array_keys($sections))->toBe(array_keys(Site::ADMIN_GROUPS));
     });
 
@@ -170,16 +171,20 @@ describe('a page of the admin that shows several parts', function () {
     test('shows the parts of its place, as the engine says them: forms of settings and of the site, none for a list', function () use ($contract) {
         $pages = $contract()->adminOf()['pages'];
 
-        expect(Site::partsAt($pages, 'settings_grid'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']]])
+        expect(Site::partsAt($pages, 'settings_grid'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'avatars']]])
+            ->and(Site::partsAt($pages, 'settings_gridinfo'))->toBe([['kind' => 'settings', 'group' => 'gridinfo']])
+            // The site's settings, the bridge's part none here (the plugin has no settings of its own beside them)
+            ->and(Site::partsAt($pages, 'settings_site'))->toBe([['kind' => 'site', 'section' => 'avatars']])
             ->and(Site::partsAt($pages, 'settings_links'))->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]])
             ->and(Site::partsAt($pages, 'settings_connection'))->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
             ->and(Site::partsAt($pages, 'settings_helpers'))->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
-            ->and(array_column(Site::partsAt($pages, 'settings_avatars'), 'kind'))->toBe(['settings', 'settings', 'site'])
+            ->and(Site::partsAt($pages, 'settings_avatars'))->toBe([['kind' => 'settings', 'group' => 'avatars']])
             ->and(Site::partsAt($pages, 'settings_search'))->toBe([['kind' => 'settings', 'group' => 'search']])
             ->and(Site::partsAt($pages, 'manage'))->toBe([])
             ->and(Site::partsAt($pages, 'nothing'))->toBe([])
             // Every page of forms the engine says has its page in the plugin
-            ->and(array_keys(Site::ADMIN_PLACES))->toContain('grid/connection', 'services/helpers', 'avatars/settings');
+            ->and(array_keys(Site::ADMIN_PLACES))->toContain('grid/connection', 'grid/info', 'services/helpers', 'avatars/settings', 'site')
+            ->and(array_map(fn (string $type) => is_file(dirname(__DIR__)."/pages/$type.md"), ['settings_gridinfo', 'settings_site']))->toBe([true, true]);
     });
 
     test('is one form: the fields of the site named apart from the ones of the grid, each section kept, a condition following its field', function () use ($contract) {
@@ -200,15 +205,15 @@ describe('a page of the admin that shows several parts', function () {
             ->and($merged['origins']['database'])->toBe(['kind' => 'settings', 'group' => 'grid', 'name' => 'database']);
     });
 
-    test('names each section of the settings of the avatars for what it holds: the grid\'s and the site\'s, never two named Avatars', function () use ($contract) {
+    test('names each section of the page of the grid for what it holds: the grid, its avatars', function () use ($contract) {
         $read = [];
-        foreach (Site::partsAt($contract()->adminOf()['pages'], 'settings_avatars') as $part) {
+        foreach (Site::partsAt($contract()->adminOf()['pages'], 'settings_grid') as $part) {
             $read[] = ['part' => $part, 'form' => W4OS\Views\Contract::partForm($part['kind'] === 'site' ? $contract()->siteFormOf() : $contract()->settingsOf($part['group']), $part), 'values' => []];
         }
         $labels = array_map(fn (string $key) => W4OS\Engine\I18n\Catalog::MESSAGES[$key], array_column(Site::mergedForm($read)['form']['groups'], 'label'));
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
 
-        expect($labels)->toBe(['Avatar Settings', 'Grid', 'Site'])
+        expect($labels)->toBe(['Grid', 'Avatars'])
             // The page reads the form of each part as the part says it (its sections, its name there)
             ->and(substr_count($plugin, '\\W4OS\\Views\\Contract::partForm($described, $part)'))->toBe(2);
     });
@@ -216,7 +221,7 @@ describe('a page of the admin that shows several parts', function () {
     test('is drawn as any form of the plugin, for each tab the engine says: its fields, the conditions of the connection, what was typed read back', function () use ($contract) {
         $pages = $contract()->adminOf()['pages'];
         $translate = fn (string $key) => $key;
-        foreach (['settings_grid', 'settings_connection', 'settings_helpers', 'settings_avatars', 'settings_links'] as $type) {
+        foreach (['settings_grid', 'settings_connection', 'settings_helpers', 'settings_avatars', 'settings_site', 'settings_gridinfo', 'settings_links'] as $type) {
             $read = [];
             foreach (Site::partsAt($pages, $type) as $part) {
                 $read[] = $part['kind'] === 'site'
@@ -238,12 +243,13 @@ describe('a page of the admin that shows several parts', function () {
 
         expect($fields)->toContain('site_engine', 'site_apiKey', 'site_database', 'gridServerUri', 'consolePass')
             // The page Grid has the section Grid of the form of the grid only: its Robust is with the connection, its links with the site
-            ->and($drawn['settings_grid'][1])->toContain('gridName')->not->toContain('gridServerUri')->not->toContain('linkFormatBrowser')
+            ->and($drawn['settings_grid'][1])->toContain('gridName', 'webProfileUrl')->not->toContain('gridServerUri')->not->toContain('linkFormatBrowser')
             ->and($drawn['settings_links'][1])->toContain('linkFormatBrowser', 'linkFormatViewer')->not->toContain('gridName')
-            ->and($drawn['settings_avatars'][1])->toContain('webProfileUrl', 'site_adminLevel', 'site_sendMail')
-            // The settings of the avatars themselves, which have no section of their own: a section of the page, never left out
-            ->and($drawn['settings_avatars'][1])->toContain('"registration"', '"allowMultipleAvatars"', '"reservedNames"', 'registerPage.way', '"site_loginPage"')
-            ->and(array_column($drawn['settings_avatars'][0]->form['groups'], 'label'))->toBe(['settings_avatars', 'group_avatars', 'group_avatars'])
+            // The avatars' own settings alone with the avatars; the site's in the site
+            ->and($drawn['settings_avatars'][1])->toContain('"registration"', '"allowMultipleAvatars"', '"reservedNames"', 'registerPage.way')->not->toContain('webProfileUrl', 'site_adminLevel')
+            ->and($drawn['settings_site'][1])->toContain('site_adminLevel', 'site_sendMail', 'site_loginPage', 'site_termsPage')
+            // The grid info: its own addresses, the others shown with where they are set
+            ->and($drawn['settings_gridinfo'][1])->toContain('helpPage.way', 'aboutPage.way', 'welcomePage')
             ->and(json_encode($conditions))->toContain('site_engine')
             ->and($changes['site']['engine'] ?? null)->toBe('bundled')
             ->and($changes['settings']['grid']['consolePort'] ?? null)->not->toBeNull();

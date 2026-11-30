@@ -25,7 +25,7 @@ describe('the settings of the grid and of its avatars', function () {
             ->and(is_file(dirname(__DIR__).'/pages/settings_map.md'))->toBeTrue();
     });
 
-    test('the grid in the tabs of its groups: Grid Info, Robust, Services, Avatars', function () {
+    test('the grid in the tabs of its groups: Grid, Robust, Services, Avatars', function () {
         $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('grid');
         $fields = Items::fields(FormView::of($form, [], null, true, 250), shown: true);
         $tabs = $fields['groups']['fields'];
@@ -35,7 +35,7 @@ describe('the settings of the grid and of its avatars', function () {
             // The form of the grid whole; a page of the admin shows the sections the engine says for it (the teleport links, under the site)
             ->and(Site::settingPage((new Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'], ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]))->toBe('settings_links')
             ->and(admin_titles()['settings_links'])->toBe(['title' => 'w4os.group_links', 'pretitle' => 'w4os.admin_site'])
-            ->and($tabs['grid']['title'])->toBe('w4os.group_grid_info')
+            ->and($tabs['grid']['title'])->toBe('w4os.settings_menu_grid')
             ->and(array_keys($tabs['robust']['fields']))->toContain('gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort')
             ->and($tabs['robust']['fields']['database'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_robust_database'])
             ->and($tabs['avatars']['fields']['excludeFromStats'])->toMatchArray(['type' => 'checkboxes'])
@@ -58,7 +58,7 @@ describe('the settings of the grid and of its avatars', function () {
             ->and(Items::conditions(FormView::of($form, [], null, true, 250)))->toBe([])
             ->and(Items::defaulted(FormView::of($form, [], null, true, 250)))->toBeTrue()
             ->and(Items::defaulted(FormView::of((new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('avatars'), [], null, true, 250)))->toBeFalse();
-    })->depends('the grid in the tabs of its groups: Grid Info, Robust, Services, Avatars');
+    })->depends('the grid in the tabs of its groups: Grid, Robust, Services, Avatars');
 
     test('a Use default unchecked is no more checked, though the form was filled with it', function () {
         $data = ['assetServerUri' => ['useDefault' => true, 'value' => 'http://a.example.org:8003'], 'moneyDatabase' => ['useDefault' => true], 'gridName' => 'Mine'];

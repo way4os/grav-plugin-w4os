@@ -97,7 +97,8 @@ describe('the health page of the admin', function () {
         // The page of the plugin that shows the part: the section of the grid form where it is, the page of a service
         expect(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('settings_connection')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'gridName']))->toBe('settings_grid')
-            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]]))->toBe('settings_avatars')
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]]))->toBe('settings_grid')
+            ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'helpPage']))->toBe('settings_gridinfo')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'path']))->toBe('settings_search')
             // No part, or one no page shows: no link
             ->and(Site::settingPage($pages, ['label' => 'welcome']))->toBeNull()
