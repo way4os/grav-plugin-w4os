@@ -182,3 +182,42 @@ describe('templates', function () {
             ->and(row_html($regions, ['uuid' => 'r1', 'enabled' => true, 'online' => true])['indicators'])->toMatch('~w4os-tone-ok[^>]*><i class="ti-online"~');
     });
 });
+
+describe('the pages of an account', function () {
+    /** A page of an account drawn with the form the engine gives (x-account), the address of the page given. */
+    $render = function (string $template, string $name, array $query = []): string {
+        // The form of the Form plugin of Grav: its place only
+        $twig = new Environment(new Twig\Loader\ChainLoader([new Twig\Loader\ArrayLoader(['forms/form.html.twig' => '<form></form>', 'w4os/add-grid.html.twig' => '']), new FilesystemLoader(dirname(__DIR__).'/templates')]));
+        $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => ''));
+        $twig->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn ($value) => (string) $value));
+        $twig->addFilter(new TwigFilter('t', fn ($key) => "[$key]"));
+        $contract = new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document());
+        $twig->addFunction(new TwigFunction('w4os_account', fn (string $form, array $given = []) => ($described = W4OS\Views\AccountForm::of($contract, $form)) === null ? [] : $described + ['missing' => W4OS\Views\AccountForm::missing($described, $given)]));
+        $twig->addFunction(new TwigFunction('w4os_account_links', fn () => []));
+        $uri = new class($query) { public function __construct(private array $query) {} public function query(string $name) { return $this->query[$name] ?? null; } };
+
+        return $twig->render("w4os/$template.html.twig", ['uri' => $uri]);
+    };
+
+    test('say what their form says: its description, the title of the form to ask for a new link, what a page opened without its token says', function () use ($render) {
+        $templates = implode('', array_map(fn (string $name) => (string) file_get_contents(dirname(__DIR__)."/templates/w4os/$name.html.twig"), ['register', 'forgot', 'reset', 'confirm']));
+
+        expect($render('register', 'register'))->toContain('[w4os.register_text]')
+            ->and($render('forgot', 'forgot'))->toContain('[w4os.forgot_text]')
+            ->and($render('reset', 'reset', ['token' => 'abc']))->toContain('[w4os.reset_text]')->not->toContain('reset_no_token')
+            ->and($render('reset', 'reset'))->toContain('[w4os.reset_no_token]')->not->toContain('[w4os.reset_text]')
+            ->and($render('confirm', 'confirm'))->toContain('[w4os.confirm_text]', '[w4os.resend_title]')
+            // None of these texts is written in a template any more
+            ->and($templates)->not->toContain("'w4os.register_text'", "'w4os.forgot_text'", "'w4os.reset_text'", "'w4os.reset_no_token'", "'w4os.confirm_text'", "'w4os.resend_title'", "uri.query('token')");
+    });
+});
+
+describe('the sign-in of the Login plugin', function () {
+    test('is titled and says its failure as the engine says them (x-account signIn)', function () {
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+        $signIn = W4OS\Engine\Api\Contract::document()['x-account']['signIn'];
+
+        expect($plugin)->toContain("\$this->accountForm('signIn')['title'] ?? 'login_title'", "\$this->accountForm('signIn')['failed'] ?? 'sign_in_failed'")
+            ->and([$signIn['title'], $signIn['failed']])->toBe(['login_title', 'sign_in_failed']);
+    });
+});

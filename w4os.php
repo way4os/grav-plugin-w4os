@@ -255,7 +255,7 @@ class W4osPlugin extends Plugin
             $trouble = $this->troubleText($e, true);
             $event->setMessage(sprintf(
                 '<strong>%s</strong><br>%s',
-                htmlspecialchars($this->site()->translate('w4os.sign_in_failed')),
+                htmlspecialchars($this->site()->translate('w4os.'.($this->accountForm('signIn')['failed'] ?? 'sign_in_failed'))),
                 \W4OS\Views\Notice::html($trouble === null ? $this->errorText($e) : Failure::line(Failure::of($e), 'engine')),
             ), 'error');
             $trouble === null
@@ -460,6 +460,9 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_route', fn (string $type) => $this->site()->routes()[$type] ?? null));
         // The links of the page of a form of an account to the other forms, as the engine says them (x-account)
         $twig->addFunction(new \Twig\TwigFunction('w4os_account_links', fn (string $form) => $this->accountLinks($form)));
+        // A form of an account as the engine describes it (x-account), with what its page is missing of what its address gives
+        $twig->addFunction(new \Twig\TwigFunction('w4os_account', fn (string $form, array $given = []) => ($described = $this->accountForm($form)) === null ? []
+            : $described + ['missing' => \W4OS\Views\AccountForm::missing($described, $given)]));
         // A link of the site for the page shown: its base, the language of the visitor, never a prefix twice (the engine's Url::build())
         $twig->addFunction(new \Twig\TwigFunction('w4os_url', fn (?string $target, array $args = []) => $this->site()->links()->build((string) $target, $args)));
         // A link of the site by its kind (plain, more, button, primary: W4OS\Views\Link), its address built for the page shown
@@ -709,7 +712,8 @@ class W4osPlugin extends Plugin
      */
     private function loginTexts(): void
     {
-        $title = $this->site()->translate('w4os.login_title');
+        // The title of the sign-in, as the engine says it (x-account)
+        $title = $this->site()->translate('w4os.'.($this->accountForm('signIn')['title'] ?? 'login_title'));
         $lang = $this->grav['language']->getLanguage() ?: 'en';
         foreach (['LOGIN_PAGE_TITLE', 'LOGIN_PAGE_HEADING'] as $key) {
             $this->grav['languages']->set("$lang.PLUGIN_LOGIN.$key", $title);
