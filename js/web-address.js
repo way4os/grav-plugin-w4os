@@ -44,5 +44,7 @@ document.querySelectorAll('fieldset.w4os-web-address').forEach((fieldset) => {
     };
     fieldset.addEventListener('change', update);
     fieldset.addEventListener('input', update);
-    update();
+    // Until it is changed, the address the page was given (none for one not set: the way pre-selected is no address); an
+    // older page without it, the one of its way
+    shown.dataset.w4osGiven === undefined && update();
 });

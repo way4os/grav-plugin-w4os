@@ -117,6 +117,17 @@ describe('the grid info', function () {
     });
 });
 
+describe('the whole address of a web address', function () {
+    test('not set, is none whatever way is pre-selected: the script keeps the one the page was given until a change', function () {
+        $form = (new Contract(EngineContract::document()))->settingsOf('gridinfo');
+        $fields = Items::fields(FormView::of($form, ['webProfileUrl' => ['way' => '', 'url' => '', 'path' => 'profile', 'base' => 'https://example.org/helpers/']], null, true, 250), shown: true);
+
+        expect($fields['webProfileUrl']['w4os_final'])->toBe('')
+            ->and((string) file_get_contents(dirname(__DIR__).'/templates/forms/fields/fieldset/w4os-admin-fieldset.html.twig'))->toContain('w4os-final-url" data-w4os-given')
+            ->and((string) file_get_contents(dirname(__DIR__).'/js/web-address.js'))->toContain('shown.dataset.w4osGiven === undefined && update();');
+    });
+});
+
 describe('the chooser of a page', function () {
     test('being typed in, shows the text typed alone: the page chosen hidden while its list is open (Tom Select\'s own state)', function () {
         expect((string) file_get_contents(dirname(__DIR__).'/css/admin.css'))->toContain('.w4os-admin .ts-wrapper.single.dropdown-active .ts-control .item { display: none; }');
