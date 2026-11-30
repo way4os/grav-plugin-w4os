@@ -1,5 +1,15 @@
 <?php
 
+describe('the Twig of the plugin', function () {
+    test('never uses a value of its own before it has it (a closure takes what it uses when it is made)', function () {
+        $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+        $made = strpos($plugin, '$pictureTag = $this->pictureTag(...);');
+
+        expect($made)->not->toBeFalse()
+            ->and(strpos($plugin, '$pictureTag'))->toBe($made);
+    });
+});
+
 describe('a site not connected to its grid', function () {
     test('says so on the pages of the plugin, a plain line to a visitor, where to set it to an administrator of the site (Unconnected)', function () {
         $plugin = (string) file_get_contents(dirname(__DIR__).'/w4os.php');

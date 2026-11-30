@@ -97,10 +97,12 @@ final class Site
      * @param \Closure(string $uuid): ?array $avatar the avatar of a UUID, null when unknown
      * @return array<string,mixed>
      */
-    public static function cellOptions(\Closure $translate, string $language, \Closure $pictureTag, \Closure $avatar, string $dates = 'list', bool $zoned = false, bool $counted = true): array
+    public static function cellOptions(\Closure $translate, string $language, \Closure $pictureTag, \Closure $avatar, string $dates = 'list', bool $zoned = false, bool $counted = true, string $client = 'browser'): array
     {
         return [
             'counted' => $counted,
+            // The client of the visitor, for the teleport link of a destination
+            'client' => $client,
             't' => fn (string $key, array $vars = []) => $translate('w4os.'.$key, $vars),
             'language' => $language,
             'dates' => $dates,

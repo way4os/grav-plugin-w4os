@@ -20,6 +20,7 @@ function item_twig(array $page = []): Environment
     $twig->addFunction(new TwigFunction('w4os_item_view', fn (array $page) => W4OS\Views\ItemView::of($api->listOf($page['type']) ?? ['columns' => []], $page['item'], $page['groups'] ?? [], W4OS\Views\Rows::actions($page['form'], $page['item']))));
     $twig->addFunction(new TwigFunction('w4os_picture_tag', fn (?string $uuid, ?string $default = null, string $class = '', int $size = 32) => W4OS\Grav\Site::pictureTag(W4OS\Grav\Site::hasPicture($uuid) ? "/pictures/$uuid.jpg" : null, $default === 'person' ? '/pictures/none-person.jpg' : null, $class, $size ?: null), ['is_safe' => ['html']]));
     $twig->addFunction(cell_function(fn (string $key) => "[$key]"));
+    array_map($twig->addFunction(...), parts_functions());
     $twig->addFunction(new TwigFunction('w4os_icon', fn (string $icon) => "ti ti-$icon"));
     $twig->addFunction(new TwigFunction('w4os_route', fn (string $type) => "/$type"));
     $twig->addFunction(new TwigFunction('w4os_url', fn (?string $target, array $args = []) => W4OS\Grav\Site::siteLinks('', '', [], '/')->build((string) $target, $args)));
@@ -81,7 +82,7 @@ describe('the page of an item in the admin', function () {
         $html = $twig->render('w4os/item.html.twig', []);
 
         expect($asked)->toBe([['type' => 'parcels', 'fixed' => ['region' => 'r1']]])
-            ->and($html)->toContain('class="nav-link active" href="&#x3F;id&#x3D;r1&amp;tab&#x3D;parcels" aria-current="page">[w4os.parcels]', 'Plaza', 'href="hop&#x3A;&#x2F;&#x2F;grid.example.org&#x3A;8002&#x2F;Test&#x25;20East&#x2F;128&#x2F;128&#x2F;25"', '1 [w4os.parcels_count]')
+            ->and($html)->toContain('class="nav-link active" href="&#x3F;id&#x3D;r1&amp;tab&#x3D;parcels" aria-current="page">[w4os.parcels]', 'Plaza', 'href="hop://grid.example.org:8002/Test%20East/128/128/25"', '1 [w4os.parcels_count]')
             // Its sorts, pages and filters keep the item and the tab
             ->and($html)->toContain('id=r1&amp;tab=parcels')
             // Not the column of the region, the same in every row (mirrors)

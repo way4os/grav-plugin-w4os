@@ -104,6 +104,7 @@ function parts_functions(array $given = []): array
     $given += ['hypergrid' => null, 'steps' => [], 'avatar' => [], 'uri' => '', 'links' => null, 'routes' => ['register' => '/register'], 'signIn' => '/login'];
 
     return [
+        new Twig\TwigFunction('w4os_subtitle', fn (W4OS\Views\RowView $row) => W4OS\Views\ListHtml::subtitle($row, ['t' => test_texts(), 'client' => 'browser']), ['is_safe' => ['html']]),
         new Twig\TwigFunction('w4os_address', fn (string $uri, string $prefer = 'addgrid', array $only = ['addgrid', 'copy']) => W4OS\Views\TeleportLink::address(test_place($uri), $uri, 'browser', test_texts(), $prefer, $only), ['is_safe' => ['html']]),
         new Twig\TwigFunction('w4os_hypergrid_visit', fn (string $title = '', string $level = 'h2') => W4OS\Views\HypergridVisit::html($given['hypergrid'] === null ? null : $given['hypergrid'] + ['examples' => ''], $given['hypergrid'] === null ? [] : test_place($given['hypergrid']['address']), 'browser', test_texts(), $title, $level), ['is_safe' => ['html']]),
         new Twig\TwigFunction('w4os_start', fn (string $title = '', string $level = 'h2', string $content = '', string $footer = '') => W4OS\Views\StartSteps::html($given['steps'], [

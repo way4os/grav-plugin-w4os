@@ -108,7 +108,7 @@
                     {% elseif loop.first %}
                     <td class="w4os-cell-{{ column.type|e('html_attr') }}{{ column.definition.picture is defined ? ' w4os-cell-who' }}">
                         {% if row.link %}<a class="text-reset w4os-row-link" href="{{ row.link|e('html_attr') }}">{{ cells.cell(column.definition, row.item) }}</a>{% else %}{{ cells.cell(column.definition, row.item) }}{% endif %}
-                        {% if row.subtitle %}<div class="w4os-subtitle text-secondary">{% if row.subtitleLink %}<a class="text-secondary" href="{{ row.subtitleLink|e('html_attr') }}">{{ row.subtitle }}</a>{% else %}{{ row.subtitle }}{% endif %}</div>{% endif %}
+                        {% if row.subtitle %}<div class="w4os-subtitle text-secondary">{{ w4os_subtitle(row) }}</div>{% endif %}
                         {# The columns hidden at this width, in a grey line, each until its column shows (the ones shown first first,
                            so that the ones left are its end); a value that does not say what it is (a date, a number, a name) after the
                            label of its column #}

@@ -596,6 +596,8 @@ class W4osPlugin extends Plugin
         // A teleport link that fits where it is seen, browser or viewer (Site::tpLink(), W4OS\Views\TeleportLink)
         // The parts of the site drawn by the views, as on every site: the address of a grid to give a viewer, the visit from another
         // grid, the steps of a newcomer (the shortcodes tp-link, hypergrid-visit, getting-started)
+        // The line under the name of a row of a list, drawn by the views (its teleport link for a destination)
+        $twig->addFunction(new \Twig\TwigFunction('w4os_subtitle', fn (\W4OS\Views\RowView $row) => \W4OS\Views\ListHtml::subtitle($row, Site::cellOptions(fn (string $key, array $vars = []) => $this->site()->translate($key, $vars), $this->language(), $this->pictureTag(...), fn (string $uuid) => $this->avatarOf($uuid), 'list', false, true, $this->site()->client())), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_address', fn (string $uri, string $prefer = 'addgrid', array $only = ['addgrid', 'copy']) => \W4OS\Views\TeleportLink::address($this->site()->place($uri), $uri, $this->site()->client(), $this->site()->texts(), $prefer, array_values(array_map('strval', $only))), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_hypergrid_visit', fn (string $title = '', string $level = 'h2') => \W4OS\Views\HypergridVisit::html($visit = $this->site()->hypergrid(), $visit === null ? [] : $this->site()->place($visit['address']), $this->site()->client(), $this->site()->texts(), $title, $level), ['is_safe' => ['html']]));
         $twig->addFunction(new \Twig\TwigFunction('w4os_start', fn (string $title = '', string $level = 'h2', string $content = '', string $footer = '') => $this->startHtml($title, $level, $content, $footer), ['is_safe' => ['html']]));
@@ -606,7 +608,7 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_picture_tag', $pictureTag, ['is_safe' => ['html']]));
         // A cell of a list or of an item, drawn by w4os-views as on every site (ListHtml::cell()), its pictures and its times the admin's
         $twig->addFunction(new \Twig\TwigFunction('w4os_cell', fn (array $column, array $item, string $dates = 'list', bool $zoned = false, bool $counted = true) => \W4OS\Views\ListHtml::cell($column, $item,
-            Site::cellOptions(fn (string $key, array $vars = []) => $this->site()->translate($key, $vars), $this->language(), $pictureTag, fn (string $uuid) => $this->avatarOf($uuid), $dates, $zoned, $counted)), ['is_safe' => ['html']]));
+            Site::cellOptions(fn (string $key, array $vars = []) => $this->site()->translate($key, $vars), $this->language(), $pictureTag, fn (string $uuid) => $this->avatarOf($uuid), $dates, $zoned, $counted, $this->site()->client())), ['is_safe' => ['html']]));
     }
 
     /**
