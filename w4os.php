@@ -967,7 +967,7 @@ class W4osPlugin extends Plugin
                 // The pages of the site, for an address of the grid that is one of them
                 $pages = array_filter($service['view']->fields, fn (array $field) => in_array($field['type'] ?? '', ['web-address', 'page'], true)) === [] ? []
                     : Site::pageChoices($this->grav['pages']->all()->routable()->published(), (string) $this->grav['uri']->rootUrl(true), $this->servedTitles());
-                $this->viewForm($form, $service['view'], true, $bases, (array) ($service['meta']['fixed'] ?? []), $pages);
+                $this->viewForm($form, $service['view'], true, $bases, (array) ($service['meta']['fixed'] ?? []), $pages, (array) ($service['meta']['locked'] ?? []));
                 $form->set('buttons', $service['changeable'] ? array_map(fn (array $button) => ['value' => 'w4os.'.$service['submit']] + $button, (array) $form->get('buttons')) : []);
             }
 
@@ -1048,6 +1048,13 @@ class W4osPlugin extends Plugin
                     // The settings of a service, the fields the visitor changes only (FormView), written by the engine
                     $service = $this->service();
                     $service['changeable'] || throw new FormError('w4os.error_forbidden');
+                    // A locked field as posted: disabled, nothing; opened by its padlock, its value (Grav's form drops what a disabled
+                    // field posts)
+                    $opened = [];
+                    foreach (array_keys((array) ($service['meta']['locked'] ?? [])) as $name) {
+                        $opened[$name] = $this->grav['uri']->post("data.$name");
+                        $opened[$name] === null || $data[$name] = $opened[$name];
+                    }
                     $changes = Items::unfixed($service['view']->changes($data), (array) ($service['meta']['fixed'] ?? []));
                     // Each change back where its field came from: a group of settings of the engine, the settings of the site
                     $split = Site::splitChanges($changes, (array) $service['origins']);
@@ -1064,6 +1071,7 @@ class W4osPlugin extends Plugin
                     $reminders = [];
                     foreach ($split['settings'] as $group => $changed) {
                         try {
+                            $changed = Items::unlocked($changed, (array) ($service['locked'][$group] ?? []), $opened);
                             $reminders = [...$reminders, ...(array) ($site->engine()->call('PATCH', '/settings/'.rawurlencode((string) $group), ['type' => 'settings', 'id' => (string) $group, 'attributes' => $changed])['meta']['reminders'] ?? [])];
                             $group === 'assets' && $site->forgetAssetsRoute();
                             $group === 'avatars' && $site->forgetRegistration();
@@ -1341,10 +1349,13 @@ class W4osPlugin extends Plugin
         $first = $read[0]['form'];
         // What the options of the grid fix, of every group shown
         $fixed = array_merge([], ...array_values(array_map(fn (array $meta) => (array) ($meta['fixed'] ?? []), $metas)));
+        // What is locked now, of every group shown, and by group (the unlock goes with the changes of its own)
+        $locked = array_merge([], ...array_values(array_map(fn (array $meta) => (array) ($meta['locked'] ?? []), $metas)));
 
         return $made[$type] = [
             'group' => $single ?? 'parts', 'view' => $view, 'changeable' => $view->changeable, 'values' => $merged['values'], 'origins' => $merged['origins'], 'warnings' => $failed,
-            'meta' => $single !== null ? (array) ($metas[$single] ?? []) : ['fixed' => $fixed],
+            'meta' => $single !== null ? (array) ($metas[$single] ?? []) : ['fixed' => $fixed, 'locked' => $locked],
+            'locked' => array_map(fn (array $meta) => (array) ($meta['locked'] ?? []), $metas),
             // What the page is in one sentence, at its top; the points of its help, beside it
             'intro' => $single !== null && isset($first['intro']) ? (string) $first['intro'] : null,
             'help' => $single !== null ? (array) ($first['description'] ?? []) : [], 'preview' => $single !== null ? ($first['preview'] ?? null) : null,
@@ -2191,12 +2202,14 @@ class W4osPlugin extends Plugin
      * A form of the site from the form of the viewer (w4os-views FormView): its fields, filled with the values of the item, and the
      * conditions its script shows or hides them by as it is changed (js/conditions.js).
      */
-    private function viewForm($form, \W4OS\Views\FormView $view, bool $shown = false, string|array $base = '', array $fixed = [], array $pages = []): void
+    private function viewForm($form, \W4OS\Views\FormView $view, bool $shown = false, string|array $base = '', array $fixed = [], array $pages = [], array $locked = []): void
     {
         $base = $base !== '' ? $base : rtrim((string) $this->grav['uri']->rootUrl(true), '/');
         // The pages of the site chosen by typing, a web address shown whole as it is chosen
         $this->grav['assets']->addJs('plugin://w4os/vendor/npm-asset/tom-select/dist/js/tom-select.popular.min.js', ['group' => 'bottom', 'loading' => 'defer']);
         $this->grav['assets']->addJs('plugin://w4os/js/web-address.js', ['group' => 'bottom', 'loading' => 'defer']);
+        // A setting locked now, opened by its padlock
+        $locked === [] || $this->grav['assets']->addJs('plugin://w4os/js/locked.js', ['group' => 'bottom', 'loading' => 'defer']);
         $fields = Items::fields($view, $shown, fn (string $key) => $this->site()->translate($key), $base, $fixed, $pages,
             // A setting set on a page of its own: the page of the plugin that shows its part
             function (array $place): ?string {
@@ -2205,7 +2218,7 @@ class W4osPlugin extends Plugin
 
                 // On the tab of its field where the page has several
                 return $type !== null && isset($this->site()->routes()[$type]) ? $this->site()->url($type).Site::placeTab($pages, $type, $place) : null;
-            });
+            }, $locked);
         $form->setFields($fields);
         foreach (Items::values($fields, $view->values) as $key => $value) {
             $form->getData()->get($key) === null && $form->setData($key, $value);

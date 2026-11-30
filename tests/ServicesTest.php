@@ -214,6 +214,18 @@ describe('the settings pages of the services of the grid', function () {
             ->and(Items::unfixed(['destinationGuide' => ['way' => 'url', 'url' => 'https://other.example.org/guide'], 'guideSource' => 'other.txt'], $fixed))->toBe(['guideSource' => 'other.txt']);
     });
 
+    test('a setting locked while the grid is in service is disabled, its padlock says why; opened, it goes with its unlock', function () {
+        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('gridinfo');
+        $locked = ['gridName' => ['reason' => ['code' => 'locked-in-service', 'params' => [], 'detail' => 'The grid is in service.']]];
+        $fields = Items::fields(FormView::of($form, ['gridName' => 'Play Grid', 'gridNick' => 'play'], null, true, 250), shown: true, translate: fn ($key) => $key, locked: $locked);
+
+        expect($fields['gridName'])->toMatchArray(['disabled' => true, 'datasets' => ['w4os-locked' => 'The grid is in service.', 'w4os-unlock' => 'w4os.action_edit']])
+            ->and($fields['gridNick'])->not->toHaveKey('disabled')
+            // Disabled, never posted: one posted was opened by its padlock; one not posted is no change, never emptied
+            ->and(Items::unlocked(['gridName' => 'Other Grid', 'welcomeMessage' => 'Hi'], $locked, ['gridName' => 'Other Grid', 'welcomeMessage' => 'Hi']))->toBe(['gridName' => 'Other Grid', 'welcomeMessage' => 'Hi', 'unlock' => ['gridName']])
+            ->and(Items::unlocked(['gridName' => '', 'welcomeMessage' => 'Hi'], $locked, ['welcomeMessage' => 'Hi']))->toBe(['welcomeMessage' => 'Hi']);
+    });
+
     test('says why a setting cannot be changed in the language of the page, from the notice the engine gives', function () {
         $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('guide');
         $fixed = ['destinationGuide' => ['reason' => ['code' => 'setting-file-unwritable', 'params' => ['file' => 'Robust.HG.ini']], 'file' => 'Robust.HG.ini', 'text' => "[LoginService]\n    DestinationGuide = http://grid.example.org/guide"]];
