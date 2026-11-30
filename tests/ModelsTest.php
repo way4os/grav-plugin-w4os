@@ -12,9 +12,8 @@ use W4OS\Grav\Site;
 describe('the avatar models page of the admin', function () {
     test('lives under the admin route, in the admin menu, for whom the contract lets read the rule of the models', function () {
         expect(Site::adminRoutes(['admin' => '/w4os'], [])['models'])->toBe('/w4os/models')
-            ->and(Site::ADMIN_PAGES['models']['label'])->toBe('w4os.settings_models')
-            ->and(Site::ADMIN_OPERATIONS['models'])->toBe(['get', '/grids/{grid}/settings/models'])
-            ->and(Site::titleKey('models'))->toBe('w4os.settings_models');
+            ->and(admin_titles()['models'])->toBe(['title' => 'w4os.settings_models', 'pretitle' => 'w4os.manage_title'])
+            ->and(Site::ADMIN_OPERATIONS['models'])->toBe(['get', '/grids/{grid}/settings/models']);
     });
 
     $render = function (array $models, array $rule) {
@@ -61,7 +60,7 @@ describe('the avatar models page of the admin', function () {
     });
 
     test('is under Avatars in the menu of the admin', function () {
-        expect(Site::ADMIN_PAGES['models']['parent'])->toBe('manage');
+        expect(array_column(Site::adminItems((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'])[0], 'parent', 'type')['models'])->toBe('manage');
     });
 
     test('picks several avatars in a field of several (the models of the list)', function () {

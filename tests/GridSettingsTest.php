@@ -11,7 +11,7 @@ describe('the settings of the grid and of its avatars', function () {
 
         expect($routes['settings_grid'])->toBe('/w4os/grid')
             ->and($routes['settings_avatars'])->toBe('/w4os/avatars/settings')
-            ->and(Site::ADMIN_PAGES['settings_avatars']['parent'])->toBe('manage')
+            ->and(admin_titles()['settings_avatars'])->toBe(['title' => 'w4os.admin_settings', 'pretitle' => 'w4os.manage_title'])
             ->and(Site::serviceGroup('settings_grid'))->toBe('grid')
             ->and(Site::serviceGroup('settings_avatars'))->toBe('avatars')
             ->and(is_file(dirname(__DIR__).'/pages/settings_grid.md') && is_file(dirname(__DIR__).'/pages/settings_avatars.md'))->toBeTrue();
@@ -19,9 +19,8 @@ describe('the settings of the grid and of its avatars', function () {
 
     test('the map\'s under Regions (Regions › Map), the engine\'s settings map', function () {
         expect(Site::adminRoutes(['admin' => '/w4os'], [])['settings_map'])->toBe('/w4os/regions/map')
-            ->and(Site::ADMIN_PAGES['settings_map']['parent'])->toBe('regions')
+            ->and(admin_titles()['settings_map'])->toBe(['title' => 'w4os.settings_menu_map', 'pretitle' => 'w4os.regions_title'])
             ->and(Site::serviceGroup('settings_map'))->toBe('map')
-            ->and(Site::titleKey('settings_map'))->toBe('w4os.settings_map')
             ->and((new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('map'))->not->toBeNull()
             ->and(is_file(dirname(__DIR__).'/pages/settings_map.md'))->toBeTrue();
     });
@@ -35,7 +34,7 @@ describe('the settings of the grid and of its avatars', function () {
             ->and(array_keys($tabs))->toBe(['grid', 'robust', 'services', 'avatars', 'links'])
             // The form of the grid whole; a page of the admin shows the sections the engine says for it (the teleport links, under the site)
             ->and(Site::settingPage((new Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'], ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]))->toBe('settings_links')
-            ->and(Site::ADMIN_PAGES['settings_links'])->toMatchArray(['label' => 'w4os.group_links', 'parent' => 'site'])
+            ->and(admin_titles()['settings_links'])->toBe(['title' => 'w4os.group_links', 'pretitle' => 'w4os.admin_site'])
             ->and($tabs['grid']['title'])->toBe('w4os.group_grid_info')
             ->and(array_keys($tabs['robust']['fields']))->toContain('gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort')
             ->and($tabs['robust']['fields']['database'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_robust_database'])

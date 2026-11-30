@@ -100,7 +100,7 @@ describe('the splash page of the grid', function () {
 
         expect($routes['settings_splash'])->toBe('/w4os/splash')
             ->and(Site::ADMIN_PLACES['services/splash'])->toBe('settings_splash')
-            ->and(Site::ADMIN_PAGES['settings_splash'])->toMatchArray(['label' => 'w4os.settings_splash', 'parent' => 'services'])
+            ->and(admin_titles()['settings_splash'])->toBe(['title' => 'w4os.settings_splash', 'pretitle' => 'w4os.group_services'])
             ->and(Site::ADMIN_OPERATIONS['settings_splash'])->toBe(['get', '/grids/{grid}/settings/splash'])
             ->and($page)->toMatchArray(['template' => 'w4os-admin', 'w4os' => 'settings_splash'])
             ->and($page['form']['name'])->toBe('w4os-service')

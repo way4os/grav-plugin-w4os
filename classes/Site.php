@@ -1693,18 +1693,18 @@ final class Site
     }
 
     /**
-     * The sections of the admin the visitor opens, for the menu of the site: its pages but the dashboard (the admin's own link).
+     * The sections of the admin the visitor opens, for the menu of the site: the pages of the admin menu (adminEntries()) but the
+     * dashboard (the admin's own link), each with its title.
      *
-     * @return list<array{type: string, route: string, label: string}>
+     * @return list<array{type: string, route: string, label: string, title: string}>
      */
     public function adminSections(): array
     {
+        $titles = $this->adminTitlesOfSite();
         $sections = [];
-        foreach (self::ADMIN_PAGES as $type => $page) {
-            $type !== 'dashboard' && isset($this->routes()[$type]) && (! isset(self::ADMIN_TYPES[$type]) || $this->can(self::ADMIN_TYPES[$type], 'read'))
-                && (! isset(self::ADMIN_OPERATIONS[$type]) || $this->canOperation($type))
-                && ($type !== 'settings' || $this->canSettings())
-                && $sections[] = ['type' => $type, 'route' => $this->routes()[$type], 'label' => $page['label']];
+        foreach ($this->adminEntries() as $entry) {
+            $entry['type'] !== 'dashboard' && $sections[] = ['type' => $entry['type'], 'route' => $this->routes()[$entry['type']], 'label' => $entry['label'],
+                'title' => $titles[$entry['type']]['title'] ?? $entry['label']];
         }
 
         return $sections;
@@ -1737,14 +1737,13 @@ final class Site
 
     /**
      * The title of the page of an entry of the menu: its label, for the themes that list the pages by their title (Apple Notes);
-     * the admin keeps the title of its dashboard, a section of the admin the title of its page.
+     * the admin keeps the title of its dashboard, a section of the admin the title of its page (`title`).
      */
     public static function menuTitleKey(array $entry): string
     {
         return match (true) {
             $entry['type'] === 'admin' => self::titleKey('dashboard'),
-            isset(self::ADMIN_PAGES[$entry['type']]) => self::titleKey((string) $entry['type']),
-            default => (string) $entry['label'],
+            default => (string) ($entry['title'] ?? $entry['label']),
         };
     }
 
@@ -1800,17 +1799,40 @@ final class Site
             'account' => 'w4os.edit_profile',
             'search' => 'w4os.search',
             'settings' => 'w4os.admin_site_settings',
-            'health' => 'w4os.admin_health',
-            'models' => 'w4os.settings_models',
             'new' => 'w4os.action_new_avatar',
-            'shortcodes' => 'w4os.shortcodes_title',
             'register_closed' => 'w4os.site_register_closed_title',
-            'settings_connection' => 'w4os.admin_connection',
-            'settings_helpers' => 'w4os.site_helpers',
-            'settings_links' => 'w4os.group_links',
-            default => self::serviceGroup($type) !== null ? 'w4os.'.$type : 'w4os.'.$type.'_title',
+            default => 'w4os.'.$type.'_title',
         };
     }
+
+    /**
+     * The titles of the pages of the admin, by their type: each its name in the engine's admin (`x-admin`), the page or section it
+     * is under above it (`pretitle`), as w4os-wp shows a page and its tab; the settings of the site that are the plugin's alone
+     * under the site. Keys of the catalog.
+     *
+     * @param list<array<string,mixed>> $pages the pages of the engine (`x-admin`)
+     * @return array<string, array{title: string, pretitle?: string}>
+     */
+    public static function adminTitles(array $pages): array
+    {
+        [$items, $sections] = self::adminItems($pages);
+        $labels = array_column($items, 'label', 'type') + array_map(fn (array $section) => $section['label'], $sections);
+        $titles = [];
+        foreach ([...$items, ['type' => 'settings', 'parent' => 'site']] as $item) {
+            $titles[$item['type']] = ['title' => isset($item['label']) ? 'w4os.'.$item['label'] : self::titleKey($item['type'])]
+                + (isset($item['parent'], $labels[$item['parent']]) ? ['pretitle' => 'w4os.'.$labels[$item['parent']]] : []);
+        }
+
+        return $titles;
+    }
+
+    /** The titles of the pages of the admin as the engine of the site names them (adminTitles()), once a request. */
+    private function adminTitlesOfSite(): array
+    {
+        return $this->adminTitles ??= self::adminTitles($this->openApi()->adminOf()['pages']);
+    }
+
+    private ?array $adminTitles = null;
 
     /** A page of the plugin (pages/<type>.md) at a route of the site, under a folder of its own so that each one is its own page. */
     private function pluginPage(string $type, string $route): Page
@@ -1821,7 +1843,9 @@ final class Site
         $page->route($route);
         $page->slug(basename($route));
         // The account page is where the avatar edits its profile: the title of its menu entry and button
-        $page->title($this->translate(self::titleKey($type)));
+        $title = in_array($type, [...array_values(self::ADMIN_PLACES), 'settings'], true) ? $this->adminTitlesOfSite()[$type] ?? null : null;
+        $page->title($this->translate($title['title'] ?? self::titleKey($type)));
+        isset($title['pretitle']) && $page->modifyHeader('w4os_pretitle', $this->translate($title['pretitle']));
 
         return $page;
     }
@@ -2290,39 +2314,31 @@ final class Site
         return array_values(array_unique($names));
     }
 
-    /** The pages of the admin menu, for the managers of the grid: their route (routes) and the text of their title. */
-    public const ADMIN_PAGES = [
-        'dashboard' => ['label' => 'w4os.dashboard_title', 'icon' => 'ti ti-layout-dashboard'],
-        'settings_grid' => ['label' => 'w4os.settings_menu_grid', 'icon' => 'ti ti-world-cog'],
-        'settings_connection' => ['label' => 'w4os.admin_connection', 'icon' => 'ti ti-plug-connected', 'parent' => 'settings_grid'],
-        'simulators' => ['label' => 'w4os.simulators_title', 'icon' => 'ti ti-server'],
-        'regions' => ['label' => 'w4os.regions_title', 'icon' => 'ti ti-map'],
-        'settings_map' => ['label' => 'w4os.settings_menu_map', 'icon' => 'ti ti-map-2', 'parent' => 'regions'],
-        'manage' => ['label' => 'w4os.manage_title', 'icon' => 'ti ti-users'],
-        'models' => ['label' => 'w4os.settings_models', 'icon' => 'ti ti-shirt', 'parent' => 'manage'],
-        'flux' => ['label' => 'w4os.flux_menu', 'icon' => 'ti ti-message-circle', 'parent' => 'manage'],
-        'settings_avatars' => ['label' => 'w4os.settings_avatars', 'icon' => 'ti ti-user-cog', 'parent' => 'manage'],
-        'settings_helpers' => ['label' => 'w4os.site_helpers', 'icon' => 'ti ti-apps', 'parent' => 'services'],
-        'settings_search' => ['label' => 'w4os.settings_menu_search', 'icon' => 'ti ti-search', 'parent' => 'services'],
-        'settings_guide' => ['label' => 'w4os.settings_menu_guide', 'icon' => 'ti ti-map-pin', 'parent' => 'services'],
-        'settings_splash' => ['label' => 'w4os.settings_splash', 'icon' => 'ti ti-app-window', 'parent' => 'services'],
-        'settings_economy' => ['label' => 'w4os.settings_menu_economy', 'icon' => 'ti ti-coin', 'parent' => 'services'],
-        'settings_offline' => ['label' => 'w4os.settings_menu_offline', 'icon' => 'ti ti-mail', 'parent' => 'services'],
-        'settings_assets' => ['label' => 'w4os.settings_menu_assets', 'icon' => 'ti ti-photo', 'parent' => 'services'],
-        'settings' => ['label' => 'w4os.admin_site_settings', 'icon' => 'ti ti-settings', 'parent' => 'site'],
-        'settings_links' => ['label' => 'w4os.group_links', 'icon' => 'ti ti-link', 'parent' => 'site'],
-        'shortcodes' => ['label' => 'w4os.admin_shortcodes_menu', 'icon' => 'ti ti-code', 'parent' => 'site'],
-        'health' => ['label' => 'w4os.admin_health', 'icon' => 'ti ti-heartbeat'],
+    /**
+     * The icons of Tabler of the pages of the admin, by their type: the pages of the engine's admin (ADMIN_PLACES), then the
+     * settings of the site that are the plugin's alone. Their names, order and places are the engine's (`x-admin`).
+     */
+    public const ADMIN_ICONS = [
+        'dashboard' => 'ti ti-layout-dashboard',
+        'settings_grid' => 'ti ti-world-cog', 'settings_connection' => 'ti ti-plug-connected',
+        'simulators' => 'ti ti-server',
+        'regions' => 'ti ti-map', 'settings_map' => 'ti ti-map-2',
+        'manage' => 'ti ti-users', 'models' => 'ti ti-shirt', 'flux' => 'ti ti-message-circle', 'settings_avatars' => 'ti ti-user-cog',
+        'settings_helpers' => 'ti ti-apps', 'settings_search' => 'ti ti-search', 'settings_guide' => 'ti ti-map-pin', 'settings_splash' => 'ti ti-app-window',
+        'settings_economy' => 'ti ti-coin', 'settings_offline' => 'ti ti-mail', 'settings_assets' => 'ti ti-photo',
+        'settings_links' => 'ti ti-link', 'shortcodes' => 'ti ti-code',
+        'health' => 'ti ti-heartbeat',
+        'settings' => 'ti ti-settings',
     ];
 
     /**
      * How the sections of the admin menu that are no page show: an entry of the menu leading to the first of the pages whose
      * `parent` they are (Site: its pages belong together), or a heading above them (`heading`: Services, pages with nothing in
-     * common). Their label is the engine's; the one here is for a section the engine does not say.
+     * common). Their labels are the engine's.
      */
     public const ADMIN_GROUPS = [
-        'services' => ['label' => 'w4os.group_services', 'heading' => true],
-        'site' => ['label' => 'w4os.admin_site', 'icon' => 'ti ti-world-www'],
+        'services' => ['heading' => true],
+        'site' => ['icon' => 'ti ti-world-www'],
     ];
 
     /**
@@ -2688,6 +2704,22 @@ final class Site
     public const ADMIN_TYPES = ['manage' => 'avatars', 'edit' => 'avatars', 'regions' => 'regions', 'region' => 'regions', 'simulators' => 'simulators', 'simulator' => 'simulators', 'flux' => 'posts'];
 
     /**
+     * The pages of the admin the visitor opens, in the order of the engine (its pages for what the visitor may see: AdminMenu::of()),
+     * each on the page of the plugin that shows it, its label a key of the catalog; the settings of the site that are the plugin's
+     * alone (its appearance, its routes) the first page of the site. Only the pages the site has a route for.
+     *
+     * @return list<array{type: string, label: string, parent?: string}>
+     */
+    private function adminEntries(): array
+    {
+        [$entries] = self::adminItems(\W4OS\Views\AdminMenu::of($this->openApi()->adminOf()['pages'], fn (array $part) => $this->sees($part)));
+        $items = array_map(fn (array $entry) => ['label' => 'w4os.'.$entry['label']] + $entry, $entries);
+        $settings = $this->canSettings() ? [['type' => 'settings', 'label' => self::titleKey('settings'), 'parent' => 'site']] : [];
+
+        return array_values(array_filter(self::aroundSection($items, 'site', $settings, []), fn (array $entry) => isset($this->routes()[$entry['type']])));
+    }
+
+    /**
      * The entries of the admin menu: the admin pages of the plugin, then the ones other plugins add (event onW4osAdminMenu, its
      * `items`: label and url). None for a visitor who is not a manager.
      *
@@ -2700,34 +2732,22 @@ final class Site
         }
         [$current] = $this->pageAt($this->grav['uri']->path());
         $section = self::ADMIN_SECTIONS[$current] ?? $current;
-        // The pages the engine says, in its order, for what the visitor may see; each on the page of the plugin that shows it
-        [$entries, $sections] = self::adminItems(\W4OS\Views\AdminMenu::of($this->openApi()->adminOf()['pages'], fn (array $part) => $this->sees($part)));
-        $items = [];
-        foreach ($entries as $entry) {
-            $type = $entry['type'];
-            isset($this->routes()[$type]) && $items[] = ['type' => $type, 'label' => $this->translate('w4os.'.$entry['label']), 'url' => $this->path($type, true),
-                'icon' => self::ADMIN_PAGES[$type]['icon'] ?? '', 'active' => $type === $section]
-                + (isset($entry['parent']) ? ['parent' => $entry['parent']] : []);
-        }
-        // The settings of the site that are the plugin's alone (its appearance, its routes): the first page of the site
-        $settings = isset($this->routes()['settings']) && $this->canSettings()
-            ? [['type' => 'settings', 'label' => $this->translate(self::ADMIN_PAGES['settings']['label']), 'url' => $this->path('settings', true),
-                'icon' => self::ADMIN_PAGES['settings']['icon'], 'active' => $section === 'settings', 'parent' => 'site']]
-            : [];
+        $items = array_map(fn (array $entry) => ['label' => $this->translate($entry['label']), 'url' => $this->path($entry['type'], true),
+            'icon' => self::ADMIN_ICONS[$entry['type']] ?? '', 'active' => $entry['type'] === $section] + $entry, $this->adminEntries());
         // The pages of the site, in Grav's admin (named so), for whom has its rights (the admins of the grid, gravAdmin()): its last
         $route = self::gravAdminRoute((array) $this->grav['config']->get('plugins', []));
         $user = $this->grav['user'] ?? null;
         $pages = $route !== null && $user && ($user->authorize('api.super') || $user->authorize('admin.super'))
             ? [['type' => 'grav_pages', 'label' => $this->translate('w4os.admin_grav_pages'), 'url' => rtrim($this->grav['uri']->rootUrl(false), '/').$route.'/pages', 'icon' => 'ti ti-files', 'active' => false, 'parent' => 'site']]
             : [];
-        $items = self::aroundSection($items, 'site', $settings, $pages);
+        $items = self::aroundSection($items, 'site', [], $pages);
         $event = new \RocketTheme\Toolbox\Event\Event(['items' => $items]);
         $this->grav->fireEvent('onW4osAdminMenu', $event);
 
         // The sections the engine says, under its labels, shown as the plugin shows each
-        $groups = array_map(fn (array $group) => ['label' => $this->translate($group['label'])] + $group, self::ADMIN_GROUPS);
-        foreach ($sections as $name => $said) {
-            $groups[$name] = ['label' => $this->translate('w4os.'.$said['label'])] + ($groups[$name] ?? []);
+        $groups = [];
+        foreach (self::adminItems($this->openApi()->adminOf()['pages'])[1] as $name => $said) {
+            $groups[$name] = ['label' => $this->translate('w4os.'.$said['label'])] + (self::ADMIN_GROUPS[$name] ?? []);
         }
 
         return self::menuTree(array_values((array) $event['items']), $this->translate('w4os.admin_menu_list'), $groups);

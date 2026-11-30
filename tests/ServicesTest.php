@@ -11,20 +11,19 @@ describe('the settings pages of the services of the grid', function () {
         $services = ['settings_search' => 'search', 'settings_guide' => 'guide', 'settings_economy' => 'economy', 'settings_offline' => 'offline', 'settings_assets' => 'assets'];
         foreach ($services as $type => $group) {
             expect($routes[$type])->toBe("/w4os/$group")
-                ->and(Site::ADMIN_PAGES[$type]['label'])->toBe("w4os.settings_menu_$group")
+                ->and(admin_titles()[$type])->toBe(['title' => "w4os.settings_menu_$group", 'pretitle' => 'w4os.group_services'])
                 ->and(Site::ADMIN_OPERATIONS[$type])->toBe(['get', "/grids/{grid}/settings/$group"])
-                ->and(Site::titleKey($type))->toBe("w4os.settings_$group")
                 ->and(Site::serviceGroup($type))->toBe($group);
         }
-        $pages = array_keys(Site::ADMIN_PAGES);
+        $pages = array_keys(admin_titles());
 
         // After the avatars: the helpers and the services of the grid first, then each service
         // The splash page among them, after the guide: a page for people, as the engine places it
         expect(array_slice($pages, array_search('settings_avatars', $pages, true) + 1, 7))->toBe(['settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets'])
-            ->and(Site::ADMIN_PAGES['settings_helpers']['parent'])->toBe('services')
+            ->and(admin_titles()['settings_helpers'])->toBe(['title' => 'w4os.site_helpers', 'pretitle' => 'w4os.group_services'])
             ->and($routes['settings_helpers'])->toBe('/w4os/helpers')
             ->and($routes['settings_connection'])->toBe('/w4os/grid/connection')
-            ->and(array_unique(array_column(array_intersect_key(Site::ADMIN_PAGES, $services), 'parent')))->toBe(['services'])
+            ->and(array_unique(array_column(array_intersect_key(admin_titles(), $services), 'pretitle')))->toBe(['w4os.group_services'])
             ->and(Site::serviceGroup('models'))->toBeNull();
     });
 

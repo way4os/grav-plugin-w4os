@@ -14,16 +14,11 @@ describe('admin', function () {
             ->and(Site::brandColor(null))->toBeNull();
     });
 
-    test('has its sections in their order, the grid first, each with its icon of Tabler', function () {
-        expect(array_keys(Site::ADMIN_PAGES))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars', 'settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets', 'settings', 'settings_links', 'shortcodes', 'health'])
-            ->and(array_column(Site::ADMIN_PAGES, 'icon'))->each->toStartWith('ti ti-')
-            ->and(array_keys(Site::ADMIN_GROUPS))->toBe(['services', 'site'])
-            // Services a heading (services with nothing in common), the site an entry: its settings, its shortcodes, then the pages of
-            // Grav's admin (added by adminMenu()); the health last, an entry of its own
-            ->and(Site::ADMIN_GROUPS['services']['heading'])->toBeTrue()
-            ->and(array_keys(array_filter(Site::ADMIN_PAGES, fn (array $page) => ($page['parent'] ?? null) === 'site')))->toBe(['settings', 'settings_links', 'shortcodes'])
-            ->and(Site::ADMIN_PAGES['health'])->not->toHaveKey('parent')
-            ->and(array_key_last(Site::ADMIN_PAGES))->toBe('health');
+    test('has an icon of Tabler for each page the engine says and for its own settings of the site; its sections shown as Grav shows them', function () {
+        expect(array_keys(Site::ADMIN_ICONS))->toBe([...array_values(Site::ADMIN_PLACES), 'settings'])
+            ->and(Site::ADMIN_ICONS)->each->toStartWith('ti ti-')
+            // Services a heading (services with nothing in common), the site an entry of its own; their labels are the engine's
+            ->and(Site::ADMIN_GROUPS)->toBe(['services' => ['heading' => true], 'site' => ['icon' => 'ti ti-world-www']]);
     });
 
     test('is a layout of its own (Tabler), the site\'s identity in its sidebar, the sections the visitor opens', function () {
@@ -88,6 +83,27 @@ describe('the dashboard of the admin', function () {
 });
 
 describe('the admin the engine says', function () {
+    test('titles each page as the engine names it, the page or section it is under above it (w4os-wp: the page, then its tab)', function () {
+        $titles = admin_titles();
+
+        expect(array_keys($titles))->toBe([...array_values(Site::ADMIN_PLACES), 'settings'])
+            ->and($titles['dashboard'])->toBe(['title' => 'w4os.dashboard_title'])
+            ->and($titles['manage'])->toBe(['title' => 'w4os.manage_title'])
+            ->and($titles['settings_connection'])->toBe(['title' => 'w4os.admin_connection', 'pretitle' => 'w4os.settings_menu_grid'])
+            ->and($titles['settings_economy'])->toBe(['title' => 'w4os.settings_menu_economy', 'pretitle' => 'w4os.group_services'])
+            // The settings of the site that are the plugin's alone: under the site
+            ->and($titles['settings'])->toBe(['title' => 'w4os.admin_site_settings', 'pretitle' => 'w4os.admin_site'])
+            ->and(Site::adminTitles([]))->toBe(['settings' => ['title' => 'w4os.admin_site_settings']]);
+    });
+
+    test('shows the title of a page under the one it is in', function () {
+        $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
+
+        expect($twig->render('w4os/admin-header.html.twig', ['page' => ['title' => 'Economy', 'header' => (object) ['w4os_pretitle' => 'Services']]]))
+            ->toContain('<div class="page-pretitle">Services</div>')->toContain('<h2 class="page-title">Economy</h2>')
+            ->and($twig->render('w4os/admin-header.html.twig', ['page' => ['title' => 'Dashboard', 'header' => (object) []]]))->not->toContain('page-pretitle');
+    });
+
     test('is the menu of the plugin: its pages in the order of the contract, each on the page that shows it, the children of a page under it', function () {
         $pages = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages'];
         [$items, $sections] = Site::adminItems($pages);
@@ -95,9 +111,6 @@ describe('the admin the engine says', function () {
 
         expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars',
             'settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets', 'settings_links', 'shortcodes', 'health'])
-            // The order and the parents of the pages are the engine's: the table of the plugin (its icons, the menu of the site) says the same
-            ->and(array_values(array_diff(array_keys(Site::ADMIN_PAGES), ['settings'])))->toBe(array_column($items, 'type'))
-            ->and($parents)->toBe(array_filter(array_map(fn (array $page) => $page['parent'] ?? null, array_diff_key(Site::ADMIN_PAGES, ['settings' => 1]))))
             ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
                 'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_splash' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
                 'settings_links' => 'site', 'shortcodes' => 'site'])

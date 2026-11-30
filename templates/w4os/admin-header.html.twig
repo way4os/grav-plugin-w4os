@@ -1,6 +1,7 @@
-{# The header of a page of the admin: its title #}
+{# The header of a page of the admin: its title, the page or section it is under above it #}
 <div class="page-header d-print-none">
     <div class="container-fluid">
+        {% if page.header.w4os_pretitle ?? null %}<div class="page-pretitle">{{ page.header.w4os_pretitle }}</div>{% endif %}
         <h2 class="page-title">{{ page.title }}</h2>
     </div>
 </div>

@@ -55,3 +55,9 @@ function picture_tag_function(): Twig\TwigFunction
 {
     return new Twig\TwigFunction('w4os_picture_tag', fn (?string $uuid, ?string $default = null, string $class = '', int $size = 32) => W4OS\Grav\Site::pictureTag(W4OS\Grav\Site::hasPicture($uuid) ? "/pictures/$uuid.jpg" : null, $default === 'person' ? '/pictures/none-person.jpg' : null, $class, $size ?: null), ['is_safe' => ['html']]);
 }
+
+/** The titles of the admin pages of the plugin, as the engine names its pages (Site::adminTitles()). */
+function admin_titles(): array
+{
+    return W4OS\Grav\Site::adminTitles((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages']);
+}

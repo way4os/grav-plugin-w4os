@@ -9,7 +9,7 @@ use W4OS\Grav\Site;
 describe('the health page of the admin', function () {
     test('lives under the admin route, in the admin menu, for whom the contract lets read the health of the grid', function () {
         expect(Site::adminRoutes(['admin' => '/w4os'], [])['health'])->toBe('/w4os/health')
-            ->and(Site::ADMIN_PAGES)->toHaveKey('health')
+            ->and(admin_titles()['health'])->toBe(['title' => 'w4os.admin_health'])
             ->and(Site::ADMIN_OPERATIONS['health'])->toBe(['get', '/grids/{grid}/health']);
     });
 
