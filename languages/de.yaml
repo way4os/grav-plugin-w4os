@@ -340,6 +340,7 @@ w4os:
   connection_sqlite_failed: 'SQLite nicht lesbar'
   menu_admin: Admin
   menu_account: 'Mein Avatar'
+  account_menu: 'Account menu'
   menu_when_signed_in: Sign-in
   menu_signed_in: 'Signed in'
   menu_signed_out: 'Not signed in'
