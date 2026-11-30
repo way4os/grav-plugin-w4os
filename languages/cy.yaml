@@ -7,6 +7,10 @@ w4os:
   register_title: 'Creu Fy Afatar'
   register_text: 'Dewisa enw isod. Dyma sut bydd pobl yn dy weld di yn y byd rhithwir.'
   register_button: 'Creu Fy Afatar'
+  another_title: 'Create Another Avatar'
+  another_text: 'It has the email of your avatar. You log in with its name and its own password.'
+  another_button: 'Create Avatar'
+  another_made: 'Avatar %s created. Log in with its name and its password.'
   register: Cofrestru
   have_avatar: 'Oes gen ti afatar yn barod?'
   first_name: 'Enw cyntaf'
@@ -460,6 +464,10 @@ w4os:
   action_restart: Ailgychwyn
   ask_stop_instance: 'Atal yr efelychydd hwn? Anfonir yr afatarau yn ei ranbarthau i ffwrdd.'
   ask_restart_instance: 'Ailgychwyn yr efelychydd hwn? Anfonir yr afatarau yn ei ranbarthau i ffwrdd tra bydd yn ailgychwyn.'
+  ask_restart_robust: 'Restart Robust? The avatars of the grid are logged out while it restarts.'
+  ask_restart_grid: 'Restart the whole grid? The avatars are sent away while it restarts.'
+  ask_restart_simulators: 'Restart the simulators of the grid? The avatars in their regions are sent away while they restart.'
+  action_restart_now: 'Restart now'
   action_reset: 'Anfon dolen i ailosod y cyfrinair'
   action_view: 'Gweld proffil'
   action_view_item: Gweld
@@ -964,6 +972,7 @@ w4os:
   avatars_menu: Afatarau
   avatars_search: 'Chwilio am afatarau'
   regions_menu: Rhanbarthau
+  simulators_search: 'Search Simulators'
   regions_search: 'Chwilio am ranbarthau'
   flux_title: 'Negeseuon Flux'
   flux_menu: Flux

@@ -7,6 +7,10 @@ w4os:
   register_title: 'Crea il mio avatar'
   register_text: 'Scegli un nome qui sotto. È così che le persone ti vedranno nel mondo virtuale.'
   register_button: 'Crea il mio avatar'
+  another_title: 'Create Another Avatar'
+  another_text: 'It has the email of your avatar. You log in with its name and its own password.'
+  another_button: 'Create Avatar'
+  another_made: 'Avatar %s created. Log in with its name and its password.'
   register: Registrati
   have_avatar: 'Hai già un avatar?'
   first_name: Nome
@@ -460,6 +464,10 @@ w4os:
   action_restart: Riavvia
   ask_stop_instance: 'Fermare questo simulatore? Gli avatar nelle sue regioni vengono mandati via.'
   ask_restart_instance: 'Riavviare questo simulatore? Gli avatar nelle sue regioni vengono mandati via durante il riavvio.'
+  ask_restart_robust: 'Restart Robust? The avatars of the grid are logged out while it restarts.'
+  ask_restart_grid: 'Restart the whole grid? The avatars are sent away while it restarts.'
+  ask_restart_simulators: 'Restart the simulators of the grid? The avatars in their regions are sent away while they restart.'
+  action_restart_now: 'Restart now'
   action_reset: 'Invia un link per reimpostare la password'
   action_view: 'Visualizza profilo'
   action_view_item: Vedi
@@ -964,6 +972,7 @@ w4os:
   avatars_menu: Avatar
   avatars_search: 'Cerca Avatar'
   regions_menu: Regioni
+  simulators_search: 'Search Simulators'
   regions_search: 'Cerca regioni'
   flux_title: 'Post di Flux'
   flux_menu: Flux

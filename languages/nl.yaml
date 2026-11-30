@@ -7,6 +7,10 @@ w4os:
   register_title: 'Mijn Avatar aanmaken'
   register_text: 'Kies hieronder een naam. Zo zullen mensen je in de virtuele wereld zien.'
   register_button: 'Mijn Avatar aanmaken'
+  another_title: 'Create Another Avatar'
+  another_text: 'It has the email of your avatar. You log in with its name and its own password.'
+  another_button: 'Create Avatar'
+  another_made: 'Avatar %s created. Log in with its name and its password.'
   register: Registreren
   have_avatar: 'Heb je al een avatar?'
   first_name: Voornaam
@@ -460,6 +464,10 @@ w4os:
   action_restart: Herstarten
   ask_stop_instance: "Deze simulator stoppen? De avatars in zijn regio's worden weggestuurd."
   ask_restart_instance: "Deze simulator herstarten? De avatars in zijn regio's worden weggestuurd tijdens het herstarten."
+  ask_restart_robust: 'Restart Robust? The avatars of the grid are logged out while it restarts.'
+  ask_restart_grid: 'Restart the whole grid? The avatars are sent away while it restarts.'
+  ask_restart_simulators: 'Restart the simulators of the grid? The avatars in their regions are sent away while they restart.'
+  action_restart_now: 'Restart now'
   action_reset: 'Een link sturen om het wachtwoord opnieuw in te stellen'
   action_view: 'Bekijk profiel'
   action_view_item: Bekijken
@@ -964,6 +972,7 @@ w4os:
   avatars_menu: Avatars
   avatars_search: 'Zoek Avatars'
   regions_menu: "Regio's"
+  simulators_search: 'Search Simulators'
   regions_search: "Zoek regio's"
   flux_title: 'Flux Berichten'
   flux_menu: Flux
