@@ -262,10 +262,14 @@ class W4osPlugin extends Plugin
         }
     }
 
-    /** The blocks of the helpers past their time read again, once the page is sent. */
+    /**
+     * Once the page is sent: the blocks of the helpers past their time read again, what the engine the plugin bundles left for after
+     * its answer (a health checked again after a change of the settings).
+     */
     public function onShutdown(): void
     {
         $this->site?->refreshBlocks();
+        $this->site?->finishEngine();
     }
 
     /**

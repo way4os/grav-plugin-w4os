@@ -517,6 +517,12 @@ final class Site
         return $settings;
     }
 
+    /** What the engine the plugin bundles left for after its answers (Bundled::finish()), once the page is sent; nothing without it. */
+    public function finishEngine(): void
+    {
+        $this->bundled?->finish();
+    }
+
     /** The engine and the helpers the plugin bundles, when the settings ask them and the vendor folder is there; null otherwise. */
     public function bundled(): ?\W4OS\Engine\Client\Bundled
     {
