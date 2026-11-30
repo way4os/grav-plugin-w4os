@@ -2754,6 +2754,9 @@ final class Site
     }
 
     /** The admin pages that show an operation of the engine, not a list: they open to whom the contract lets do it (x-access). */
+    /** The classes the theme gives the buttons the views draw (W4OS\Views\Link: its kinds button and primary). */
+    public const BUTTONS = ['button' => 'btn btn-ghost', 'primary' => 'btn btn-primary'];
+
     public const ADMIN_OPERATIONS = ['health' => ['get', '/grids/{grid}/health'], 'models' => ['get', '/grids/{grid}/settings/models'], 'new' => ['post', '/grids/{grid}/avatars'],
         'settings_economy' => ['get', '/grids/{grid}/settings/economy'], 'settings_search' => ['get', '/grids/{grid}/settings/search'],
         'settings_guide' => ['get', '/grids/{grid}/settings/guide'], 'settings_splash' => ['get', '/grids/{grid}/settings/splash'], 'settings_offline' => ['get', '/grids/{grid}/settings/offline'],

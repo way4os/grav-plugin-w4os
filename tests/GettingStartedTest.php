@@ -52,13 +52,13 @@ describe('the steps of a newcomer', function () {
         $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'uri' => 'grid.example.org:8002', 'links' => $links]);
 
         expect($html)->toContain('<h2 class="w4os-start-title">w4os.start_title</h2>', 'class="w4os-start-step w4os-start-avatar is-next" aria-current="step"')
-            ->and($html)->toContain('<a class="btn btn-primary" href="/register">w4os.start_avatar</a>')
-            ->and($html)->toContain('<a class="btn btn-ghost w4os-add-grid-button" href="hop:///app/gridmanager/addgrid/grid.example.org%3A8002">w4os.start_add_grid</a>')
+            ->and($html)->toContain('<a class="w4os-button w4os-button-primary btn btn-primary" href="/register">w4os.start_avatar</a>')
+            ->and($html)->toContain('<a class="w4os-button btn btn-ghost w4os-add-grid-button" href="hop:///app/gridmanager/addgrid/grid.example.org%3A8002">w4os.start_add_grid</a>')
             // Under its button that adds the grid, its login URI to copy, nothing else
             ->and($html)->toContain('<p class="w4os-start-uri"><span class="w4os-uri-field"><span class="w4os-tp" data-w4os-tp data-client="browser" data-viewer-pattern="'.W4OS\Views\TeleportLink::viewerPattern().'"><span class="w4os-tp-main"><code class="w4os-login-uri">grid.example.org:8002</code></span>'."\u{2060}".'<button type="button" class="w4os-tp-action w4os-tp-copy"')
             ->and(explode('<p class="w4os-start-uri">', $html)[1])->not->toContain('w4os-tp-toggle', 'addgrid/grid')
             ->and($html)->not->toContain('start_viewer_note', 'firestormviewer')
-            ->and($html)->toContain('<a class="btn btn-ghost w4os-login-button" href="secondlife:///app/login?grid=grid.example.org%3A8002">w4os.start_login</a>')
+            ->and($html)->toContain('<a class="w4os-button btn btn-ghost w4os-login-button" href="secondlife:///app/login?grid=grid.example.org%3A8002">w4os.start_login</a>')
             ->and(substr_count($html, '<h3'))->toBe(0)
             ->and($html)->not->toContain('w4os.start_next', 'w4os.log_in', 'secondlife:///app/gridmanager');
     });
@@ -68,14 +68,14 @@ describe('the steps of a newcomer', function () {
             'links' => ['hop' => 'hop:///app/gridmanager/addgrid/x', 'secondlife' => 'secondlife:///app/gridmanager/addgrid/x']]);
 
         expect($html)->toContain('w4os-start-avatar is-done', '<span class="visually-hidden">w4os.start_done</span>', '<a href="/profile/Ada.Love">w4os.start_avatar_done(Ada Love)</a>', 'w4os-start-viewer is-next', 'w4os-start-login is-todo')
-            ->and($html)->toContain('<a class="btn btn-primary w4os-add-grid-button" href="hop:///app/gridmanager/addgrid/x">w4os.start_add_grid</a>')
+            ->and($html)->toContain('<a class="w4os-button w4os-button-primary btn btn-primary w4os-add-grid-button" href="hop:///app/gridmanager/addgrid/x">w4os.start_add_grid</a>')
             ->and($html)->not->toContain('w4os.start_avatar<');
     });
 
     test('the sign-in in place of the avatar to create while registration is closed, the title a site gives', function () {
         $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(false, null), 'routes' => []], ['start_title' => 'Try it']);
 
-        expect($html)->toContain('<h2 class="w4os-start-title">Try it</h2>', '<a class="btn btn-primary" href="/login">w4os.log_in</a>')
+        expect($html)->toContain('<h2 class="w4os-start-title">Try it</h2>', '<a class="w4os-button w4os-button-primary btn btn-primary" href="/login">w4os.log_in</a>')
             ->and($html)->not->toContain('w4os.start_avatar<', 'w4os-login-button', 'w4os-login-uri');
     });
 
@@ -165,7 +165,7 @@ describe('the grid added to a viewer', function () {
         expect($html)->toContain('<div class="w4os-start-footer"><p><a class="w4os-more" href="/fr/aide">Aide détaillée</a></p></div>', '<div class="w4os-start-content"><p>Three steps</p></div>')
             ->and($html)->not->toContain('&lt;p&gt;')
             // Its buttons built by the views' Link (w4os_link): the address in the language of the page, the class of their kind
-            ->and($html)->toContain('<a class="btn btn-primary" href="/fr/login">w4os.log_in</a>')
+            ->and($html)->toContain('<a class="w4os-button w4os-button-primary btn btn-primary" href="/fr/login">w4os.log_in</a>')
             ->and($twig->render('w4os/getting-started.html.twig', ['start_footer' => '  ']))->not->toContain('w4os-start-footer');
     });
 
@@ -185,10 +185,19 @@ describe('the grid added to a viewer', function () {
         $html = render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(true, true), 'avatar' => ['name' => 'Way Forest'], 'uri' => 'grid.example.org:8002',
             'links' => ['hop' => 'hop:///app/gridmanager/addgrid/x', 'secondlife' => 'secondlife:///app/gridmanager/addgrid/x']]);
 
-        expect($html)->toContain('w4os.start_avatar_done(Way Forest)', '<code class="w4os-login-uri">grid.example.org:8002</code>', '<a class="btn btn-ghost w4os-login-button" href="secondlife:///app/login?grid=grid.example.org%3A8002">w4os.start_login_done</a>')
+        expect($html)->toContain('w4os.start_avatar_done(Way Forest)', '<code class="w4os-login-uri">grid.example.org:8002</code>', '<a class="w4os-button btn btn-ghost w4os-login-button" href="secondlife:///app/login?grid=grid.example.org%3A8002">w4os.start_login_done</a>')
             ->and($html)->not->toContain('w4os-add-grid-button', 'w4os.start_add_grid', '>w4os.start_login<')
             // Signed in, not yet in the world: the button that adds the grid, Log in
             ->and(render_start('w4os/getting-started.html.twig', ['steps' => W4OS\Views\StartSteps::of(true, false), 'avatar' => ['name' => 'Way Forest'], 'uri' => 'grid.example.org:8002',
                 'links' => ['hop' => 'hop:///app/gridmanager/addgrid/x', 'secondlife' => 'secondlife:///app/gridmanager/addgrid/x']]))->toContain('w4os-add-grid-button', '>w4os.start_login</a>');
+    });
+});
+
+describe('the buttons the views draw', function () {
+    test('take the classes of the theme of the site after the views\' own, on its pages as in its links', function () {
+        $php = (string) file_get_contents(dirname(__DIR__).'/w4os.php');
+
+        expect(Site::BUTTONS)->toBe(['button' => 'btn btn-ghost', 'primary' => 'btn btn-primary'])
+            ->and($php)->toContain("'buttons' => Site::BUTTONS", '$kind, $args, $class, Site::BUTTONS)', '$kind, $class, Site::BUTTONS)');
     });
 });
