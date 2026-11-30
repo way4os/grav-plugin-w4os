@@ -23,7 +23,7 @@ describe('the settings pages of the services of the grid', function () {
             ->and(admin_titles()['settings_helpers'])->toBe(['title' => 'w4os.site_helpers', 'pretitle' => 'w4os.group_services'])
             ->and($routes['settings_helpers'])->toBe('/w4os/helpers')
             ->and($routes['settings_grid'])->toBe('/w4os/grid')
-            ->and($routes)->not->toHaveKey('settings_connection')
+            ->and($routes['settings_connection'])->toBe('/w4os/grid/connection')
             ->and(array_unique(array_column(array_intersect_key(admin_titles(), $services), 'pretitle')))->toBe(['w4os.group_services'])
             ->and(Site::serviceGroup('models'))->toBeNull();
     });

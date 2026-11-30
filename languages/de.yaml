@@ -695,6 +695,8 @@ w4os:
   setting_economy_help: 'Währungen und einige andere Dienste, die der Viewer abfragt. Die Avatare öffnen sie nicht direkt.'
   setting_about: Info-Seite
   value_none: Keine
+  web_address_native: '%s page'
+  web_address_override: 'Override %s defaults'
   grid_info_intro: 'What the grid is, and the pages it announces to the viewers, shown in their grid manager: each one chosen here.'
   setting_register: Registrierungsseite
   setting_groups_external: 'Gruppenadresse für andere Grids'

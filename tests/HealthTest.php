@@ -95,13 +95,13 @@ describe('the health page of the admin', function () {
         $with = $twig->render('w4os/health-row.html.twig', ['row' => $row + ['settingUrl' => '/w4os/grid']]);
 
         // The page of the plugin that shows the part: the section of the grid form where it is, the grid info, the page of a service
-        expect(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('settings_grid')
+        expect(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('settings_connection')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'gridName']))->toBe('settings_grid')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'helpPage']))->toBe('settings_grid')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'avatars'], 'field' => 'excludeFromStats']))->toBe('settings_avatars')
-            // On the tab of its field, where its page has several; the grid info is its first
-            ->and(Site::placeTab($pages, 'settings_grid', ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('#p2-robust')
-            ->and(Site::placeTab($pages, 'settings_grid', ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'webProfileUrl']))->toBe('#p0')
+            // On the tab of its field, where its page has several; none where it has one
+            ->and(Site::placeTab($pages, 'settings_connection', ['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]))->toBe('#p1-robust')
+            ->and(Site::placeTab($pages, 'settings_grid', ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'webProfileUrl']))->toBe('')
             ->and(Site::placeTab($pages, 'settings_splash', ['part' => ['kind' => 'settings', 'group' => 'splash'], 'field' => 'welcomePage']))->toBe('')
             ->and(Site::settingPage($pages, ['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'path']))->toBe('settings_search')
             // No part, or one no page shows: no link

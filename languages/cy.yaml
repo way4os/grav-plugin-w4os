@@ -695,6 +695,8 @@ w4os:
   setting_economy_help: "Arian a rhai gwasanaethau eraill y mae'r viewer yn eu holi. Nid yw'r afatarau yn eu hagor yn uniongyrchol."
   setting_about: 'Tudalen Amdanom'
   value_none: Dim
+  web_address_native: '%s page'
+  web_address_override: 'Override %s defaults'
   grid_info_intro: 'What the grid is, and the pages it announces to the viewers, shown in their grid manager: each one chosen here.'
   setting_register: 'Tudalen gofrestru'
   setting_groups_external: 'Cyfeiriad grwpiau ar gyfer gridiau eraill'

@@ -1485,7 +1485,7 @@ final class Site
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_splash' => '/splash', 'settings_offline' => '/offline',
-        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_site' => '/site', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
+        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_site' => '/site', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -2399,7 +2399,7 @@ final class Site
      */
     public const ADMIN_ICONS = [
         'dashboard' => 'ti ti-layout-dashboard',
-        'settings_grid' => 'ti ti-world-cog',
+        'settings_grid' => 'ti ti-world-cog', 'settings_connection' => 'ti ti-plug-connected',
         'simulators' => 'ti ti-server',
         'regions' => 'ti ti-map', 'settings_map' => 'ti ti-map-2',
         'manage' => 'ti ti-users', 'models' => 'ti ti-shirt', 'flux' => 'ti ti-message-circle', 'settings_avatars' => 'ti ti-user-cog',
@@ -2493,7 +2493,7 @@ final class Site
      */
     public const ADMIN_PLACES = [
         'dashboard' => 'dashboard',
-        'grid' => 'settings_grid',
+        'grid' => 'settings_grid', 'grid/connection' => 'settings_connection',
         'simulators' => 'simulators',
         'regions' => 'regions', 'regions/map' => 'settings_map',
         'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',
@@ -2518,7 +2518,7 @@ final class Site
         foreach ($pages as $page) {
             $place = ltrim($path.'/'.$page['name'], '/');
             $type = ($page['parts'] ?? []) !== [] ? self::ADMIN_PLACES[$place] ?? null : null;
-            $type === null || $items[] = ['type' => $type, 'label' => (string) $page['label']] + ($parent === null ? [] : ['parent' => $parent]);
+            $type === null || $items[] = ['type' => $type, 'label' => (string) $page['label']] + (isset($page['own']) ? ['own' => (string) $page['own']] : []) + ($parent === null ? [] : ['parent' => $parent]);
             if (($page['children'] ?? []) === []) {
                 continue;
             }
@@ -2833,7 +2833,7 @@ final class Site
         }
         [$current] = $this->pageAt($this->grav['uri']->path());
         $section = self::ADMIN_SECTIONS[$current] ?? $current;
-        $items = array_map(fn (array $entry) => ['label' => $this->translate($entry['label']), 'url' => $this->path($entry['type'], true),
+        $items = array_map(fn (array $entry) => ['label' => $this->translate($entry['label'])] + (isset($entry['own']) ? ['own' => $this->translate('w4os.'.$entry['own'])] : []) + ['url' => $this->path($entry['type'], true),
             'icon' => self::ADMIN_ICONS[$entry['type']] ?? '', 'active' => $entry['type'] === $section] + $entry, $this->adminEntries());
         // The pages of the site, in Grav's admin (named so), for whom has its rights (the admins of the grid, gravAdmin()): its last
         $route = self::gravAdminRoute((array) $this->grav['config']->get('plugins', []));
@@ -2880,7 +2880,7 @@ final class Site
 
     /**
      * The entries of a menu with the ones that belong to another (`parent`, its type) under it (`children`): the page of the parent
-     * first, named as a list ($list, not the name of the parent), then theirs. A parent that is a section of $groups (no page: its
+     * first, named for what it shows (`own`) or else as a list ($list, not the name of the parent), then theirs. A parent that is a section of $groups (no page: its
      * label, its icon) is an entry of its own where its first page was, leading to that page (`url`), its pages under it; marked
      * `group`. A section marked `heading` is a heading (`heading`) before its first page instead, its pages left in the menu after
      * it, the next entry out of it set apart (`gap`). A parent is open (active) when one of its pages is the page shown. An entry
@@ -2923,7 +2923,7 @@ final class Site
                 continue;
             }
             if (isset($children[$item['type'] ?? null])) {
-                $item['children'] = [['label' => $list ?? $item['label']] + $item, ...$children[$item['type']]];
+                $item['children'] = [['label' => $item['own'] ?? $list ?? $item['label']] + $item, ...$children[$item['type']]];
                 $item['active'] = $active($item['children']);
             }
             $menu[] = $item;

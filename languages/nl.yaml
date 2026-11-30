@@ -695,6 +695,8 @@ w4os:
   setting_economy_help: "Valuta's en enkele andere diensten die de viewer opvraagt. De avatars openen ze niet rechtstreeks."
   setting_about: Infopagina
   value_none: Geen
+  web_address_native: '%s page'
+  web_address_override: 'Override %s defaults'
   grid_info_intro: 'What the grid is, and the pages it announces to the viewers, shown in their grid manager: each one chosen here.'
   setting_register: 'Registratie pagina'
   setting_groups_external: 'Groepsadres voor andere grids'
