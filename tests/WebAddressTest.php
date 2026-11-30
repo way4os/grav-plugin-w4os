@@ -30,8 +30,11 @@ describe('the address of a page of the grid for people', function () {
             ->and(array_keys($parts))->toBe(['webProfileUrl.way', 'webProfileUrl.path', 'webProfileUrl.page', 'webProfileUrl.url'])
             ->and($parts['webProfileUrl.way'])->toMatchArray(['type' => 'radio', 'options' => ['helpers' => 'w4os.web_address_helpers', 'page' => 'w4os.web_address_page', 'url' => 'w4os.web_address_url']])
             // Each way its input, shown when its way is chosen
-            ->and($parts['webProfileUrl.page'])->toMatchArray(['type' => 'select', 'options' => ['' => ''] + $pages, 'outerclasses' => 'w4os-way w4os-way-page'])
-            ->and($parts['webProfileUrl.path'])->toMatchArray(['type' => 'w4os_path', 'base' => 'https://example.org/helpers/', 'placeholder' => 'profile', 'outerclasses' => 'w4os-way w4os-way-helpers'])
+            // The pages chosen by typing, each with its address; the path alone, its whole address under the field, never the base before it
+            ->and($parts['webProfileUrl.page'])->toMatchArray(['type' => 'select', 'options' => ['' => ''] + $pages, 'outerclasses' => 'w4os-way w4os-way-page', 'datasets' => ['w4os-searchable' => '1']])
+            ->and($parts['webProfileUrl.path'])->toMatchArray(['type' => 'w4os_path', 'base' => '', 'placeholder' => 'profile', 'outerclasses' => 'w4os-way w4os-way-helpers',
+                'datasets' => ['w4os-default' => 'profile', 'w4os-base' => 'https://example.org/helpers/']])
+            ->and((string) file_get_contents(dirname(__DIR__).'/js/web-address.js'))->toContain('select[data-w4os-searchable]', "searchField: ['text', 'value']", 'w4os-final-url', 'path.dataset.w4osBase')
             ->and($parts['webProfileUrl.url'])->toMatchArray(['type' => 'url', 'outerclasses' => 'w4os-way w4os-way-url'])
             // Its help names the tag an address may have
             ->and($field['description'])->toContain('[AGENT_NAME]');
@@ -108,7 +111,7 @@ describe('the splash page of the grid', function () {
             // The helpers first, as the engine offers the ways; the blocks with the page of the helpers alone
             ->and(array_keys($fields['welcomePage']['fields']['welcomePage.way']['options']))->toBe(['helpers', 'page', 'url'])
             ->and(Items::conditions($view)['splashBlocks'] ?? null)->toBe(['welcomePage.way' => ['helpers']])
-            ->and($fields['welcomePage']['fields']['welcomePage.path'])->toMatchArray(['base' => 'https://example.org/helpers/', 'placeholder' => 'splash'])
+            ->and($fields['welcomePage']['fields']['welcomePage.path'])->toMatchArray(['base' => '', 'placeholder' => 'splash', 'datasets' => ['w4os-default' => 'splash', 'w4os-base' => 'https://example.org/helpers/']])
             ->and($fields['splashBlocks'])->toMatchArray(['type' => 'checkboxes', 'label' => 'w4os.setting_splash_blocks'])
             ->and(array_keys($fields['splashBlocks']['options']))->toBe(['logo', 'grid-status', 'grid-info', 'popular-places', 'motd']);
     });

@@ -2194,6 +2194,9 @@ class W4osPlugin extends Plugin
     private function viewForm($form, \W4OS\Views\FormView $view, bool $shown = false, string|array $base = '', array $fixed = [], array $pages = []): void
     {
         $base = $base !== '' ? $base : rtrim((string) $this->grav['uri']->rootUrl(true), '/');
+        // The pages of the site chosen by typing, a web address shown whole as it is chosen
+        $this->grav['assets']->addJs('plugin://w4os/vendor/npm-asset/tom-select/dist/js/tom-select.popular.min.js', ['group' => 'bottom', 'loading' => 'defer']);
+        $this->grav['assets']->addJs('plugin://w4os/js/web-address.js', ['group' => 'bottom', 'loading' => 'defer']);
         $fields = Items::fields($view, $shown, fn (string $key) => $this->site()->translate($key), $base, $fixed, $pages,
             // A setting set on a page of its own: the page of the plugin that shows its part
             function (array $place): ?string {

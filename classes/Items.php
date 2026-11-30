@@ -82,6 +82,7 @@ final class Items
             if (($field['type'] ?? '') === 'page') {
                 $chosen = rtrim((string) ($view->item[$field['name']] ?? ''), '/');
                 $groups[$field['group']][$field['name']]['options'] = ['' => ''] + $pages + ($chosen === '' || isset($pages[$chosen]) ? [] : [$chosen => $chosen]);
+                empty($field['searchable']) || $groups[$field['group']][$field['name']]['datasets']['w4os-searchable'] = '1';
             }
             // The address of a page for people: the pages of the site to choose from, the base of the helpers its path is under
             ($field['type'] ?? '') === 'web-address' && $groups[$field['group']][$field['name']] = self::withPages(
@@ -138,7 +139,7 @@ final class Items
             if ((string) ($value['base'] ?? '') === '') {
                 unset($input['fields'][$name.'.path'], $input['fields'][$name.'.way']['options']['helpers']);
             } else {
-                $input['fields'][$name.'.path']['base'] = (string) $value['base'];
+                $input['fields'][$name.'.path']['datasets']['w4os-base'] = (string) $value['base'];
             }
         }
 
@@ -357,8 +358,12 @@ final class Items
             $parts = [$name.'.way' => ['type' => 'radio', 'label' => false, 'options' => $ways, 'wrapper_classes' => 'form-check form-check-inline']];
             // The input of each way, in the order the engine offers the ways (the helpers first)
             $inputs = [
-                'helpers' => [$name.'.path', ['type' => 'w4os_path', 'label' => false, 'base' => '', 'placeholder' => (string) ($field['helpersPath'] ?? ''), 'outerclasses' => 'w4os-way w4os-way-helpers']],
-                'page' => [$name.'.page', ['type' => 'select', 'label' => false, 'options' => ['' => ''], 'outerclasses' => 'w4os-way w4os-way-page']],
+                // The path alone, the whole address under the field (js/web-address.js): never the base before it
+                'helpers' => [$name.'.path', ['type' => 'w4os_path', 'label' => false, 'base' => '', 'placeholder' => (string) ($field['helpersPath'] ?? ''), 'outerclasses' => 'w4os-way w4os-way-helpers',
+                    'datasets' => ['w4os-default' => (string) ($field['helpersPath'] ?? '')]]],
+                // The pages of the site chosen by typing a part of their name, each with its address (two pages may have one name)
+                'page' => [$name.'.page', ['type' => 'select', 'label' => false, 'options' => ['' => ''], 'outerclasses' => 'w4os-way w4os-way-page']
+                    + (empty($field['searchable']) ? [] : ['datasets' => ['w4os-searchable' => '1']])],
                 'url' => [$name.'.url', ['type' => 'url', 'label' => false, 'outerclasses' => 'w4os-way w4os-way-url']],
             ];
             foreach (array_keys($ways) as $way) {
