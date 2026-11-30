@@ -655,7 +655,8 @@ class W4osPlugin extends Plugin
         $page = $this->grav['page'] ?? null;
         $site = Site::siteStyles($page?->template(), $page ? ($page->header()->w4os ?? null) : null);
         // The files of the views on every page, of the site and of the admin, always, for its client (Assets::page()): the teleport
-        // links' (a link can be anywhere: a menu, the text of a page, a block, a shortcode), the style of what the views draw
+        // links' (a link can be anywhere: a menu, the text of a page, a block, a shortcode), the lists with the detail of their item
+        // (the results of a search), the style of what the views draw
         $views = \W4OS\Views\Assets::page($this->site()->client());
         foreach ($views['css'] as $file) {
             $this->grav['assets']->addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file);
@@ -1923,15 +1924,7 @@ class W4osPlugin extends Plugin
         foreach ($files['js'] as $file) {
             $assets->addJs(Site::helpersAsset($file), ['group' => 'bottom', 'loading' => 'defer']);
         }
-        // The results of a search: a list with the detail of the item it selects, drawn by the views (ListHtml), their style and script
-        if (\W4OS\Views\Blocks::name($name) === 'search' && class_exists(\W4OS\Views\ListDetailView::class)) {
-            foreach (\W4OS\Views\ListDetailView::ASSETS['css'] as $file) {
-                $assets->addCss('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file);
-            }
-            foreach (\W4OS\Views\ListDetailView::ASSETS['js'] as $file) {
-                $assets->addJs('plugin://w4os/vendor/way4os/w4os-views/assets/'.$file, ['group' => 'bottom', 'loading' => 'defer']);
-            }
-        }
+        // The results of a search (a list with the detail of the item it selects): their files are the views' of every page (Assets::page())
     }
 
     /**
