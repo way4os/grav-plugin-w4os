@@ -200,7 +200,7 @@ describe('the settings pages of the services of the grid', function () {
     });
 
     test('a setting this site cannot write is shown unchangeable, with why and the line to add by hand, and never sent', function () {
-        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('guide');
+        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('gridinfo');
         // The address of the guide, a field given in ways: fixed under the name of its setting
         $fixed = ['destinationGuide' => ['reason' => 'this server cannot write Robust.HG.ini, where the grid reads it: set it there by hand', 'file' => 'Robust.HG.ini', 'text' => "[LoginService]\n    DestinationGuide = http://grid.example.org/guide"]];
         $view = FormView::of($form, ['destinationGuide' => ['way' => 'helpers', 'url' => 'http://grid.example.org/helpers/guide', 'path' => 'guide', 'base' => 'http://grid.example.org/helpers/'], 'guideSource' => 'destinations.txt'], null, true, 250);
@@ -214,20 +214,44 @@ describe('the settings pages of the services of the grid', function () {
             ->and(Items::unfixed(['destinationGuide' => ['way' => 'url', 'url' => 'https://other.example.org/guide'], 'guideSource' => 'other.txt'], $fixed))->toBe(['guideSource' => 'other.txt']);
     });
 
-    test('a setting locked while the grid is in service is disabled, its padlock says why; opened, it goes with its unlock', function () {
+    test('a setting locked once set is disabled, its padlock says why; opened, the views send it with its unlock', function () {
         $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('gridinfo');
-        $locked = ['gridName' => ['reason' => ['code' => 'locked-in-service', 'params' => [], 'detail' => 'The grid is in service.']]];
-        $fields = Items::fields(FormView::of($form, ['gridName' => 'Play Grid', 'gridNick' => 'play'], null, true, 250), shown: true, translate: fn ($key) => $key, locked: $locked);
+        $locked = ['gridName' => ['reason' => ['code' => 'locked-setting', 'params' => [], 'detail' => 'Viewers know the grid by this.']]];
+        $view = FormView::of($form, ['gridName' => 'Play Grid', 'gridNick' => 'play'], null, true, 250);
+        $fields = Items::fields($view, shown: true, translate: fn ($key) => $key, locked: $locked);
 
-        expect($fields['gridName'])->toMatchArray(['disabled' => true, 'datasets' => ['w4os-locked' => 'The grid is in service.', 'w4os-unlock' => 'w4os.action_edit']])
+        expect($fields['gridName'])->toMatchArray(['disabled' => true, 'datasets' => ['w4os-locked' => 'Viewers know the grid by this.', 'w4os-unlock' => 'w4os.action_edit']])
             ->and($fields['gridNick'])->not->toHaveKey('disabled')
-            // Disabled, never posted: one posted was opened by its padlock; one not posted is no change, never emptied
-            ->and(Items::unlocked(['gridName' => 'Other Grid', 'welcomeMessage' => 'Hi'], $locked, ['gridName' => 'Other Grid', 'welcomeMessage' => 'Hi']))->toBe(['gridName' => 'Other Grid', 'welcomeMessage' => 'Hi', 'unlock' => ['gridName']])
-            ->and(Items::unlocked(['gridName' => '', 'welcomeMessage' => 'Hi'], $locked, ['welcomeMessage' => 'Hi']))->toBe(['welcomeMessage' => 'Hi']);
+            // Disabled, never posted (Grav gives null for it): no change, never emptied; posted, it was opened (FormView::changes())
+            ->and($view->changes(['gridName' => null, 'gridNick' => 'play'], $locked))->toBe([])
+            ->and($view->changes(['gridName' => 'Other Grid', 'gridNick' => 'play'], $locked))->toMatchArray(['gridName' => 'Other Grid', 'unlock' => ['gridName']]);
+    });
+
+    test('an address chosen in Grid Info is shown on its service page as its value alone, where it is set said in a sentence', function () {
+        $contract = new Contract(W4OS\Engine\Api\Contract::document());
+        $splash = FormView::of($contract->settingsOf('splash'), ['welcomePage' => ['way' => 'helpers', 'url' => '', 'path' => '', 'base' => 'https://grid.example.org/helpers/']], null, true, 250);
+        $fields = Items::fields($splash, shown: true, translate: fn ($key) => ['w4os.value_set_on' => 'Set on the %s settings page.', 'w4os.group_grid_info' => 'Grid Info'][$key] ?? $key, placed: fn (array $place) => '/w4os/grid');
+        // In Grid Info, the economy's own page linked under its label
+        $info = Items::fields(FormView::of($contract->settingsOf('gridinfo'), ['economyUrl' => 'https://grid.example.org/helpers'], null, true, 250), shown: true, translate: fn ($key) => $key, placed: fn (array $place) => '/w4os/economy');
+
+        expect($fields['welcomePage'])->toMatchArray(['type' => 'display', 'content' => '<a href="https://grid.example.org/helpers/splash">https://grid.example.org/helpers/splash</a>',
+            'description' => 'Set on the <a href="/w4os/grid">Grid Info</a> settings page.'])
+            ->and($fields['welcomePage'])->not->toHaveKey('w4os_link')->not->toHaveKey('fields')
+            ->and($info['economyUrl'])->toMatchArray(['type' => 'display', 'w4os_link' => ['url' => '/w4os/economy', 'text' => 'w4os.settings_economy']])
+            ->and($info['economyUrl'])->not->toHaveKey('description');
+    });
+
+    test('the search engine stays on while the web search page is the helpers\', its reason under its label', function () {
+        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('search');
+        $helpers = FormView::of($form, ['provide' => true, 'webSearchUrl' => ['way' => 'helpers', 'path' => 'search', 'base' => 'https://grid.example.org/helpers/']], null, true, 250);
+        $elsewhere = FormView::of($form, ['provide' => true, 'webSearchUrl' => ['way' => 'url', 'url' => 'https://search.example.org/']], null, true, 250);
+
+        expect(Items::fields($helpers, shown: true)['provide'])->toMatchArray(['disabled' => true, 'description' => 'w4os.search_engine_required'])
+            ->and(Items::fields($elsewhere, shown: true)['provide'])->not->toHaveKey('disabled');
     });
 
     test('says why a setting cannot be changed in the language of the page, from the notice the engine gives', function () {
-        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('guide');
+        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('gridinfo');
         $fixed = ['destinationGuide' => ['reason' => ['code' => 'setting-file-unwritable', 'params' => ['file' => 'Robust.HG.ini']], 'file' => 'Robust.HG.ini', 'text' => "[LoginService]\n    DestinationGuide = http://grid.example.org/guide"]];
         // As the language files have them: a text not translated yet is the English one; this one given a translation of the test
         $french = array_merge(W4OS\Engine\I18n\Catalog::messages('en'), W4OS\Engine\I18n\Catalog::messages('fr_FR'), ['notice_setting_file_unwritable' => "Ce serveur ne peut pas écrire {file}.\nÉcris-le à la main"]);

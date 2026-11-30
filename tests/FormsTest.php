@@ -233,9 +233,7 @@ describe('the pages of an account', function () {
             // The page chosen before is kept when it is none of the pages now
             ->and($fields['loginPage']['options'])->toBe(['' => 'w4os.value_none', 'https://example.org/profile' => 'Avatar profile (/profile)', 'https://example.org/members' => 'https://example.org/members'])
             // Shown with the avatars as the grid info has it, changed there
-            ->and($avatars['registerPage'])->toMatchArray(['type' => 'fieldset', 'classes' => 'w4os-web-address', 'label' => 'w4os.setting_register', 'disabled' => true])
-            // The helpers have no registration page
-            ->and(array_keys($avatars['registerPage']['fields']))->toBe(['registerPage.way', 'registerPage.page', 'registerPage.url']);
+            ->and($avatars['registerPage'])->toMatchArray(['type' => 'display', 'label' => 'w4os.setting_register', 'content' => 'w4os.value_none']);
     });
 });
 

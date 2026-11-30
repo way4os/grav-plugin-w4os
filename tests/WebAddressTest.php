@@ -108,7 +108,7 @@ describe('the grid info', function () {
             ->and($fields['webSearchUrl']['w4os_link'])->toBe(['url' => 'settings_search', 'text' => 'w4os.settings_search'])
             ->and($fields['helpPage'])->not->toHaveKey('w4os_link')
             // Shown here, chosen on the page of its service: its link, no other text
-            ->and($fields['economyUrl'])->toMatchArray(['disabled' => true, 'w4os_link' => ['url' => 'settings_economy', 'text' => 'w4os.settings_economy']])
+            ->and($fields['economyUrl'])->toMatchArray(['type' => 'display', 'w4os_link' => ['url' => 'settings_economy', 'text' => 'w4os.settings_economy']])
             ->and($fields['economyUrl'])->not->toHaveKey('description')
             ->and($fields['destinationGuide']['w4os_link'])->toBe(['url' => 'settings_guide', 'text' => 'w4os.settings_guide'])
             // Under the label, in a field and in a fieldset
@@ -132,14 +132,12 @@ describe('the splash page of the grid', function () {
             ->and(Site::ADMIN_OPERATIONS['settings_splash'])->toBe(['get', '/grids/{grid}/settings/splash'])
             ->and($page)->toMatchArray(['template' => 'w4os-admin', 'w4os' => 'settings_splash'])
             ->and($page['form']['name'])->toBe('w4os-service')
-            ->and($fields['welcomePage'])->toMatchArray(['type' => 'fieldset', 'label' => 'w4os.setting_welcome', 'classes' => 'w4os-web-address', 'disabled' => true])
-            // Chosen on the grid info, on the page of the grid
-            ->and(Items::fields($view, shown: true, placed: fn (array $place) => Site::settingPage((new Contract(EngineContract::document()))->adminOf()['pages'], $place))['welcomePage']['w4os_link'])
-            ->toBe(['url' => 'settings_grid', 'text' => 'w4os.group_grid_info'])
-            // The helpers first, as the engine offers the ways; the blocks with the page of the helpers alone
-            ->and(array_keys($fields['welcomePage']['fields']['welcomePage.way']['options']))->toBe(['helpers', 'page', 'url'])
+            // Its address its value alone, chosen on the grid info: said in a sentence, the page of the grid linked in it
+            ->and($fields['welcomePage'])->toMatchArray(['type' => 'display', 'label' => 'w4os.setting_welcome', 'content' => '<a href="https://example.org/helpers/splash">https://example.org/helpers/splash</a>'])
+            ->and(Items::fields($view, shown: true, placed: fn (array $place) => Site::settingPage((new Contract(EngineContract::document()))->adminOf()['pages'], $place))['welcomePage']['description'])
+            ->toBe('w4os.value_set_on')
+            // The blocks with the page of the helpers alone
             ->and(Items::conditions($view)['splashBlocks'] ?? null)->toBe(['welcomePage.way' => ['helpers']])
-            ->and($fields['welcomePage']['fields']['welcomePage.path'])->toMatchArray(['base' => '', 'placeholder' => 'splash', 'datasets' => ['w4os-default' => 'splash', 'w4os-base' => 'https://example.org/helpers/']])
             ->and($fields['splashBlocks'])->toMatchArray(['type' => 'checkboxes', 'label' => 'w4os.setting_splash_blocks'])
             ->and(array_keys($fields['splashBlocks']['options']))->toBe(['logo', 'grid-status', 'grid-info', 'popular-places', 'motd']);
     });

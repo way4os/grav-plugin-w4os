@@ -120,7 +120,7 @@ w4os:
   exclude_hypergrid: 'Visitatori Hypergrid'
   setting_allow_multiple_avatars: 'Consenti più avatar'
   setting_reserved_names: 'Nomi vietati'
-  setting_reserved_names_help: 'No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid.'
+  setting_reserved_names_help: 'No new avatar may use one of them as its first or last name. Leave empty to forbid Default, Test, Admin and each word of the grid name.'
   settings_economy: 'Impostazioni economiche'
   settings_search: 'Impostazioni del motore di ricerca'
   settings_guide: 'Impostazioni della Guida delle Destinazioni'
@@ -151,7 +151,8 @@ w4os:
   setting_map_tiles_directory: 'Cartella delle tessere'
   settings_saved: 'Impostazioni salvate.'
   provide_economy: "Fornisci l'helper dell'economia"
-  provide_search: 'Fornisci la ricerca'
+  provide_search: 'Provide search engine'
+  search_engine_required: 'The web search page of the helpers needs it.'
   provide_guide: 'Fornisci il servizio di Guida alle Destinazioni'
   provide_offline: 'Fornisci il servizio di messaggi offline'
   provide_offline_help: 'Rispetta l''opzione del viewer "Inviami gli IM via email quando sono offline".'
@@ -185,8 +186,8 @@ w4os:
   search_register_help_data: 'Servizio dati, utilizzato per registrare regioni, oggetti o terreni in vendita.'
   search_register_help_prefix: 'Ogni riga deve avere un identificatore univoco che inizia con "DATA_SRV_"'
   events_help_fetch: 'URL del server HYPEvents, utilizzato per recuperare gli eventi imminenti e renderli disponibili nella ricerca.'
-  search_intro: 'Search of the places, the events and the classifieds of the grid, from the search window of the viewers.'
-  search_help_local: 'Enable to have this site answer the searches of the viewers, for the regions that register here.'
+  search_intro: "Search for the grid's places, events and classifieds, from the viewer search window."
+  search_help_local: 'Enable to have this site answer viewer searches for the regions that register here.'
   search_help_external: 'Disable to use the search engine of another server, like 2do Directory.'
   search_help_both: 'Either way, the regions can register on other search engines too, to be found from other grids.'
   search_help_module: "Le funzionalità di ricerca richiedono l'installazione del modulo OpenSimSearch su OpenSimulator."
@@ -348,7 +349,7 @@ w4os:
   admin_connection_settings: 'Connection settings'
   site_connected: 'Connected to %1$s (%2$s).'
   site_not_connected: 'This site is not connected to its grid yet.'
-  site_not_connected_where: 'Set the address of the engine API and its key in %s, or from the server of the site:'
+  site_not_connected_where: "Set the engine API address and its key in %s, or from the site's server:"
   site_connect: 'Connect it'
   site_needs_pdo_mysql: 'A database connection requires the PHP extension pdo_mysql, missing on this server.'
   admin_health_check: 'Controlla di nuovo'
@@ -402,7 +403,7 @@ w4os:
   site_confirm_email: 'Confirm the email'
   confirm_button: 'Confirm my email'
   site_terms_page: 'Terms page'
-  site_terms_page_help: 'A page of the site a visitor agrees to before registering; none: no terms to agree to'
+  site_terms_page_help: 'A site page a visitor agrees to before registering. Leave empty for no terms to agree to.'
   site_hypergrid_examples: 'Grids to name as examples'
   site_hypergrid_examples_help: 'Grids an avatar may come from, a few of them named by the visit from another grid ([hypergrid-visit]); empty: no names'
   site_hypergrid_count: 'Grids named at a time'
@@ -414,7 +415,7 @@ w4os:
   shortcode_option_content: "A text between the title and the steps (Markdown, a link to /help goes to the page in the visitor's language)"
   shortcode_option_footer: 'A text under the steps (Markdown: a link to the help page, for instance)'
   shortcode_option_destination: 'The place: host:port:Region/x/y/z, hop://..., or a region of the grid'
-  shortcode_option_label: 'Its text (the name of the place by default)'
+  shortcode_option_label: 'Its text (the place name by default)'
   site_confirm_email_help: 'A new avatar, and a new email of an avatar, wait until the link mailed to it is clicked'
   health_group_grid_info: 'Grid info'
   health_group_pages: Pages
@@ -472,9 +473,9 @@ w4os:
   action_restart: Riavvia
   ask_stop_instance: 'Fermare questo simulatore? Gli avatar nelle sue regioni vengono mandati via.'
   ask_restart_instance: 'Restart this simulator? The avatars in its regions are disconnected when it stops.'
-  ask_restart_robust: 'Restart Robust? Signing in and the services of the grid are unavailable while it restarts; the avatars in the regions stay in-world.'
-  ask_restart_grid: 'Restart the whole grid? Signing in and the services of the grid are unavailable while Robust restarts; the avatars are disconnected when their simulator stops.'
-  ask_restart_simulators: 'Restart the simulators of the grid? The avatars in their regions are disconnected when they stop.'
+  ask_restart_robust: 'Restart Robust? Signing in and the grid services are unavailable while it restarts; avatars in the regions stay in-world.'
+  ask_restart_grid: 'Restart the whole grid? Signing in and the grid services are unavailable while Robust restarts; avatars are disconnected when their simulator stops.'
+  ask_restart_simulators: "Restart the grid's simulators? Avatars in their regions are disconnected when they stop."
   restart_choice_wait: 'When the avatars have left (they are warned, two minutes at most)'
   restart_choice_now: 'At once, without warning the avatars'
   action_restart_now: 'Restart now'
@@ -694,6 +695,7 @@ w4os:
   setting_economy: Economia
   setting_economy_help: 'Valute e alcuni altri servizi interrogati dal viewer. Gli avatar non li aprono direttamente.'
   setting_about: 'Pagina Informazioni'
+  value_set_on: 'Set on the %s settings page.'
   value_none: Nessuna
   web_address_native: '%s page'
   web_address_override: 'Override %s defaults'
@@ -704,16 +706,16 @@ w4os:
   setting_registration_help: 'Chiusa, la griglia non annuncia nessuna pagina di registrazione e i suoi siti non creano nuovi avatar.'
   registration_open: Aperta
   registration_closed: Chiusa
-  setting_register_default: 'Left empty, the site shows the registration where its profiles are.'
+  setting_register_default: 'Leave empty to show the registration on the profile page.'
   site_login_page: 'Login page'
-  site_login_page_help: 'Lasciata vuota, la pagina dei profili.'
+  site_login_page_help: 'Leave empty to use the profile page.'
   setting_help: 'Pagina di aiuto'
   setting_password: 'Pagina di recupero della password'
   setting_grid_status: 'Pagina di stato della griglia'
   setting_grid_status_rss: 'Feed di stato della griglia'
   setting_grid_status_rss_help: 'Il feed di stato della griglia letto dai viewer (RSS).'
   setting_web_profile: "Profilo dell'avatar"
-  web_profile_tags_help: 'The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it.'
+  web_profile_tags_help: 'The grid replaces [AGENT_NAME] with the avatar name. It is added at the end of the address when missing.'
   web_address_page: 'Seleziona una pagina'
   web_address_helpers: 'Provided by the helpers'
   web_address_url: 'URL personalizzato'
@@ -1088,10 +1090,11 @@ w4os:
   error_owner_unknown: 'Questo avatar non esiste.'
   error_config_not_writable: 'Questo non si può cambiare da qui: i file della griglia appartengono al suo server.'
   error_instance_user_required: 'Questo non si può fare da qui: i simulatori si avviano e si fermano sul loro server.'
+  error_search_engine_needed: 'The web search page of the helpers needs their search engine: provide it on the Search Engine settings page, or choose another web search page in Grid Info.'
   error_page_set_elsewhere: 'This page has its address from elsewhere, the grid it came from or a manager: the site does not replace it.'
   error_restore_conflict: 'Questo backup contiene ciò che questo server ha già: non è stato sostituito nulla.'
   error_source_not_readable: "The server cannot read some files of the older install.\nGive it read access to them first"
-  error_estate_shared: "The owner of this region is the owner of its estate, which has other regions.\nChange the owner of the estate"
+  error_estate_shared: "This region's owner owns its estate, which has other regions.\nChange the estate owner"
   error_filter_unknown: 'Questo elenco non può essere filtrato così.'
   error_filter_value_unknown: 'Questo elenco non può essere filtrato così.'
   error_sort_unknown: 'Questo elenco non può essere ordinato così.'
@@ -1118,7 +1121,7 @@ w4os:
   notice_import_module_missing: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
   notice_import_module_found: "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it. The older install has it in {file}: a module is built for a version of OpenSimulator, so that file only if both cores are the same version.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out"
   notice_import_enable_start: "Then:\n{enable}\n{start}"
-  notice_locked_in_service: 'The grid is in service: viewers, friends and other grids know it by this. Change it only if you must.'
+  notice_locked_setting: 'Viewers, friends and other grids know the grid by this. Change it only if you must.'
   notice_login_uri_alias: "Viewers, friends and other grids that knew {old} still use it. Keep it as an alias in [Hypergrid] of {file} and of the simulators:\n{line}\n{restart}"
   notice_restart_robust: "robust service needs to be restarted to apply config changes ({settings}).\n{restart}"
   notice_restart_grid: "a full grid restart is required to apply config changes ({settings}).\n{restart}"

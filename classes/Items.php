@@ -72,12 +72,17 @@ final class Items
                 if (isset($field['settings']['part']) && $placed !== null && ($url = $placed(['part' => (array) $field['settings']['part']])) !== null) {
                     $input['w4os_link'] = ['url' => $url, 'text' => 'w4os.'.$field['settings']['title']];
                 }
+                // On and not to be switched off while its condition is met (the search engine for the web search page of the helpers):
+                // why, under it (a box has no label column; FormView::changes() never sends it)
+                FormView::forced($field, $view->item) && $input = ['disabled' => true, 'default' => true, 'description' => 'w4os.'.$field['forcedOn']['reason']] + $input;
                 // Locked: disabled, so never sent until its padlock opens it; why, said when it is opened
                 isset($locked[$field['name']]) && $input = ['disabled' => true, 'datasets' => ['w4os-locked' => Site::noticeText((array) $locked[$field['name']]['reason'], $translate ?? fn (string $key) => $key),
                     'w4os-unlock' => ($translate ?? fn (string $key) => $key)('w4os.action_edit')]] + $input;
                 // The whole address a web address gives, under its inputs (FormView::finalUrl())
                 ($field['type'] ?? '') === 'web-address' && $input['w4os_final'] = FormView::finalUrl($field, (array) ($view->item[$field['name']] ?? []));
                 $groups[$field['group']][$field['name']] = $input;
+            } elseif (in_array($field['name'], $readOnly, true) && ($field['type'] ?? '') === 'value') {
+                $groups[$field['group']][$field['name']] = self::value($field, $view, $translate, $placed);
             } elseif (in_array($field['name'], $readOnly, true)) {
                 $input = ['disabled' => true] + array_diff_key(self::input($field, $translate, $base), ['validate' => 1]);
                 // Its parts too (a web address: its way, its page, its path, its address)
@@ -177,7 +182,9 @@ final class Items
             return $input;
         }
 
-        return ['outerclasses' => 'w4os-unmet'] + $input;
+        $input['outerclasses'] = trim(($input['outerclasses'] ?? '').' w4os-unmet');
+
+        return $input;
     }
 
     /**
@@ -196,6 +203,33 @@ final class Items
     }
 
     /**
+     * A value chosen on another page (`value`), as a text the Form plugin shows: its value alone, an address its whole address and a
+     * link to it, none said so. That page: a sentence of its description where the engine says one (`value_set_on`, the page linked
+     * in it: Set on the Grid Info settings page.), else a link under its label (the page of its service).
+     *
+     * @param array<string,mixed> $field
+     * @return array<string,mixed>
+     */
+    private static function value(array $field, FormView $view, ?\Closure $translate, ?\Closure $placed): array
+    {
+        $translate ??= fn (string $key) => $key;
+        $value = $view->item[$field['name']] ?? '';
+        $text = is_array($value) ? FormView::finalUrl($field, $value) : (string) $value;
+        $input = ['type' => 'display', 'label' => 'w4os.'.$field['label'], 'outerclasses' => 'w4os-value',
+            'content' => $text === '' ? 'w4os.value_none' : (preg_match('#^https?://#i', $text) === 1 ? '<a href="'.htmlspecialchars($text).'">'.htmlspecialchars($text).'</a>' : htmlspecialchars($text))]
+            + (isset($field['tip']) ? ['help' => 'w4os.'.$field['tip']] : []);
+        $url = isset($field['place']) && $placed !== null ? $placed((array) $field['place']) : null;
+        $title = $translate('w4os.'.(string) ($field['place']['title'] ?? ''));
+        if (in_array('value_set_on', (array) ($field['description'] ?? []), true)) {
+            $input['description'] = sprintf(htmlspecialchars($translate('w4os.value_set_on')), $url === null ? htmlspecialchars($title) : '<a href="'.htmlspecialchars($url).'">'.htmlspecialchars($title).'</a>');
+        } elseif ($url !== null) {
+            $input['w4os_link'] = ['url' => $url, 'text' => 'w4os.'.(string) ($field['place']['title'] ?? '')];
+        }
+
+        return FormView::met($field, $view->item) ? $input : self::hidden($input);
+    }
+
+    /**
      * What a form changes without the settings this site cannot write (meta.fixed): their inputs are disabled, so never sent.
      *
      * @param array<string,mixed> $changes
@@ -205,24 +239,6 @@ final class Items
     public static function unfixed(array $changes, array $fixed): array
     {
         return array_diff_key($changes, $fixed);
-    }
-
-    /**
-     * What a form changes with the settings it unlocked (`unlock`, their names): a locked field is disabled until its padlock opens
-     * it, so one posted was opened; one not posted is no change (FormView takes a field not posted as emptied).
-     *
-     * @param array<string,mixed> $changes the changes of one group of settings
-     * @param array<string,mixed> $locked meta.locked of that group
-     * @param array<string,mixed> $posted what the form posted
-     * @return array<string,mixed>
-     */
-    public static function unlocked(array $changes, array $locked, array $posted): array
-    {
-        $opened = array_keys(array_filter(array_intersect_key($posted, $locked), fn ($value) => $value !== null));
-        $changes = array_diff_key($changes, array_diff_key($locked, array_flip($opened)));
-        $opened = array_values(array_intersect($opened, array_keys($changes)));
-
-        return $opened === [] ? $changes : $changes + ['unlock' => $opened];
     }
 
     /**

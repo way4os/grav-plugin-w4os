@@ -254,7 +254,7 @@ describe('a page of the admin that shows several parts', function () {
             ->and($drawn['settings_grid'][1])->toContain('gridName', 'webProfileUrl')->not->toContain('gridServerUri', 'site_engine', 'linkFormatBrowser')
             ->and($drawn['settings_links'][1])->toContain('linkFormatBrowser', 'linkFormatViewer')->not->toContain('gridName')
             // The avatars' own settings alone with the avatars; the site's in the site
-            ->and($drawn['settings_avatars'][1])->toContain('"registration"', '"allowMultipleAvatars"', '"reservedNames"', 'registerPage.way')->not->toContain('webProfileUrl', 'site_adminLevel')
+            ->and($drawn['settings_avatars'][1])->toContain('"registration"', '"allowMultipleAvatars"', '"reservedNames"', 'w4os-value')->not->toContain('webProfileUrl', 'site_adminLevel')
             ->and($drawn['settings_site'][1])->toContain('site_adminLevel', 'site_sendMail', 'site_loginPage', 'site_termsPage')
             // The grid info: every address it announces, chosen there
             ->and($drawn['settings_grid'][1])->toContain('helpPage.way', 'aboutPage.way', 'welcomePage.way', 'registerPage.way', 'webSearchUrl.way')

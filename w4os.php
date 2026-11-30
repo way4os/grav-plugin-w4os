@@ -1049,13 +1049,14 @@ class W4osPlugin extends Plugin
                     $service = $this->service();
                     $service['changeable'] || throw new FormError('w4os.error_forbidden');
                     // A locked field as posted: disabled, nothing; opened by its padlock, its value (Grav's form drops what a disabled
-                    // field posts)
-                    $opened = [];
-                    foreach (array_keys((array) ($service['meta']['locked'] ?? [])) as $name) {
-                        $opened[$name] = $this->grav['uri']->post("data.$name");
-                        $opened[$name] === null || $data[$name] = $opened[$name];
+                    // field posts, and keeps what it was filled with); the rule of the change is the views' (FormView::changes())
+                    $locked = (array) ($service['meta']['locked'] ?? []);
+                    foreach (array_keys($locked) as $name) {
+                        $data[$name] = $this->grav['uri']->post("data.$name");
                     }
-                    $changes = Items::unfixed($service['view']->changes($data), (array) ($service['meta']['fixed'] ?? []));
+                    $changes = Items::unfixed($service['view']->changes($data, $locked), (array) ($service['meta']['fixed'] ?? []));
+                    $unlock = (array) ($changes['unlock'] ?? []);
+                    unset($changes['unlock']);
                     // Each change back where its field came from: a group of settings of the engine, the settings of the site
                     $split = Site::splitChanges($changes, (array) $service['origins']);
                     if ($split['site'] !== []) {
@@ -1071,7 +1072,8 @@ class W4osPlugin extends Plugin
                     $reminders = [];
                     foreach ($split['settings'] as $group => $changed) {
                         try {
-                            $changed = Items::unlocked($changed, (array) ($service['locked'][$group] ?? []), $opened);
+                            // The fields of this group its padlocks opened
+                            ($opened = array_values(array_intersect($unlock, array_keys($changed)))) === [] || $changed['unlock'] = $opened;
                             $reminders = [...$reminders, ...(array) ($site->engine()->call('PATCH', '/settings/'.rawurlencode((string) $group), ['type' => 'settings', 'id' => (string) $group, 'attributes' => $changed])['meta']['reminders'] ?? [])];
                             $group === 'assets' && $site->forgetAssetsRoute();
                             $group === 'avatars' && $site->forgetRegistration();
