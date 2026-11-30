@@ -45,6 +45,31 @@ final class Site
         return [$unit, self::number($value, $language, $decimals)];
     }
 
+    /**
+     * The options of a cell of w4os-views (ListHtml::cell()) in the admin: its texts the keys of the plugin (`w4os.`), its pictures
+     * as thumbnails (a person round), the map of a region a bigger one, its avatars as the engine has them, its times told by the
+     * browser in its own time (timeTag()).
+     *
+     * @param \Closure(string $key, array $vars): string $translate the text of a key of the plugin
+     * @param \Closure(?string $uuid, ?string $default, string $class, int $size): string $pictureTag the HTML of a picture of the grid
+     * @param \Closure(string $uuid): ?array $avatar the avatar of a UUID, null when unknown
+     * @return array<string,mixed>
+     */
+    public static function cellOptions(\Closure $translate, string $language, \Closure $pictureTag, \Closure $avatar, string $dates = 'list', bool $zoned = false, bool $counted = true): array
+    {
+        return [
+            'counted' => $counted,
+            't' => fn (string $key, array $vars = []) => $translate('w4os.'.$key, $vars),
+            'language' => $language,
+            'dates' => $dates,
+            'zoned' => $zoned,
+            'picture' => fn (?string $picture, ?string $default, string $name) => $pictureTag($picture, $default, 'w4os-thumb'.($default === 'person' ? ' w4os-thumb-person' : ''), 32),
+            'map' => fn (string $picture) => $pictureTag($picture, null, 'w4os-map-thumb', 48),
+            'avatar' => $avatar,
+            'time' => fn (mixed $value, string $style, bool $zoned) => self::timeTag(is_int($value) || is_string($value) ? $value : null, $language, $style, null, $zoned),
+        ];
+    }
+
     /** A number in the language of the page (fr: 15 565, 6,55), at most `decimals` decimals, by the formatter of PHP (Intl). */
     public static function number(float $value, string $language = 'en', int $decimals = 2): string
     {

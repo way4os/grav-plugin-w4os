@@ -61,3 +61,16 @@ function admin_titles(): array
 {
     return W4OS\Grav\Site::adminTitles((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->adminOf()['pages']);
 }
+
+/**
+ * The w4os_cell() of the plugin's Twig (ListHtml::cell() with Site::cellOptions()): its pictures at /pictures/<uuid>.jpg, its texts
+ * each key in brackets with its values, its times in French.
+ */
+function cell_function(?Closure $translate = null, string $language = 'fr', ?Closure $avatar = null): Twig\TwigFunction
+{
+    $translate ??= fn (string $key, array $vars = []) => $vars ? "[$key:".implode('|', $vars).']' : "[$key]";
+    $tag = fn (?string $uuid, ?string $default = null, string $class = '', int $size = 32) => W4OS\Grav\Site::pictureTag(W4OS\Grav\Site::hasPicture($uuid) ? "/pictures/$uuid.jpg" : null, $default === 'person' ? '/pictures/none-person.jpg' : null, $class, $size ?: null);
+
+    return new Twig\TwigFunction('w4os_cell', fn (array $column, array $item, string $dates = 'list', bool $zoned = false, bool $counted = true) => W4OS\Views\ListHtml::cell($column, $item,
+        W4OS\Grav\Site::cellOptions($translate, $language, $tag, $avatar ?? fn (string $uuid) => null, $dates, $zoned, $counted)), ['is_safe' => ['html']]);
+}

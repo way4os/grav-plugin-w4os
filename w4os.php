@@ -604,7 +604,11 @@ class W4osPlugin extends Plugin
         $twig->addFunction(new \Twig\TwigFunction('w4os_tp_link', fn (?string $destination, ?string $label = null, ?string $html = null, ?string $prefer = null, ?array $only = null) => $this->site()->tpLink((string) $destination, $label, $html, $prefer, $only), ['is_safe' => ['html']]));
         // A picture of the grid that never shows broken: its picture, else for a person the engine's silhouette, faint (Site::pictureTag());
         // a size of 0, the one its class gives
-        $twig->addFunction(new \Twig\TwigFunction('w4os_picture_tag', fn (?string $uuid, ?string $default = null, string $class = '', int $size = 32) => Site::pictureTag(Site::hasPicture($uuid) ? $this->site()->picture($uuid, $default) : null, $default === 'person' ? ($this->site()->silhouetteUrl() ?? $this->site()->picture(null, 'person')) : null, $class, $size ?: null), ['is_safe' => ['html']]));
+        $pictureTag = fn (?string $uuid, ?string $default = null, string $class = '', int $size = 32) => Site::pictureTag(Site::hasPicture($uuid) ? $this->site()->picture($uuid, $default) : null, $default === 'person' ? ($this->site()->silhouetteUrl() ?? $this->site()->picture(null, 'person')) : null, $class, $size ?: null);
+        $twig->addFunction(new \Twig\TwigFunction('w4os_picture_tag', $pictureTag, ['is_safe' => ['html']]));
+        // A cell of a list or of an item, drawn by w4os-views as on every site (ListHtml::cell()), its pictures and its times the admin's
+        $twig->addFunction(new \Twig\TwigFunction('w4os_cell', fn (array $column, array $item, string $dates = 'list', bool $zoned = false, bool $counted = true) => \W4OS\Views\ListHtml::cell($column, $item,
+            Site::cellOptions(fn (string $key, array $vars = []) => $this->site()->translate($key, $vars), $this->language(), $pictureTag, fn (string $uuid) => $this->avatarOf($uuid), $dates, $zoned, $counted)), ['is_safe' => ['html']]));
     }
 
     /**

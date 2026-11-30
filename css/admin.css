@@ -206,7 +206,11 @@
 .w4os-folded > span:not(:last-child)::after { content: " · "; }
 /* The values of a column of several values, one per line, at the start */
 .w4os-group { text-align: start; }
-.w4os-group > div { white-space: normal; }
+.w4os-group > span { display: block; white-space: normal; }
+/* A usage: a meter in the colours of its thresholds, what it uses under it */
+.w4os-admin .w4os-usage { display: block; min-width: 6rem; }
+.w4os-admin .w4os-usage meter { display: block; width: 100%; height: .5rem; }
+.w4os-admin .w4os-usage-text { display: block; font-size: .75rem; color: var(--tblr-secondary); }
 /* A number in its column at the end, as numbers are read */
 .w4os-list .w4os-cell-number { text-align: end; }
 /* A link to more (All news, See all, a page's own "Read more", in Markdown [Details](/page?classes=w4os-more)): on its own line,

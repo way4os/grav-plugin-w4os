@@ -14,6 +14,7 @@ describe('the dashboard', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
         $twig->addFunction(picture_tag_function());
+        $twig->addFunction(cell_function());
         $twig->addFunction(link_function());
         $twig->addFunction(new TwigFunction('w4os_dashboard', fn () => $cards));
         // Its HTML is its own (the compiled template is shared by the tests: said safe from the first one)
@@ -85,6 +86,7 @@ describe('the dashboard', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
         $twig->addFilter(notice_filter());
         $twig->addFunction(picture_tag_function());
+        $twig->addFunction(cell_function());
         $twig->addFunction(link_function());
         $twig->addFunction(new TwigFunction('w4os_dashboard', fn () => []));
         $twig->addFunction(new TwigFunction('w4os_health_problems', fn () => $problems + ['url' => '/w4os/health']));

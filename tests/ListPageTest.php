@@ -14,6 +14,7 @@ function render_list(?array $list, array $items, array $meta, array $links = [],
     $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
     $twig->addFilter(notice_filter());
     $twig->addFunction(picture_tag_function());
+    $twig->addFunction(cell_function());
     $twig->addFunction(new TwigFunction('w4os_list_view', fn (array $list, array $items, array $meta = [], array $query = [], array $links = [], array $fixed = []) => W4OS\Views\ListView::of($list, $items, $meta, $query, $links, fixed: $fixed)));
     $twig->addFunction(new TwigFunction('w4os_count', fn (string $key, int $n) => "$n ".($key === 'w4os.filters_active' ? 'filters' : 'items')));
     $twig->addFunction(new TwigFunction('w4os_picture', fn (?string $uuid, ?string $default = null) => "/pictures/$uuid.jpg"));
@@ -78,7 +79,8 @@ describe('the list of a page of the admin', function () {
         $regions = (new OpenApi(Contract::document()))->listOf('regions');
         $place = render_list($regions, [['uuid' => 'r1', 'name' => 'Plaza', 'location' => '8015, 8012', 'size' => 256]], ['total' => 1]);
 
-        expect($html)->toContain('<span class="w4os-fold-md">1 items</span><span class="w4os-fold-md">2150 items</span>')
+        // Each part counted in the plural of the language (w4os-views: ListHtml::cell()), alone in its column
+        expect(str_replace(["\u{202F}", "\u{A0}"], ' ', $html))->toContain('<span class="w4os-fold-md">1 av.</span><span class="w4os-fold-md">2 150 prims</span>', '<span class="w4os-group"><span>1</span><span>2 150</span></span>')
             ->and($place)->toContain('<span class="w4os-fold-xl">8015, 8012</span><span class="w4os-fold-xl">[w4os.unit_dimensions:256|256]</span>')
             ->and($html)->not->toContain('[w4os.column_usage]|');
     });
@@ -88,8 +90,8 @@ describe('the list of a page of the admin', function () {
             ['name' => 'prims', 'label' => 'column_prims_short', 'type' => 'number', 'count' => 'count_prims', 'bare' => true, 'priority' => 4]]];
         $html = render_list($list, [['uuid' => 'r1', 'name' => 'Plaza', 'prims' => 2150]], ['total' => 1]);
 
-        expect($html)->toMatch('~<td class="w4os-cell-number w4os-tier-xxl">\s*2,150\s*</td>~')
-            ->and($html)->toContain('<span class="w4os-fold-xxl">2150 items</span>');
+        expect(str_replace(["\u{202F}", "\u{A0}"], ' ', $html))->toMatch('~<td class="w4os-cell-number w4os-tier-xxl">\s*2 150\s*</td>~')
+            ->toContain('<span class="w4os-fold-xxl">2 150 prims</span>');
     });
 
     test('folds a bare part of a group, and a bare column, without its label', function () {

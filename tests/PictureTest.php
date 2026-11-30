@@ -21,9 +21,12 @@ describe('a picture of the grid', function () {
     });
 
     test('is the one tag of the pictures of the lists and the pages of the items, no bare img of a picture of the grid', function () {
-        foreach (['w4os/list-cells', 'w4os/item-parts', 'forms/fields/w4os_identity/w4os_identity', 'forms/fields/w4os_photo/w4os_photo'] as $template) {
+        foreach (['w4os/item-parts', 'forms/fields/w4os_identity/w4os_identity', 'forms/fields/w4os_photo/w4os_photo'] as $template) {
             $twig = (string) file_get_contents(dirname(__DIR__)."/templates/$template.html.twig");
             expect($twig)->toContain('w4os_picture_tag(')->not->toContain('src="{{ w4os_picture(');
         }
+        // The cells of the lists (w4os-views) draw theirs with the same tag
+        expect((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("TwigFunction('w4os_picture_tag', \$pictureTag", '$this->language(), $pictureTag,')
+            ->and((string) file_get_contents(dirname(__DIR__).'/templates/w4os/list-cells.html.twig'))->not->toContain('<img');
     });
 });

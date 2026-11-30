@@ -62,10 +62,7 @@ describe('templates', function () {
 
     test('a column with a picture (a region\'s map) shows it as a square thumbnail by its value, the default one when there is none', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
-        $twig->addFunction(new TwigFunction('w4os_picture_tag', fn (?string $uuid, ?string $default = null, string $class = '', int $size = 32) => W4OS\Grav\Site::pictureTag(W4OS\Grav\Site::hasPicture($uuid) ? "/pictures/$uuid.jpg" : null, $default === 'person' ? '/pictures/none-person.jpg' : null, $class, $size ?: null), ['is_safe' => ['html']]));
-        $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
-        $twig->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn ($value) => (string) $value));
-        $twig->addFilter(new TwigFilter('t', fn ($key) => $key));
+        $twig->addFunction(cell_function(fn (string $key) => $key));
         $cell = $twig->createTemplate("{% import 'w4os/list-cells.html.twig' as cells %}{{ cells.cell(column, item) }}");
         $map = ['name' => 'name', 'type' => 'text', 'picture' => 'mapImage', 'default' => 'place'];
         $person = ['name' => 'name', 'type' => 'text', 'picture' => 'profileImage', 'default' => 'person'];
@@ -80,9 +77,7 @@ describe('templates', function () {
 
     test('a database reads user@host:port/database, never its password; its default said in words when the grid takes it', function () {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
-        $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
-        $twig->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn ($value) => (string) $value));
-        $twig->addFilter(new TwigFilter('t', fn ($key) => "[$key]"));
+        $twig->addFunction(cell_function(fn (string $key) => "[$key]"));
         $cell = $twig->createTemplate("{% import 'w4os/list-cells.html.twig' as cells %}{{ cells.cell(column, item) }}");
         $database = ['name' => 'database', 'type' => 'connection-string', 'fallback' => 'db_use_default', 'description' => ['db_default_opensim']];
 
@@ -106,21 +101,17 @@ describe('templates', function () {
             ->and(W4OS\Grav\Site::counted('%d prims', 2150, 'en'))->toBe('2,150 prims')
             ->and(W4OS\Grav\Site::counted('%d av.', 0, 'fr'))->toBe('0 av.');
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__).'/templates'));
-        $twig->addFunction(new TwigFunction('w4os_area', fn ($m2) => implode(':', W4OS\Grav\Site::areaText((float) $m2))));
-        $twig->addFunction(new TwigFunction('w4os_number', fn ($value, int $decimals = 2) => W4OS\Grav\Site::number((float) $value, 'en', $decimals)));
-        $twig->addFunction(new TwigFunction('w4os_count', fn (string $key, int $n) => "count:$key:$n"));
-        $twig->registerUndefinedFunctionCallback(fn (string $name) => new TwigFunction($name, fn () => null));
-        $twig->registerUndefinedFilterCallback(fn (string $name) => new TwigFilter($name, fn ($value) => (string) $value));
-        $twig->addFilter(new TwigFilter('t', fn ($key, ...$args) => $args ? "[$key:".implode('|', $args).']' : "[$key]"));
+        $twig->addFunction(cell_function(null, 'en'));
         $cell = $twig->createTemplate("{% import 'w4os/list-cells.html.twig' as cells %}{{ cells.cell(column, item) }}");
         $columns = array_column((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->listOf('simulators')['columns'], null, 'name');
 
         expect($cell->render(['column' => $columns['area'], 'item' => ['area' => 65536]]))->toContain('unit_km2:0.07')
-            ->and($cell->render(['column' => $columns['cpu'], 'item' => ['cpu' => 75]]))->toContain('progress-bar bg-warning', 'width: 75%', '75 %')
-            ->and($cell->render(['column' => $columns['cpu'], 'item' => ['cpu' => 12.5]]))->toContain('bg-success', 'width: 12.5%')
+            // A usage as a meter (w4os-views), in the tone of its thresholds
+            ->and($cell->render(['column' => $columns['cpu'], 'item' => ['cpu' => 75]]))->toContain('w4os-usage w4os-tone-warning', 'value="75"', '75 %')
+            ->and($cell->render(['column' => $columns['cpu'], 'item' => ['cpu' => 12.5]]))->toContain('w4os-tone-success', 'value="12.5"')
             ->and($cell->render(['column' => $columns['memory'], 'item' => ['memory' => 95, 'memoryUsed' => 15565, 'memoryTotal' => 16384]]))
-            ->toContain('bg-danger', '[w4os.usage_of:[w4os.unit_mb:15,565]|[w4os.unit_mb:16,384]]')
-            ->and($cell->render(['column' => $columns['cpu'], 'item' => []]))->not->toContain('progress');
+            ->toContain('w4os-tone-danger', '[w4os.usage_of:[w4os.unit_mb:15,565]|[w4os.unit_mb:16,384]]')
+            ->and($cell->render(['column' => $columns['cpu'], 'item' => []]))->not->toContain('meter');
         // The size of a region: its width and its height in meters (the engine's unit_dimensions), in the language of the page
         $size = array_column(array_column((new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->listOf('regions')['columns'], null, 'name')['place']['parts'], null, 'name')['size'];
         expect($cell->render(['column' => $size, 'item' => ['size' => 512, 'width' => 512, 'height' => 1024]]))->toContain('[w4os.unit_dimensions:512|1,024]')->not->toContain('text-nowrap')
@@ -133,13 +124,13 @@ describe('templates', function () {
             ['name' => 'prims', 'label' => 'column_prims', 'type' => 'number', 'count' => 'count_prims', 'bare' => true],
         ]];
         $usage = $cell->render(['column' => $counts, 'item' => ['avatars' => 0, 'prims' => 2150]]);
-        expect($usage)->toContain('<div class="w4os-group"><div>count:w4os.count_avatars_short:0</div><div>count:w4os.count_prims:2150</div></div>')
-            ->and($cell->render(['column' => $counts, 'item' => ['avatars' => 1]]))->not->toContain('count_prims')
+        expect($usage)->toContain('<span class="w4os-group"><span>0 av.</span><span>2,150 prims</span></span>')
+            ->and($cell->render(['column' => $counts, 'item' => ['avatars' => 1]]))->not->toContain('prims')
             ->and($cell->render(['column' => $regions['place'], 'item' => ['location' => '8015, 8012', 'size' => 256]]))
-            ->toContain('<div class="w4os-group"><div>8015, 8012</div><div>[w4os.unit_dimensions:256|256]</div></div>')
+            ->toContain('<span class="w4os-group"><span>8015, 8012</span><span>[w4os.unit_dimensions:256|256]</span></span>')
             ->and($cell->render(['column' => $counts, 'item' => []]))->not->toContain('w4os-group')
             // A count in a column of its own (the prims of a region)
-            ->and($cell->render(['column' => $regions['prims'], 'item' => ['prims' => 2150]]))->toContain('count:w4os.count_prims:2150');
+            ->and($cell->render(['column' => $regions['prims'], 'item' => ['prims' => 2150]]))->toContain('2,150 prims');
     });
 
     test('an indicators column shows an icon by state (its tone, its title), its action as the button of the icon, nothing for a value it does not list', function () {
