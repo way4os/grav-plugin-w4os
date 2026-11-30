@@ -76,8 +76,8 @@
     {% set timed = view.columns|filter(c => c.type == 'datetime' or (c.definition.parts ?? [])|filter(p => (p.type ?? '') == 'datetime')|length > 0)|length > 0 %}
     <p class="text-secondary w4os-count mb-2">
         {{ texts.count ? w4os_count(texts.count, view.total) : view.total }}
-        {%- if timed and view.rows is not empty %} · {{ 'w4os.admin_times_zone'|t(w4os_zone())|raw }}{% endif %}
-        {% if view.activeFilters %} · {{ w4os_count('w4os.filters_active', view.activeFilters) }} <a class="text-secondary" href="?{{ view.clearQuery|url_encode }}" title="{{ 'w4os.filter_clear'|t|e('html_attr') }}" aria-label="{{ 'w4os.filter_clear'|t|e('html_attr') }}"><i class="ti ti-x" aria-hidden="true"></i></a>{% endif %}
+        {%- if timed and view.rows is not empty %} <span class="w4os-dot">{{ 'w4os.admin_times_zone'|t(w4os_zone())|raw }}</span>{% endif %}
+        {% if view.activeFilters %} <span class="w4os-dot">{{ w4os_count('w4os.filters_active', view.activeFilters) }} <a class="text-secondary" href="?{{ view.clearQuery|url_encode }}" title="{{ 'w4os.filter_clear'|t|e('html_attr') }}" aria-label="{{ 'w4os.filter_clear'|t|e('html_attr') }}"><i class="ti ti-x" aria-hidden="true"></i></a></span>{% endif %}
     </p>
     {% endif %}
     <div class="card w4os-list-card">
@@ -133,11 +133,11 @@
         {% if view.pages > 1 %}
         <div class="card-footer d-flex align-items-center">
             <ul class="pagination m-0 ms-auto" aria-label="{{ texts.title|t|e('html_attr') }}">
-                <li class="page-item{{ view.page > 1 ? '' : ' disabled' }}"><a class="page-link" href="?{{ view.query|merge({page: view.page - 1})|url_encode }}" rel="prev" aria-label="‹"><i class="ti ti-chevron-left" aria-hidden="true"></i></a></li>
+                <li class="page-item{{ view.page > 1 ? '' : ' disabled' }}"><a class="page-link" href="?{{ view.query|merge({page: view.page - 1})|url_encode }}" rel="prev" aria-label="{{ 'w4os.web_search_previous'|t|e('html_attr') }}"><i class="ti ti-chevron-left" aria-hidden="true"></i></a></li>
                 {% for n in 1..view.pages %}
                 <li class="page-item{{ n == view.page ? ' active' }}"><a class="page-link" href="?{{ view.query|merge({page: n})|url_encode }}"{% if n == view.page %} aria-current="page"{% endif %}>{{ n }}</a></li>
                 {% endfor %}
-                <li class="page-item{{ view.page < view.pages ? '' : ' disabled' }}"><a class="page-link" href="?{{ view.query|merge({page: view.page + 1})|url_encode }}" rel="next" aria-label="›"><i class="ti ti-chevron-right" aria-hidden="true"></i></a></li>
+                <li class="page-item{{ view.page < view.pages ? '' : ' disabled' }}"><a class="page-link" href="?{{ view.query|merge({page: view.page + 1})|url_encode }}" rel="next" aria-label="{{ 'w4os.web_search_next'|t|e('html_attr') }}"><i class="ti ti-chevron-right" aria-hidden="true"></i></a></li>
             </ul>
         </div>
         {% endif %}

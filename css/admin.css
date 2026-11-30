@@ -247,3 +247,5 @@
 .w4os-admin .w4os-health-address { overflow-wrap: normal; word-break: normal; }
 .w4os-admin tr:has(+ :is(.w4os-health-detail, .w4os-health-note)) > td { border-bottom-width: 0; }
 .w4os-admin :is(.w4os-health-detail, .w4os-health-note) > td { padding-top: 0; white-space: normal; overflow-wrap: anywhere; }
+/* An item of a line after another one (w4os-dot, as the views have it): the dot before it is the style's, never read out */
+.w4os-dot::before { content: "· "; content: "· " / ""; }

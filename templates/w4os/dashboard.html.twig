@@ -10,8 +10,8 @@
 {% if problems.trouble ?? null %}
     {# The engine that cannot be asked at all (its key refused, its API that does not answer): why, and what to do #}
     <div class="alert alert-danger" role="alert">
-        {{ problems.trouble|w4os_notice }} <span aria-hidden="true">·</span>
-        <a class="alert-link" href="{{ problems.url|e('html_attr') }}">{{ 'w4os.admin_health_link'|t }}</a>
+        {{ problems.trouble|w4os_notice }}
+        <span class="w4os-dot"><a class="alert-link" href="{{ problems.url|e('html_attr') }}">{{ 'w4os.admin_health_link'|t }}</a></span>
     </div>
 {% elseif (problems.count ?? 0) or (problems.warnings ?? 0) %}
     <div class="alert {{ problems.count ? 'alert-danger' : 'alert-warning' }}" role="alert">
@@ -44,7 +44,7 @@
                 {% set sort = card.list.sort.default ?? '' %}
                 {% set by = card.list.columns|filter(c => c.name == sort|trim('-', 'left'))|first %}
                 {# The column its rows are sorted by; a time, its zone with it, once for the rows #}
-                {% if by %}<div class="card-actions text-secondary">{{ ('w4os.' ~ by.label)|t }}{% if (by.type ?? '') == 'datetime' and card.items is not empty %} · {{ w4os_zone() }}{% endif %}</div>{% endif %}
+                {% if by %}<div class="card-actions text-secondary">{{ ('w4os.' ~ by.label)|t }}{% if (by.type ?? '') == 'datetime' and card.items is not empty %} <span class="w4os-dot">{{ w4os_zone() }}</span>{% endif %}</div>{% endif %}
             {%- endif %}</div>
             {% if card.kind == 'block' %}
                 <div class="card-body w4os-dashboard-block">{{ w4os_block(card.block, card.args|merge({title: ''})) }}</div>

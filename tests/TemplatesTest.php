@@ -22,6 +22,18 @@ function row_html(array $list, array $item, array $links = [], string $icons = '
 }
 
 describe('templates', function () {
+    test('write no separator between items as text: the dot is the style (w4os-dot), so a page reads without it and is not read out', function () {
+        $found = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__).'/templates', FilesystemIterator::SKIP_DOTS)) as $file) {
+            // The text of the markup alone: no comment, no tag, no expression of Twig
+            $text = (string) preg_replace('/\{#.*?#\}|\{%.*?%\}|\{\{.*?\}\}/s', '', (string) file_get_contents((string) $file));
+            preg_match('/[·›»‹«•]|&(middot|raquo|laquo|rsaquo|lsaquo|bull);|>\s*\|\s*</u', $text) === 1 && $found[] = $file->getFilename();
+        }
+
+        expect($found)->toBe([])
+            ->and((string) file_get_contents(dirname(__DIR__).'/css/admin.css'))->toContain('.w4os-dot::before { content: "· "; content: "· " / ""; }');
+    });
+
     test('every template of the plugin compiles', function () {
         $loader = new FilesystemLoader(dirname(__DIR__).'/templates');
         $twig = new Environment($loader);

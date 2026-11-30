@@ -174,10 +174,10 @@ describe('the list of a page of the admin', function () {
         expect($html)->toContain('class="alert alert-danger"', 'The engine does not answer')->and($html)->not->toContain('<select');
     });
 
-    test('counts the filters chosen, with a link that removes them and keeps the search and the sort', function () use ($simulators, $solo) {
+    test('counts the filters chosen, after a dot of the style, with a link that removes them and keeps the search and the sort', function () use ($simulators, $solo) {
         $html = render_list($simulators, [], ['total' => 0], [], ['search' => 'solo', 'enabled' => 'yes', 'sort' => 'name', 'page' => 2]);
 
-        expect($html)->toContain('0 items', ' · 1 filters', 'href="?search=solo&amp;sort=name"', 'role="group" aria-label="&#x5B;w4os.filters&#x5D;"');
+        expect($html)->toContain('0 items', ' <span class="w4os-dot">1 filters', 'href="?search=solo&amp;sort=name"', 'role="group" aria-label="&#x5B;w4os.filters&#x5D;"');
     });
 
     test('has its view and edit links as icons (eye, pencil), a "…" menu of its other actions, the ones the engine asks to confirm last and marked', function () use ($simulators, $solo) {
