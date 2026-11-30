@@ -181,7 +181,7 @@ class W4osPlugin extends Plugin
         $output = $this->withBlocks((string) $this->grav->output);
         $this->grav->output = $output;
         // The sign-in page: "remember me" checked, the links to register and to a lost password under the form
-        if ($this->grav['uri']->path() === $this->grav['config']->get('plugins.login.route', '/login')) {
+        if (in_array($this->grav['uri']->path(), [$this->grav['config']->get('plugins.login.route', '/login'), $this->site()->signInRoute()], true) && ! ($this->grav['user']->authenticated ?? false)) {
             $output = Site::rememberChecked($output);
             ! str_contains($output, 'w4os-login-links') && ! ($this->grav['user']->authenticated ?? false)
                 && $output = Site::withLoginLinks($output, $this->grav['twig']->processTemplate('w4os/login-links.html.twig'));
@@ -314,7 +314,7 @@ class W4osPlugin extends Plugin
         $session = $this->grav['session'];
         $asked = $session->w4os_after_login ?? null;
         unset($session->w4os_after_login);
-        $onLoginPage = $this->grav['uri']->path() === '/'.trim((string) $this->grav['config']->get('plugins.login.route', '/login'), '/');
+        $onLoginPage = in_array($this->grav['uri']->path(), ['/'.trim((string) $this->grav['config']->get('plugins.login.route', '/login'), '/'), $this->site()->signInRoute()], true);
         $event->setRedirect(Site::landing($asked, $onLoginPage, $session->redirect_after_login ?? null, $this->site()->profilePage((string) $avatar['name'])));
         $event->stopPropagation();
     }
@@ -785,7 +785,7 @@ class W4osPlugin extends Plugin
         } elseif (in_array($type, ['account', 'dashboard', 'shortcodes', 'settings', ...array_keys(Site::ADMIN_TYPES)], true) && $this->site()->avatar() === null) {
             // The page goes back there once signed in (Site::landing())
             $this->grav['session']->redirect_after_login = $this->grav['session']->w4os_after_login = $path;
-            $this->grav->redirectLangSafe($this->grav['config']->get('plugins.login.route', '/login'));
+            $this->grav->redirectLangSafe($this->site()->signInRoute());
         } elseif ($type === 'register' && ($elsewhere = $this->site()->registrationElsewhere()) !== null) {
             // The grid has its registration page elsewhere: every link to the registration of the site gets there
             $this->grav->redirect($elsewhere, 302);
@@ -794,7 +794,7 @@ class W4osPlugin extends Plugin
             $this->grav->redirectLangSafe($routes['profile'] ?? $routes['account']);
         } elseif (isset(Site::ADMIN_OPERATIONS[$type]) && $this->site()->avatar() === null) {
             $this->grav['session']->redirect_after_login = $this->grav['session']->w4os_after_login = $path;
-            $this->grav->redirectLangSafe($this->grav['config']->get('plugins.login.route', '/login'));
+            $this->grav->redirectLangSafe($this->site()->signInRoute());
         } elseif (isset(Site::ADMIN_OPERATIONS[$type]) && ! $this->site()->canOperation($type)) {
             $this->grav->redirectLangSafe($this->site()->isManager() && isset($routes['dashboard']) ? $routes['dashboard'] : $routes['account']);
         } elseif (in_array($type, ['dashboard', 'shortcodes', ...array_keys(Site::ADMIN_TYPES)], true) && ! $this->site()->isManager()) {
@@ -982,7 +982,7 @@ class W4osPlugin extends Plugin
         $site = $this->site();
         $forms = $site->forms();
         $routes = $site->routes();
-        $login = $this->grav['config']->get('plugins.login.route', '/login');
+        $login = $this->site()->signInRoute();
         try {
             switch ((string) $event['params']) {
                 case 'register':
@@ -1174,7 +1174,7 @@ class W4osPlugin extends Plugin
 
             return;
         }
-        $login = $this->grav['config']->get('plugins.login.route', '/login');
+        $login = $this->site()->signInRoute();
         if ($this->grav['uri']->query('change')) {
             $this->site()->avatar() === null || $this->grav['user']->set('email', (string) ($avatar['email'] ?? ''));
             $this->done('w4os.email_changed', $this->site()->avatar() === null ? $login : $this->site()->routes()['account'], [htmlspecialchars((string) ($avatar['email'] ?? ''))]);
@@ -1302,7 +1302,7 @@ class W4osPlugin extends Plugin
             try {
                 if ($part['kind'] === 'site') {
                     ($described = $site->openApi()->siteFormOf()) === null
-                        || $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::partForm($described, $part), 'values' => Site::siteValues($site->config())];
+                        || $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::partForm($described, $part), 'values' => ['loginPage' => $site->loginPage()] + Site::siteValues($site->config())];
                     continue;
                 }
                 $group = (string) $part['group'];
@@ -1665,7 +1665,7 @@ class W4osPlugin extends Plugin
             return [];
         }
         $routes = $site->routes();
-        $login = Site::loginRoute((string) ($site->config()['login_page'] ?? ''), (string) $this->grav['uri']->rootUrl(true), (string) $this->grav['config']->get('plugins.login.route', '/login'));
+        $login = $site->signInRoute();
 
         return Site::accountLinks($form, ['guest' => ! ($this->grav['user']->authenticated ?? false), 'open' => isset($routes['register'])],
             ['signIn' => $login, 'register' => $routes['register'] ?? null, 'forgot' => $routes['forgot'] ?? null]);
@@ -2051,8 +2051,8 @@ class W4osPlugin extends Plugin
 
     /**
      * The web profile of an avatar (/profile/First.Last): titled with its name, a 404 for a name that is no avatar's. The profile
-     * page alone (/profile, my avatar in the menu) is the one of the avatar signed in; for a visitor, the way to make one
-     * (registration, else the sign-in).
+     * page alone (/profile, my avatar in the menu) is the one of the avatar signed in; for a visitor, the sign-in: here when it is
+     * the login page of the site (as the Login plugin shows it on a protected page), else on that page.
      */
     private function profilePage(string $name): void
     {
@@ -2060,8 +2060,17 @@ class W4osPlugin extends Plugin
         if ($name === '') {
             $own = $this->site()->avatar();
             if ($own === null) {
-                $routes = $this->site()->routes();
-                $this->grav->redirectLangSafe($routes['register'] ?? $this->grav['config']->get('plugins.login.route', '/login'));
+                $path = $this->grav['uri']->path();
+                if ($this->site()->signInRoute() !== $path || ! isset($this->grav['login']) || $this->grav['login']->getPage('login') === null) {
+                    $this->grav->redirectLangSafe($this->site()->signInRoute());
+                }
+                // The Login plugin's own page (the one at its route): the profile page is the page at this one
+                $login = $this->grav['login']->getPage('login');
+                unset($this->grav['page']);
+                $this->grav['page'] = $login;
+                $this->grav['twig']->twig_vars['form'] = new \Grav\Plugin\Form\Form($login);
+
+                return;
             }
             $name = str_replace(' ', '.', (string) $own['name']);
         }

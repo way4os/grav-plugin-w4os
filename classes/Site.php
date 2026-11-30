@@ -1230,6 +1230,34 @@ final class Site
     }
 
     /**
+     * The address of the page of the site a field of the site's settings (`x-admin.site`, a field of type `page`) has when none is
+     * chosen: the page the site serves under the name of its default (`profile`: the profile page); empty for none.
+     *
+     * @param ?array<string,mixed> $form the form of the site (Contract::siteFormOf())
+     * @param array<string,string> $served the addresses of the pages the site serves (servedPages())
+     */
+    public static function defaultPage(?array $form, string $name, array $served): string
+    {
+        $field = array_values(array_filter((array) ($form['fields'] ?? []), fn (array $field) => ($field['name'] ?? '') === $name && ($field['type'] ?? '') === 'page'))[0] ?? [];
+
+        return (string) ($served[(string) ($field['default'] ?? '')] ?? '');
+    }
+
+    /** The address of the page where a visitor signs in: the one chosen (setting `login_page`), else the engine's default (defaultPage()). */
+    public function loginPage(): string
+    {
+        $chosen = trim((string) ($this->config()['login_page'] ?? ''));
+
+        return $chosen !== '' ? $chosen : self::defaultPage($this->openApi()->siteFormOf(), 'loginPage', self::servedPages($this->routes(), (string) $this->grav['uri']->rootUrl(true)));
+    }
+
+    /** The route of the page where a visitor signs in on this site (loginPage(), loginRoute()). */
+    public function signInRoute(): string
+    {
+        return self::loginRoute($this->loginPage(), (string) $this->grav['uri']->rootUrl(true), (string) $this->grav['config']->get('plugins.login.route', '/login'));
+    }
+
+    /**
      * The links of the page of a form of an account to the other forms, as the form says them (AccountForm::links()), each at the
      * address the site has for that form; one the site has no page for is left out.
      *

@@ -278,6 +278,21 @@ describe('the pages of an account', function () {
             ->and(W4OS\Grav\Site::siteValues(['login_page' => 'https://example.org/profile'])['loginPage'])->toBe('https://example.org/profile');
     });
 
+    test('have the sign-in on the page the engine says when the site chose none: the profile page, as in w4os-wp', function () {
+        $form = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->siteFormOf();
+        $served = W4OS\Grav\Site::servedPages(['profile' => '/profile', 'search' => '/search'], 'https://example.org');
+
+        expect(W4OS\Grav\Site::defaultPage($form, 'loginPage', $served))->toBe('https://example.org/profile')
+            ->and(W4OS\Grav\Site::loginRoute(W4OS\Grav\Site::defaultPage($form, 'loginPage', $served), 'https://example.org', '/login'))->toBe('/profile')
+            // A site without a profile page: the page of the Login plugin
+            ->and(W4OS\Grav\Site::defaultPage($form, 'loginPage', []))->toBe('')
+            ->and(W4OS\Grav\Site::defaultPage($form, 'helpersUrl', $served))->toBe('')
+            ->and(W4OS\Grav\Site::defaultPage(null, 'loginPage', $served))->toBe('')
+            // The visitor gets the sign-in on the profile page itself, as the Login plugin shows it on a protected page
+            ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("\$login = \$this->grav['login']->getPage('login');")
+            ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->not->toContain("redirectLangSafe(\$this->grav['config']->get('plugins.login.route'");
+    });
+
     test('have their settings with the avatars: the login page a page of the site to choose, the registration page a page or a custom URL', function () {
         $contract = new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document());
         $pages = ['https://example.org/profile' => 'Avatar profile (/profile)'];
