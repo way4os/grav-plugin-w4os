@@ -2,6 +2,7 @@
 
 use W4OS\Engine\Api\Contract;
 use W4OS\Grav\Items;
+use W4OS\Grav\Site;
 use W4OS\Views\Contract as OpenApi;
 
 describe('the page of an item of the engine', function () {
@@ -71,3 +72,25 @@ describe('the fields of a profile the grid does not allow', function () {
     });
 });
 
+
+describe('a section of the settings of the grid', function () {
+    // The Login Service section of the page of the grid, as the contract gives it
+    $form = OpenApi::partForm((array) (new OpenApi(Contract::document()))->settingsOf('grid'), ['kind' => 'settings', 'group' => 'grid', 'sections' => ['login']]);
+
+    test('says once under its title what its fields are (the description of its group), none on each field', function () use ($form) {
+        $fields = Items::fields(W4OS\Views\FormView::of($form, [], null, true, 250), true, fn (string $key) => "[$key]");
+
+        expect(array_slice(array_keys($fields), 0, 3))->toBe(['id', 'login_help', 'srvHomeUri'])
+            ->and($fields)->toHaveKeys(['srvImServerUri', 'srvGroupsServerUri'])
+            ->and(json_encode(array_column(array_slice($fields, 2), 'description')))->toBe('[]')
+            ->and($fields['login_help'])->toMatchArray(['type' => 'display', 'label' => false, 'content' => '[w4os.login_service_help]']);
+    });
+
+    test('shows in a field left empty what it is then, as the engine gives it (meta.placeholders: the login URI)', function () use ($form) {
+        $placed = Site::withPlaceholders($form, ['srvHomeUri' => 'http://grid.example.org:8002']);
+        $fields = Items::fields(W4OS\Views\FormView::of($placed, [], null, true, 250), true, fn (string $key) => "[$key]");
+
+        expect($fields['srvHomeUri']['placeholder'] ?? null)->toBe('http://grid.example.org:8002')
+            ->and($fields['srvImServerUri'])->not->toHaveKey('placeholder');
+    });
+});

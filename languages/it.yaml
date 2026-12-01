@@ -101,6 +101,8 @@ w4os:
   group_grid_info: 'Informazioni sulla griglia'
   group_robust: Robust
   group_services: Servizi
+  group_grid_services: 'Grid services'
+  group_login_service: 'Login Service'
   group_avatars: Avatar
   setting_robust_uri: 'URI di Robust'
   setting_robust_uri_help: "L'indirizzo privato di Robust, che i simulatori chiamano per i servizi della griglia."
@@ -112,6 +114,7 @@ w4os:
   setting_profile_service_uri: 'URI del servizio profili'
   uri_default_robust: "Predefinito: l'indirizzo di Robust."
   uri_default_login: "Predefinito: l'URI di accesso."
+  login_service_help: 'The addresses the login gives the viewers, one for each service. Leave a field empty to use the login URI.'
   setting_profile_page: 'Pagina del profilo'
   setting_exclude_from_stats: 'Escludi dalle statistiche'
   setting_exclude_from_stats_help: 'Gli account senza indirizzo email sono di solito account di test o di servizio, creati dalla console. Deseleziona solo se hai avatar reali senza indirizzo email.'
@@ -485,9 +488,13 @@ w4os:
   ask_restart_robust: 'Restart Robust? Signing in and the grid services are unavailable while it restarts; avatars in the regions stay in-world.'
   ask_restart_grid: 'Restart the whole grid? Signing in and the grid services are unavailable while Robust restarts; avatars are disconnected when their simulator stops.'
   ask_restart_simulators: "Restart the grid's simulators? Avatars in their regions are disconnected when they stop."
-  restart_choice_wait: 'When the avatars have left (they are warned, two minutes at most)'
-  restart_choice_now: 'At once, without warning the avatars'
-  action_restart_now: 'Restart now'
+  restart_choice_wait: 'Warn avatars before'
+  restart_choice_now: Immediately
+  restart_choices_help: 'Warn avatars to give them time to leave the regions. Simulators will be restarted as soon as they are empty or after 2 minutes.'
+  action_restart_robust: 'Restart Robust'
+  action_restart_grid: 'Restart grid and simulators'
+  action_restart_simulators: 'Restart simulators'
+  action_restart_named: 'Restart %s'
   action_reset: 'Invia un link per reimpostare la password'
   action_view: 'Visualizza profilo'
   action_view_item: Vedi
@@ -858,6 +865,8 @@ w4os:
   service_bakes: 'Servizio texture baked'
   service_bakes_help: 'Le texture baked degli avatar, condivise tra i simulatori.'
   service_groups: 'Servizio gruppi'
+  service_home: 'Home URI'
+  service_im: 'Instant messages service'
   service_groups_help: 'I gruppi degli avatar, i loro membri, ruoli e avvisi.'
   service_profile: 'Servizio profili'
   service_profile_help: 'I profili degli avatar, i loro luoghi preferiti e i loro annunci.'
@@ -919,9 +928,6 @@ w4os:
   health_readable: leggibile
   health_not_readable: 'non leggibile'
   health_pool_reached: 'raggiunto dal server web'
-  health_guide_copy: 'copia del %s'
-  health_guide_failed: 'il suo server non ha risposto il %s'
-  health_guide_none: 'ancora nessuna copia'
   health_pool_unreached: 'non raggiunto dal server web'
   health_helpers: helpers
   health_site: sito
@@ -931,6 +937,10 @@ w4os:
   health_can_be_made: 'può essere creato'
   health_not_writable: 'non scrivibile'
   health_jp2_reads: 'legge JPEG 2000'
+  health_guide_cached: 'cached copy of %s'
+  health_guide_cached_none: 'no cached copy yet: the site keeps a copy of this list, made the first time the guide is shown; open the guide to make it now'
+  health_guide_cached_meanwhile: 'its cached copy of %s is shown meanwhile; check the address and that its server answers'
+  health_guide_cached_missing: 'no cached copy: the guide shows the places of the search instead; check the address and that its server answers'
   health_jp2_reads_detail: 'richiesto dal servizio di risorse web: le immagini del mondo (JPEG 2000)'
   health_jp2_external: 'servizio di risorse web esterno'
   health_jp2_external_detail: 'le immagini del mondo sono convertite dal servizio di risorse web della griglia (%s)'

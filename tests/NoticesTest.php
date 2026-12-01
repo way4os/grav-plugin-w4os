@@ -41,7 +41,7 @@ test('every error a template of the plugin shows is drawn as a notice, with its 
 });
 
 describe('a notice of a restart', function () {
-    $action = ['label' => 'action_restart_now', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance', 'name' => 'demo',
+    $action = ['label' => 'action_restart_robust', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance', 'name' => 'demo',
         'attributes' => ['simulators' => false], 'ask' => 'ask_restart_robust', 'access' => ['level' => 200, 'self' => false]];
     $notice = ['level' => 'warning', 'kind' => 'restart', 'code' => 'restart-robust', 'params' => [], 'detail' => "robust service needs to be restarted\nopensim restart demo --robust", 'action' => $action];
     $translate = fn (string $key) => "[$key]";
@@ -50,17 +50,19 @@ describe('a notice of a restart', function () {
         $html = Site::noticeButton($notice, 250, 'n0nce', $translate);
 
         expect($html)->toContain('<form method="post" class="w4os-notice-action', 'name="w4os_notice" value="restart-robust"', 'name="nonce" value="n0nce"',
-            'data-w4os-ask="[w4os.ask_restart_robust]"', '>[w4os.action_restart_now]</button>')
+            'data-w4os-ask="[w4os.ask_restart_robust]"', '>[w4os.action_restart_robust]</button>')
             // Not for who may not, nor for a notice with nothing to do
             ->and(Site::noticeButton($notice, 100, 'n0nce', $translate))->toBe('')
             ->and(Site::noticeButton(array_diff_key($notice, ['action' => 1]), 250, 'n0nce', $translate))->toBe('');
     });
 
-    test('of simulators offers its ways with its button, when the avatars have left chosen first; the one posted done', function () use ($notice, $translate) {
+    test('of simulators offers its ways with its button, the avatars warned first chosen; one line above them says what they do; the one posted done', function () use ($notice, $translate) {
         $choices = [['name' => 'wait', 'label' => 'restart_choice_wait', 'attributes' => ['now' => false], 'default' => true], ['name' => 'now', 'label' => 'restart_choice_now', 'attributes' => ['now' => true]]];
-        $html = Site::noticeButton(['code' => 'restart-simulator', 'action' => ['choices' => $choices, 'ask' => 'ask_restart_instance'] + $notice['action']] + $notice, 250, 'n0nce', $translate);
+        $html = Site::noticeButton(['code' => 'restart-simulator', 'action' => ['choices' => $choices, 'choicesHelp' => 'restart_choices_help', 'ask' => 'ask_restart_instance', 'label' => 'action_restart_named', 'labelParams' => ['alpha']] + $notice['action']] + $notice, 250, 'n0nce', fn (string $key) => $key === 'w4os.action_restart_named' ? 'Restart %s' : "[$key]");
 
-        expect($html)->toContain('<input class="form-check-input" type="radio" name="w4os_choice" value="wait" checked>', '[w4os.restart_choice_wait]', 'name="w4os_choice" value="now">', '[w4os.restart_choice_now]')
+        expect($html)->toContain('<p class="w4os-choices-help mb-1">[w4os.restart_choices_help]</p>', '>Restart alpha</button>')
+            ->and(strpos($html, 'w4os-choices-help'))->toBeLessThan(strpos($html, 'w4os_choice'))
+            ->and($html)->toContain('<input class="form-check-input" type="radio" name="w4os_choice" value="wait" checked>', '[w4os.restart_choice_wait]', 'name="w4os_choice" value="now">', '[w4os.restart_choice_now]')
             ->and(strpos($html, 'w4os_choice'))->toBeLessThan(strpos($html, '<button'))
             ->and(Site::noticeButton($notice, 250, 'n0nce', $translate))->not->toContain('w4os_choice')
             ->and((string) file_get_contents(dirname(__DIR__).'/w4os.php'))->toContain("Notice::request(\$action, isset(\$post['w4os_choice'])", 'ActionView::chosen($action, $way)')

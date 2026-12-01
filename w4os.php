@@ -1337,7 +1337,7 @@ class W4osPlugin extends Plugin
                     continue;
                 }
                 ['values' => $values, 'meta' => $metas[$group]] = $site->engine()->settingsPage($group);
-                $read[] = ['part' => $part, 'form' => \W4OS\Views\Contract::partForm($described, $part), 'values' => $values];
+                $read[] = ['part' => $part, 'form' => Site::withPlaceholders(\W4OS\Views\Contract::partForm($described, $part), (array) ($metas[$group]['placeholders'] ?? [])), 'values' => $values];
             } catch (\Throwable $e) {
                 // A part that cannot be read never hides the others (the connection of the site, when the engine does not answer)
                 $failed[] = $this->failureText($e, 'settings: '.($part['group'] ?? $type));

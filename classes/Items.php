@@ -113,6 +113,10 @@ final class Items
         }
         $fields = ['id' => ['type' => 'hidden']];
         $shown = array_values(array_filter((array) ($view->form['groups'] ?? []), fn ($group) => isset($groups[$group['name']])));
+        // What the fields of a group are, said once under its title (its description), never on each of them
+        foreach ($shown as $group) {
+            isset($group['description']) && $translate !== null && $groups[$group['name']] = [$group['name'].'_help' => ['type' => 'display', 'label' => false, 'content' => $translate('w4os.'.$group['description'])]] + $groups[$group['name']];
+        }
         // A tab of the admin: each group under a plain title (its anchor the one of its place, Site::placeTab()), none for the one
         // named as the tab
         if (count($shown) > 1 && $headings !== null) {
@@ -519,7 +523,8 @@ final class Items
     }
 
     /**
-     * What an empty field shows: the value it takes when left empty as it is (`default`: the guide of 2do.directory, 3306), a value
+     * What an empty field shows: what the engine says it is for this grid (`placeholderValue`, Site::withPlaceholders()), the value it
+     * takes when left empty as it is (`default`: the guide of 2do.directory, 3306), a value
      * given as an example said as one (`example`: e.g.: YC$, the engine's example_value), else a text of the catalog
      * (`placeholder`, its key); null for none.
      *
@@ -528,6 +533,10 @@ final class Items
      */
     private static function placeholder(array $field, ?\Closure $translate = null): ?string
     {
+        // What the engine says the field is when left empty, for this grid (meta.placeholders: the login URI)
+        if (isset($field['placeholderValue']) && is_scalar($field['placeholderValue'])) {
+            return (string) $field['placeholderValue'];
+        }
         if (isset($field['default']) && is_scalar($field['default'])) {
             return (string) $field['default'];
         }

@@ -1485,7 +1485,7 @@ final class Site
         'region' => '/regions/region', 'simulators' => '/simulators', 'simulator' => '/simulators/simulator', 'models' => '/models', 'health' => '/health',
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_splash' => '/splash', 'settings_offline' => '/offline',
-        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_site' => '/site', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
+        'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_login_service' => '/grid/login-service', 'settings_site' => '/site', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -2442,7 +2442,7 @@ final class Site
      */
     public const ADMIN_ICONS = [
         'dashboard' => 'ti ti-layout-dashboard',
-        'settings_grid' => 'ti ti-world-cog', 'settings_connection' => 'ti ti-plug-connected',
+        'settings_grid' => 'ti ti-world-cog', 'settings_connection' => 'ti ti-plug-connected', 'settings_login_service' => 'ti ti-login',
         'simulators' => 'ti ti-server',
         'regions' => 'ti ti-map', 'settings_map' => 'ti ti-map-2',
         'manage' => 'ti ti-users', 'models' => 'ti ti-shirt', 'flux' => 'ti ti-message-circle', 'settings_avatars' => 'ti ti-user-cog',
@@ -2537,7 +2537,7 @@ final class Site
      */
     public const ADMIN_PLACES = [
         'dashboard' => 'dashboard',
-        'grid' => 'settings_grid', 'grid/connection' => 'settings_connection',
+        'grid' => 'settings_grid', 'grid/connection' => 'settings_connection', 'grid/login-service' => 'settings_login_service',
         'simulators' => 'simulators',
         'regions' => 'regions', 'regions/map' => 'settings_map',
         'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',
@@ -3804,6 +3804,23 @@ final class Site
     }
 
     /**
+     * A form of settings with what each of its fields is when left empty, as the engine says it for the grid (`meta.placeholders` of
+     * the settings page: the login URI for the addresses of its login), shown in the field (Items::placeholder()).
+     *
+     * @param array<string,mixed> $form
+     * @param array<string,string> $placeholders by field
+     * @return array<string,mixed>
+     */
+    public static function withPlaceholders(array $form, array $placeholders): array
+    {
+        foreach ((array) ($form['fields'] ?? []) as $i => $field) {
+            isset($placeholders[$field['name'] ?? '']) && $form['fields'][$i]['placeholderValue'] = (string) $placeholders[$field['name']];
+        }
+
+        return $form;
+    }
+
+    /**
      * The button that does what a notice asks (its `action`: Restart now), posted to the page, the question of the engine asked
      * first; empty for a notice with nothing to do, or for someone whose level may not (the access of the action).
      *
@@ -3819,17 +3836,22 @@ final class Site
         $e = fn (string $text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $ask = isset($action['ask']) ? $translate('w4os.'.$action['ask']) : '';
 
-        // The ways it offers, its default chosen (when the avatars have left), to choose with the button
+        // The ways it offers, its default chosen (the avatars warned before), to choose with the button, under the line that says
+        // what they do
         $ways = '';
         foreach (array_values(array_filter((array) ($action['choices'] ?? []), 'is_array')) as $way) {
             $ways .= '<label class="form-check"><input class="form-check-input" type="radio" name="w4os_choice" value="'.$e((string) ($way['name'] ?? '')).'"'.(empty($way['default']) ? '' : ' checked').'>'
                 .'<span class="form-check-label">'.$e($translate('w4os.'.($way['label'] ?? ''))).'</span></label>';
         }
 
+        $help = $ways === '' || ! isset($action['choicesHelp']) ? '' : '<p class="w4os-choices-help mb-1">'.$e($translate('w4os.'.$action['choicesHelp'])).'</p>';
+        // The button names what restarts (the name of a simulator: its labelParams)
+        $label = vsprintf($translate('w4os.'.($action['label'] ?? 'action_restart')), array_map('strval', (array) ($action['labelParams'] ?? [])));
+
         return '<form method="post" class="w4os-notice-action mt-2"><input type="hidden" name="w4os_notice" value="'.$e((string) $notice['code']).'">'
-            .'<input type="hidden" name="nonce" value="'.$e($nonce).'">'.($ways === '' ? '' : '<div class="w4os-choices mb-2">'.$ways.'</div>')
+            .'<input type="hidden" name="nonce" value="'.$e($nonce).'">'.$help.($ways === '' ? '' : '<div class="w4os-choices mb-2">'.$ways.'</div>')
             .'<button type="submit" class="btn btn-sm btn-warning"'.($ask === '' ? '' : ' data-w4os-ask="'.$e($ask).'" onclick="return confirm(this.dataset.w4osAsk)"').'>'
-            .$e($translate('w4os.'.($action['label'] ?? 'action_restart'))).'</button></form>';
+            .$e($label).'</button></form>';
     }
 
     /**
