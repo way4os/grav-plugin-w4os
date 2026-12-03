@@ -544,8 +544,8 @@ class W4osPlugin extends Plugin
         }));
         $twig->addFunction(new \Twig\TwigFunction('w4os_logout_route', fn () => Site::logoutRoute($this->site()->routes())));
         $twig->addFunction(new \Twig\TwigFunction('w4os_is_manager', fn () => $this->site()->isManager()));
-        // The classes of the icon of the theme for an icon of the engine (setting icons)
-        $twig->addFunction(new \Twig\TwigFunction('w4os_icon', fn (string $icon) => (string) ($this->config->get('plugins.w4os.icons.'.$icon) ?? '')));
+        // The classes of an icon of the engine: Tabler Icons, or the setting icons
+        $twig->addFunction(new \Twig\TwigFunction('w4os_icon', fn (string $icon) => \W4OS\Grav\Assets::icon((array) $this->config->get('plugins.w4os.icons', []), $icon)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_can', fn (string $type, string $what = 'change') => $this->site()->can($type, $what)));
         $twig->addFunction(new \Twig\TwigFunction('w4os_is_viewer', fn () => $this->site()->isViewer()));
         // The layer of the styles of the client: web (a browser) or viewer (Site::layer())

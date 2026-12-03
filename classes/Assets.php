@@ -24,6 +24,17 @@ final class Assets
         'npm-asset/leaflet' => ['LICENSE', 'dist/leaflet.js', 'dist/leaflet.css', 'dist/images/*.png'],
     ];
 
+    /**
+     * The classes of an icon the engine names, by its name in Tabler Icons (`ti ti-<name>`), unless the setting icons draws it
+     * otherwise (another set, or the names of an engine of 3.0.0-beta.16 and before, by what they mean).
+     *
+     * @param array<string,string> $icons the setting icons
+     */
+    public static function icon(array $icons, string $icon): string
+    {
+        return (string) ($icons[$icon] ?? ('' === $icon ? '' : "ti ti-$icon"));
+    }
+
     /** The translations of Carbon (the dates it tells relatively), one file by locale (`fr.php`, `pt_BR.php`). */
     public const LOCALES = 'nesbot/carbon/src/Carbon/Lang';
 

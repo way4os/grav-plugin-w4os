@@ -85,11 +85,14 @@ describe('pages', function () {
         }
     });
 
-    test('every icon of the engine has its icon of Tabler Icons, in the settings a site can change (one the engine names next may come first)', function () {
+    test('every icon the engine names is one of Tabler Icons, which the plugin serves, and so is each of the settings', function () {
         $icons = (array) (Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__).'/w4os.yaml')['icons'] ?? []);
         $engine = (new ReflectionClassConstant(W4OS\Engine\Data\Listing::class, 'ICONS'))->getValue();
+        $font = (string) file_get_contents(dirname(__DIR__).'/vendor/npm-asset/tabler-icons-webfont/dist/tabler-icons.min.css');
 
-        expect(array_keys($icons))->toContain(...$engine);
+        foreach ($engine as $icon) {
+            expect($font)->toContain(".ti-$icon:before");
+        }
         foreach ($icons as $classes) {
             expect($classes)->toMatch('/^ti ti-[a-z0-9-]+$/');
             // An icon the font has

@@ -64,8 +64,8 @@ login_page: ''
 # The admin pages open from this user level of the grid, one of the engine's (0, 1, 100, 150, 200, 250); each page, action and
 # field then asks its own level, the engine's (README: Who manages the grid on the site)
 admin_level: 100
-# The icons of the indicators of the lists (the engine's names), as classes of Tabler Icons, which the admin pages serve (their
-# layout, Tabler); another set of icons by its classes
+# The icons of the indicators of the lists: the engine names them in Tabler Icons, which the admin pages serve (ti ti-<name>);
+# here, the classes of one drawn otherwise (another set), and the names of an engine of 3.0.0-beta.16 and before
 icons:
   power: 'ti ti-power'
   run: 'ti ti-player-play'

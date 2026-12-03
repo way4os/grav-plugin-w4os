@@ -49,7 +49,7 @@ describe('the page of an item in the admin', function () {
         $html = item_twig($page)->render('w4os/item-header.html.twig', []);
 
         // Back to its list, in the words of the page of the item (x-list pages.edit.back)
-        expect($html)->toContain('class="page-header d-print-none w4os-item-header"', '<div class="page-pretitle"><a href="&#x2F;regions">', '[w4os.regions_menu]',
+        expect($html)->toContain('class="page-header d-print-none w4os-item-header"', '<div class="page-pretitle"><a href="&#x2F;regions">', '[w4os.back_to_regions]',
             '<h2 class="page-title">Test East</h2>', 'w4os-item-picture rounded" style="width: 64px; height: 64px"><img src="/pictures/m1.jpg"', 'class="badge bg-green-lt"')
             ->and($html)->toContain('<span class="badge bg-green-lt"><i class="ti&#x20;ti-power me-1" aria-hidden="true"></i>[w4os.state_enabled]</span>')
             ->and($html)->toContain('name="action" value="disable"');

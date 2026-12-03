@@ -150,12 +150,12 @@ describe('templates', function () {
         $row = ['id' => 'h:9040', 'slug' => 'demo.solo', 'name' => 'Test Solo', 'enabled' => true, 'running' => true, 'state' => 'running', 'connections' => ['console' => 'ok', 'screen' => 'failed', 'config' => 'configured', 'regions' => 'none', 'mysql' => 'none', 'sqlite' => 'none']];
         ['indicators' => $cell, 'menu' => $menu] = row_html($list, $row, [], 'fa');
 
-        expect($cell)->toContain('class="w4os-indicator w4os-tone-ok"', 'fa-power', 'fa-play', 'fa-console', 'w4os-tone-failed', 'fa-screen', 'w4os-tone-off', 'fa-file')
+        expect($cell)->toContain('class="w4os-indicator w4os-tone-ok"', 'fa-power', 'fa-player-play', 'fa-terminal-2', 'w4os-tone-failed', 'fa-device-desktop', 'w4os-tone-off', 'fa-file-text')
             ->and($cell)->toContain('title="&#x5B;w4os.state_enabled&#x5D;"', '<span class="sr-only visually-hidden">[w4os.state_enabled] (')
             ->and($cell)->not->toContain('column_enabled')
             // The action the row meets is the button of its icon, with its confirmation
             ->and($cell)->toContain('value="disable"', 'value="stop" data-w4os-ask="&#x5B;w4os.ask_stop_instance&#x5D;"')
-            ->and($cell)->not->toContain('fa-files', 'fa-database', 'fa-pause', 'value="start"', 'value="enable"')
+            ->and($cell)->not->toContain('fa-files', 'fa-database', 'fa-player-pause', 'value="start"', 'value="enable"')
             // The row's menu keeps the other actions only
             ->and($menu)->toContain('value="restart&#x3A;wait"', 'value="restart&#x3A;now"')
             ->and($menu)->not->toContain('value="stop"', 'value="disable"');
@@ -178,11 +178,11 @@ describe('templates', function () {
         $estates = row_html($avatars, ['uuid' => 'a2', 'accountState' => 'active', 'ban' => 'estates'])['indicators'];
         $online = row_html($avatars, ['uuid' => 'a3', 'accountState' => 'online', 'ban' => null])['indicators'];
 
-        expect($hard)->toMatch('~w4os-tone-failed[^>]*><i class="ti-account-banned"~')->toMatch('~w4os-tone-failed[^>]*><i class="ti-ban"~')
-            ->and($estates)->toMatch('~w4os-tone-ok[^>]*><i class="ti-account"~')->toMatch('~w4os-tone-warning[^>]*><i class="ti-ban"~')->not->toContain('ti-account-banned')
-            ->and($online)->toMatch('~w4os-tone-ok[^>]*><i class="ti-account-online"~')->not->toContain('ti-ban')
-            ->and(row_html($regions, ['uuid' => 'r1', 'enabled' => true, 'online' => false])['indicators'])->toMatch('~w4os-tone-off[^>]*><i class="ti-offline"~')
-            ->and(row_html($regions, ['uuid' => 'r1', 'enabled' => true, 'online' => true])['indicators'])->toMatch('~w4os-tone-ok[^>]*><i class="ti-online"~');
+        expect($hard)->toMatch('~w4os-tone-failed[^>]*><i class="ti-user-cancel"~')->toMatch('~w4os-tone-failed[^>]*><i class="ti-world-cancel"~')
+            ->and($estates)->toMatch('~w4os-tone-ok[^>]*><i class="ti-user"~')->toMatch('~w4os-tone-warning[^>]*><i class="ti-world-cancel"~')->not->toContain('ti-user-cancel')
+            ->and($online)->toMatch('~w4os-tone-ok[^>]*><i class="ti-user-check"~')->not->toContain('ti-world-cancel')
+            ->and(row_html($regions, ['uuid' => 'r1', 'enabled' => true, 'online' => false])['indicators'])->toMatch('~w4os-tone-off[^>]*><i class="ti-world-x"~')
+            ->and(row_html($regions, ['uuid' => 'r1', 'enabled' => true, 'online' => true])['indicators'])->toMatch('~w4os-tone-ok[^>]*><i class="ti-world-check"~');
     });
 });
 

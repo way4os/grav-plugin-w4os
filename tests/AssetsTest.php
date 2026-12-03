@@ -61,4 +61,14 @@ describe('assets', function () {
 
         expect(array_map(fn ($file) => basename($file, '.php'), glob("$vendor/".Assets::LOCALES.'/*.php')))->toEqualCanonicalizing(['en', 'fr', 'pt', 'pt_BR', 'cy']);
     });
+
+    test('an icon the engine names is drawn from Tabler Icons by its name, unless the setting icons draws it otherwise', function () {
+        $icons = ['ban' => 'ti ti-world-cancel', 'user' => 'fa fa-user'];
+
+        expect(Assets::icon($icons, 'world-cancel'))->toBe('ti ti-world-cancel')
+            // An engine of 3.0.0-beta.16 names it by what it means
+            ->and(Assets::icon($icons, 'ban'))->toBe('ti ti-world-cancel')
+            ->and(Assets::icon($icons, 'user'))->toBe('fa fa-user')
+            ->and(Assets::icon($icons, ''))->toBe('');
+    });
 });
