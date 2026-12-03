@@ -56,14 +56,11 @@
                         {% if service.tasks|filter(job => (job.lastRun ?? false))|length > 0 %}<div class="card-footer small text-secondary">{{ 'w4os.admin_times_zone'|t(w4os_zone())|raw }}</div>{% endif %}
                     </div>
                 {% endif %}
+                {# The help, not framed: only what is put forward is #}
                 {% if service.help %}
-                    <div class="card">
-                        <div class="card-body">
-                            <ul class="text-secondary mb-0">
-                                {% for key in service.help %}<li>{{ ('w4os.' ~ key)|t }}</li>{% endfor %}
-                            </ul>
-                        </div>
-                    </div>
+                    <ul class="text-secondary mb-0">
+                        {% for key in service.help %}<li>{{ ('w4os.' ~ key)|t }}</li>{% endfor %}
+                    </ul>
                 {% endif %}
                 {# What the site cannot change here, said once, then the model of the config: one block for each file, its name before it #}
                 {% if service.byHand.files ?? [] %}
