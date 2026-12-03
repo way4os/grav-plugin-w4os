@@ -2568,7 +2568,7 @@ final class Site
         foreach ($pages as $page) {
             $place = ltrim($path.'/'.$page['name'], '/');
             $type = ($page['parts'] ?? []) !== [] ? self::ADMIN_PLACES[$place] ?? null : null;
-            $type === null || $items[] = ['type' => $type, 'label' => (string) $page['label']] + (isset($page['own']) ? ['own' => (string) $page['own']] : []) + ($parent === null ? [] : ['parent' => $parent]);
+            $type === null || $items[] = ['type' => $type, 'label' => (string) $page['label']] + (isset($page['own']) ? ['own' => (string) $page['own']] : []) + ($parent === null ? [] : ['parent' => $parent]) + (isset($page['icon']) ? ['icon' => (string) $page['icon']] : []);
             if (($page['children'] ?? []) === []) {
                 continue;
             }
@@ -2884,7 +2884,7 @@ final class Site
         [$current] = $this->pageAt($this->grav['uri']->path());
         $section = self::ADMIN_SECTIONS[$current] ?? $current;
         $items = array_map(fn (array $entry) => ['label' => $this->translate($entry['label'])] + (isset($entry['own']) ? ['own' => $this->translate('w4os.'.$entry['own'])] : []) + ['url' => $this->path($entry['type'], true),
-            'icon' => self::ADMIN_ICONS[$entry['type']] ?? '', 'active' => $entry['type'] === $section] + $entry, $this->adminEntries());
+            'icon' => isset($entry['icon']) ? Assets::icon([], (string) $entry['icon']) : (self::ADMIN_ICONS[$entry['type']] ?? ''), 'active' => $entry['type'] === $section] + $entry, $this->adminEntries());
         // The pages of the site, in Grav's admin (named so), for whom has its rights (the admins of the grid, gravAdmin()): its last
         $route = self::gravAdminRoute((array) $this->grav['config']->get('plugins', []));
         $user = $this->grav['user'] ?? null;

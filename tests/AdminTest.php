@@ -116,14 +116,14 @@ describe('the admin the engine says', function () {
                 'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_splash' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
                 'settings_links' => 'settings_site', 'shortcodes' => 'settings_site'])
             // An entry is named as its page; how the first one under a parent is named is the menu's own (menuTree())
-            ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title'])
+            ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title', 'icon' => 'users'])
             // The settings of the avatars are Settings, under Avatars; how the teleport links are written, under the site
-            ->and(array_column($items, null, 'type')['settings_avatars'])->toBe(['type' => 'settings_avatars', 'label' => 'admin_settings', 'parent' => 'manage'])
-            ->and(array_column($items, null, 'type')['settings_links'])->toBe(['type' => 'settings_links', 'label' => 'group_links', 'parent' => 'settings_site'])
-            ->and(array_column($items, null, 'type')['settings_grid'])->toBe(['type' => 'settings_grid', 'label' => 'settings_menu_grid', 'own' => 'group_grid_info'])
+            ->and(array_column($items, null, 'type')['settings_avatars'])->toBe(['type' => 'settings_avatars', 'label' => 'admin_settings', 'parent' => 'manage', 'icon' => 'user-cog'])
+            ->and(array_column($items, null, 'type')['settings_links'])->toBe(['type' => 'settings_links', 'label' => 'group_links', 'parent' => 'settings_site', 'icon' => 'link'])
+            ->and(array_column($items, null, 'type')['settings_grid'])->toBe(['type' => 'settings_grid', 'label' => 'settings_menu_grid', 'own' => 'group_grid_info', 'icon' => 'world-cog'])
             // The page of the site among its children: Settings
-            ->and(array_column($items, null, 'type')['settings_site'])->toBe(['type' => 'settings_site', 'label' => 'admin_site', 'own' => 'admin_settings'])
-            ->and(array_column($items, null, 'type')['settings_helpers'])->toBe(['type' => 'settings_helpers', 'label' => 'site_helpers', 'parent' => 'services'])
+            ->and(array_column($items, null, 'type')['settings_site'])->toBe(['type' => 'settings_site', 'label' => 'admin_site', 'own' => 'admin_settings', 'icon' => 'world-www'])
+            ->and(array_column($items, null, 'type')['settings_helpers'])->toBe(['type' => 'settings_helpers', 'label' => 'site_helpers', 'parent' => 'services', 'icon' => 'apps'])
             // A page that shows nothing itself is a section of the menu, under the label the engine has for it
             ->and($sections)->toBe(['services' => ['label' => 'group_services']])
             ->and(array_keys($sections))->toBe(array_keys(Site::ADMIN_GROUPS));
