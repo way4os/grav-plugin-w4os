@@ -1347,6 +1347,8 @@ class W4osPlugin extends Plugin
             return $made[$type] = ['group' => $single ?? 'parts', 'error' => $failed[0] ?? null] + $none;
         }
         $merged = Site::mergedForm($read);
+        // A page of this site is one whatever site the grid knows
+        $merged['values'] = \W4OS\Views\FormView::onSite($merged['form'], $merged['values'], (string) $this->grav['uri']->rootUrl(true));
         $view = \W4OS\Views\FormView::of($merged['form'], $merged['values'], null, $site->isManager(), $site->level());
         $tasks = [];
         if ($single !== null && isset(Site::SERVICE_TASKS[$single])) {
@@ -1400,6 +1402,7 @@ class W4osPlugin extends Plugin
         $none = ['help' => $described['description'], 'preview' => $described['preview'], 'submit' => $described['submit'], 'saved' => $described['saved'] ?? 'settings_saved'] + $none;
         try {
             ['values' => $values, 'meta' => $meta] = $this->site()->engine()->settingsPage($group);
+            $values = \W4OS\Views\FormView::onSite($described, $values, (string) $this->grav['uri']->rootUrl(true));
             $view = \W4OS\Views\FormView::of($described, $values, null, $this->site()->isManager(), $this->site()->level());
 
             return $read[$group] = ['view' => $view, 'changeable' => $view->changeable, 'values' => $values, 'meta' => $meta] + $none;
