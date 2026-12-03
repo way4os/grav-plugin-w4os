@@ -152,6 +152,11 @@ w4os:
   setting_map_refresh: Rafraîchissement
   setting_map_refresh_help: "Secondes entre deux tuiles d'une région qui tourne, 0 à son démarrage seulement."
   setting_map_tiles_directory: 'Dossier des tuiles'
+  settings_web_map: 'Web Map Settings'
+  web_map_intro: 'The map of the grid on the site.'
+  setting_map_center: Center
+  setting_map_center_help: 'The region the map opens on.'
+  map_center_default: 'The default region of the grid'
   settings_saved: 'Réglages enregistrés.'
   provide_economy: "Fournir le helper d'économie"
   provide_search: 'Provide search engine'

@@ -1337,7 +1337,8 @@ class W4osPlugin extends Plugin
                     continue;
                 }
                 ['values' => $values, 'meta' => $metas[$group]] = $site->engine()->settingsPage($group);
-                $read[] = ['part' => $part, 'form' => Site::withPlaceholders(\W4OS\Views\Contract::partForm($described, $part), (array) ($metas[$group]['placeholders'] ?? [])), 'values' => $values];
+                $form = Site::withPlaceholders(\W4OS\Views\Contract::partForm($described, $part), (array) ($metas[$group]['placeholders'] ?? []));
+                $read[] = ['part' => $part, 'form' => Site::withChoices($form, (array) ($metas[$group]['choices'] ?? [])), 'values' => $values];
             } catch (\Throwable $e) {
                 // A part that cannot be read never hides the others (the connection of the site, when the engine does not answer)
                 $failed[] = $this->failureText($e, 'settings: '.($part['group'] ?? $type));
@@ -1402,6 +1403,7 @@ class W4osPlugin extends Plugin
         $none = ['help' => $described['description'], 'preview' => $described['preview'], 'submit' => $described['submit'], 'saved' => $described['saved'] ?? 'settings_saved'] + $none;
         try {
             ['values' => $values, 'meta' => $meta] = $this->site()->engine()->settingsPage($group);
+            $described = Site::withChoices($described, (array) ($meta['choices'] ?? []));
             $values = \W4OS\Views\FormView::onSite($described, $values, (string) $this->grav['uri']->rootUrl(true));
             $view = \W4OS\Views\FormView::of($described, $values, null, $this->site()->isManager(), $this->site()->level());
 

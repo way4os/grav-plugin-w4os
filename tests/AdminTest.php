@@ -111,9 +111,9 @@ describe('the admin the engine says', function () {
         $parents = array_column(array_filter($items, fn (array $item) => isset($item['parent'])), 'parent', 'type');
 
         expect(array_column($items, 'type'))->toBe(['dashboard', 'settings_grid', 'settings_connection', 'settings_login_service', 'simulators', 'regions', 'settings_map', 'manage', 'models', 'flux', 'settings_avatars',
-            'settings_helpers', 'settings_search', 'settings_guide', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets', 'settings_site', 'settings_links', 'shortcodes', 'health'])
+            'settings_helpers', 'settings_search', 'settings_guide', 'settings_webmap', 'settings_splash', 'settings_economy', 'settings_offline', 'settings_assets', 'settings_site', 'settings_links', 'shortcodes', 'health'])
             ->and($parents)->toBe(['settings_connection' => 'settings_grid', 'settings_login_service' => 'settings_grid', 'settings_map' => 'regions', 'models' => 'manage', 'flux' => 'manage', 'settings_avatars' => 'manage',
-                'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_splash' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
+                'settings_helpers' => 'services', 'settings_search' => 'services', 'settings_guide' => 'services', 'settings_webmap' => 'services', 'settings_splash' => 'services', 'settings_economy' => 'services', 'settings_offline' => 'services', 'settings_assets' => 'services',
                 'settings_links' => 'settings_site', 'shortcodes' => 'settings_site'])
             // An entry is named as its page; how the first one under a parent is named is the menu's own (menuTree())
             ->and(array_column($items, null, 'type')['manage'])->toBe(['type' => 'manage', 'label' => 'manage_title', 'icon' => 'users'])

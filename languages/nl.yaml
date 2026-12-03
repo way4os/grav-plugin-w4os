@@ -152,6 +152,11 @@ w4os:
   setting_map_refresh: Verversing
   setting_map_refresh_help: 'Seconden tussen twee tegels van een draaiende regio, 0 alleen bij de start.'
   setting_map_tiles_directory: 'Map van de tegels'
+  settings_web_map: 'Web Map Settings'
+  web_map_intro: 'The map of the grid on the site.'
+  setting_map_center: Center
+  setting_map_center_help: 'The region the map opens on.'
+  map_center_default: 'The default region of the grid'
   settings_saved: 'Instellingen opgeslagen.'
   provide_economy: 'Bied een economie-helper aan'
   provide_search: 'Provide search engine'

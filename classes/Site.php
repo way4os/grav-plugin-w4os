@@ -1492,6 +1492,7 @@ final class Site
         'shortcodes' => '/shortcodes', 'settings' => '/settings', 'flux' => '/flux',
         'settings_economy' => '/economy', 'settings_search' => '/search', 'settings_guide' => '/guide', 'settings_splash' => '/splash', 'settings_offline' => '/offline',
         'settings_assets' => '/assets', 'settings_grid' => '/grid', 'settings_connection' => '/grid/connection', 'settings_login_service' => '/grid/login-service', 'settings_site' => '/site', 'settings_helpers' => '/helpers', 'settings_avatars' => '/avatars/settings', 'settings_links' => '/links', 'settings_map' => '/regions/map',
+        'settings_webmap' => '/map',
     ];
 
     /** Where the admin pages were before they had a route of their own: the sites that kept them there get the admin route. */
@@ -2452,7 +2453,7 @@ final class Site
         'simulators' => 'ti ti-server',
         'regions' => 'ti ti-map', 'settings_map' => 'ti ti-map-2',
         'manage' => 'ti ti-users', 'models' => 'ti ti-shirt', 'flux' => 'ti ti-message-circle', 'settings_avatars' => 'ti ti-user-cog',
-        'settings_helpers' => 'ti ti-apps', 'settings_search' => 'ti ti-search', 'settings_guide' => 'ti ti-map-pin', 'settings_splash' => 'ti ti-app-window',
+        'settings_helpers' => 'ti ti-apps', 'settings_search' => 'ti ti-search', 'settings_guide' => 'ti ti-map-pin', 'settings_webmap' => 'ti ti-map-search', 'settings_splash' => 'ti ti-app-window',
         'settings_economy' => 'ti ti-coin', 'settings_offline' => 'ti ti-mail', 'settings_assets' => 'ti ti-photo',
         'settings_site' => 'ti ti-world-www', 'settings_links' => 'ti ti-link', 'shortcodes' => 'ti ti-code',
         'health' => 'ti ti-heartbeat',
@@ -2547,7 +2548,7 @@ final class Site
         'simulators' => 'simulators',
         'regions' => 'regions', 'regions/map' => 'settings_map',
         'avatars' => 'manage', 'avatars/models' => 'models', 'avatars/posts' => 'flux', 'avatars/settings' => 'settings_avatars',
-        'services/helpers' => 'settings_helpers', 'services/search' => 'settings_search', 'services/guide' => 'settings_guide', 'services/splash' => 'settings_splash',
+        'services/helpers' => 'settings_helpers', 'services/search' => 'settings_search', 'services/guide' => 'settings_guide', 'services/webmap' => 'settings_webmap', 'services/splash' => 'settings_splash',
         'services/economy' => 'settings_economy', 'services/offline' => 'settings_offline', 'services/assets' => 'settings_assets',
         'site' => 'settings_site', 'site/links' => 'settings_links', 'site/shortcodes' => 'shortcodes',
         'health' => 'health',
@@ -2840,7 +2841,8 @@ final class Site
         'settings_economy' => ['get', '/grids/{grid}/settings/economy'], 'settings_search' => ['get', '/grids/{grid}/settings/search'],
         'settings_guide' => ['get', '/grids/{grid}/settings/guide'], 'settings_splash' => ['get', '/grids/{grid}/settings/splash'], 'settings_gridinfo' => ['get', '/grids/{grid}/settings/gridinfo'], 'settings_offline' => ['get', '/grids/{grid}/settings/offline'],
         'settings_assets' => ['get', '/grids/{grid}/settings/assets'], 'settings_grid' => ['get', '/grids/{grid}/settings/grid'],
-        'settings_avatars' => ['get', '/grids/{grid}/settings/avatars'], 'settings_map' => ['get', '/grids/{grid}/settings/map']];
+        'settings_avatars' => ['get', '/grids/{grid}/settings/avatars'], 'settings_map' => ['get', '/grids/{grid}/settings/map'],
+        'settings_webmap' => ['get', '/grids/{grid}/settings/webmap']];
 
     /** The group of settings of the engine a settings page of a service shows (settings_economy: economy), null for another page. */
     public static function serviceGroup(string $type): ?string
@@ -3821,6 +3823,23 @@ final class Site
     {
         foreach ((array) ($form['fields'] ?? []) as $i => $field) {
             isset($placeholders[$field['name'] ?? '']) && $form['fields'][$i]['placeholderValue'] = (string) $placeholders[$field['name']];
+        }
+
+        return $form;
+    }
+
+    /**
+     * The fields of a form whose choices are the grid's own (`choices`, a kind), given the ones the engine read with its page
+     * (`meta.choices`, by field): none where it read none.
+     *
+     * @param array<string,mixed> $form
+     * @param array<string,mixed> $choices
+     * @return array<string,mixed>
+     */
+    public static function withChoices(array $form, array $choices): array
+    {
+        foreach ((array) ($form['fields'] ?? []) as $index => $field) {
+            is_string($field['choices'] ?? null) && $form['fields'][$index]['choices'] = array_values((array) ($choices[$field['name']] ?? []));
         }
 
         return $form;

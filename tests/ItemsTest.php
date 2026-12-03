@@ -94,3 +94,15 @@ describe('a section of the settings of the grid', function () {
             ->and($fields['srvImServerUri'])->not->toHaveKey('placeholder');
     });
 });
+
+describe('A choice among the grid\'s own', function () {
+    test('lists them by name as the engine read them (meta.choices), what none is first; nothing to choose where it read none', function () {
+        $form = (array) (new OpenApi(Contract::document()))->settingsOf('webmap');
+        $chosen = Site::withChoices($form, ['mapCenter' => [['value' => 'b0b0', 'label' => 'Grand Place'], ['value' => 'a0a0', 'label' => 'Welcome']]]);
+        $fields = Items::fields(W4OS\Views\FormView::of($chosen, [], null, true, 250), false, fn (string $key) => "[$key]");
+        $none = Items::fields(W4OS\Views\FormView::of(Site::withChoices($form, []), [], null, true, 250), false, fn (string $key) => "[$key]");
+
+        expect($fields['mapCenter'])->toMatchArray(['type' => 'select', 'options' => ['' => 'w4os.map_center_default', 'b0b0' => 'Grand Place', 'a0a0' => 'Welcome']])
+            ->and($none['mapCenter']['options'])->toBe(['' => 'w4os.map_center_default']);
+    });
+});

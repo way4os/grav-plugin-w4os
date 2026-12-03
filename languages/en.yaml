@@ -152,6 +152,11 @@ w4os:
   setting_map_refresh: Refresh
   setting_map_refresh_help: 'Seconds between two tiles of a running region, 0 at its start only.'
   setting_map_tiles_directory: 'Tiles folder'
+  settings_web_map: 'Web Map Settings'
+  web_map_intro: 'The map of the grid on the site.'
+  setting_map_center: Center
+  setting_map_center_help: 'The region the map opens on.'
+  map_center_default: 'The default region of the grid'
   settings_saved: 'Settings saved.'
   provide_economy: 'Provide Economy Helper'
   provide_search: 'Provide search engine'

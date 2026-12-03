@@ -152,6 +152,11 @@ w4os:
   setting_map_refresh: Adnewyddu
   setting_map_refresh_help: "Eiliadau rhwng dwy deilsen rhanbarth sy'n rhedeg, 0 wrth ei gychwyn yn unig."
   setting_map_tiles_directory: 'Ffolder y teils'
+  settings_web_map: 'Web Map Settings'
+  web_map_intro: 'The map of the grid on the site.'
+  setting_map_center: Center
+  setting_map_center_help: 'The region the map opens on.'
+  map_center_default: 'The default region of the grid'
   settings_saved: 'Gosodiadau wedi’u cadw.'
   provide_economy: 'Darparu helper economi'
   provide_search: 'Provide search engine'

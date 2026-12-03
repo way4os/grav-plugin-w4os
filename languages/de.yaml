@@ -152,6 +152,11 @@ w4os:
   setting_map_refresh: Aktualisierung
   setting_map_refresh_help: 'Sekunden zwischen zwei Kacheln einer laufenden Region, 0 nur bei ihrem Start.'
   setting_map_tiles_directory: Kachelordner
+  settings_web_map: 'Web Map Settings'
+  web_map_intro: 'The map of the grid on the site.'
+  setting_map_center: Center
+  setting_map_center_help: 'The region the map opens on.'
+  map_center_default: 'The default region of the grid'
   settings_saved: 'Einstellungen gespeichert.'
   provide_economy: 'Wirtschafts-Helper bereitstellen'
   provide_search: 'Provide search engine'

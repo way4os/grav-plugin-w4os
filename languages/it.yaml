@@ -152,6 +152,11 @@ w4os:
   setting_map_refresh: Aggiornamento
   setting_map_refresh_help: 'Secondi tra due tessere di una regione in funzione, 0 solo al suo avvio.'
   setting_map_tiles_directory: 'Cartella delle tessere'
+  settings_web_map: 'Web Map Settings'
+  web_map_intro: 'The map of the grid on the site.'
+  setting_map_center: Center
+  setting_map_center_help: 'The region the map opens on.'
+  map_center_default: 'The default region of the grid'
   settings_saved: 'Impostazioni salvate.'
   provide_economy: "Fornisci l'helper dell'economia"
   provide_search: 'Provide search engine'

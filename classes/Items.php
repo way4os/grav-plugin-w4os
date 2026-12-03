@@ -367,8 +367,16 @@ final class Items
      */
     public static function options(array $field): array
     {
+        // The grid's own choices (its regions), as the engine read them with the page: their names as they are, an empty choice
+        // first that says what none is
+        if (is_array($field['choices'] ?? null)) {
+            return (isset($field['placeholder']) ? ['' => 'w4os.'.$field['placeholder']] : [])
+                + array_column(array_filter($field['choices'], 'is_array'), 'label', 'value');
+        }
+
         return array_map(fn ($key) => 'w4os.'.$key, (array) ($field['options'] ?? []));
     }
+
 
     /**
      * An input of the Form plugin for a field of the engine, by its type; one it needs (`required`) or whose length it limits
