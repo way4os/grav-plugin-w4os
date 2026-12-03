@@ -566,6 +566,7 @@ w4os:
   block_map: 'Grid map'
   shortcode_base_url: 'Site address'
   shortcode_option_add_grid: 'Mit dem Knopf, der das Grid zum Viewer hinzufügt, und der Login-URI zum Kopieren'
+  shortcode_option_fill: 'Die ganze verbleibende Höhe des Fensters'
   shortcode_grid_name_help: 'Der Name des Grids'
   shortcode_base_url_help: 'Die Adresse der Website'
   block_grid_info_help: 'Allgemeine Informationen (Gridname und Login-URI)'
@@ -1161,9 +1162,10 @@ w4os:
   notice_registered: 'Der Avatar {name} ist bereit: melde dich mit seinem Namen und seinem Passwort an.'
   notice_registered_confirm: 'Eine Mail wurde an {email} geschickt: das Konto entsteht, sobald dem Link darin gefolgt wird.'
   notice_registered_mail_failed: "The registration is kept, but the mail to {email} could not be sent.\nAsk for it again later"
-  notice_setting_file_unwritable: "This server cannot write {file}, where the grid reads it.\nSet it there by hand"
-  notice_setting_file_unwritable_unkept: "This server cannot write {file}, and the application keeps no settings for the grid.\nSet it there by hand"
-  notice_setting_no_files: "The grid has no files on this machine: it reads this setting in its files.\nSet it there by hand"
+  notice_setting_file_unwritable: 'This server cannot write {file}.'
+  notice_setting_file_unwritable_unkept: 'This server cannot write {file}, and the application keeps no settings for the grid.'
+  notice_setting_no_files: 'The grid has no files on this machine.'
+  settings_set_by_hand: 'Set them by hand in the files of the grid: their lines are at the end of the page, by file.'
   notice_setting_no_files_unkept: 'Das Grid hat keine Dateien auf diesem Rechner, und die Anwendung speichert keine Einstellungen dafür.'
   notice_options_no_files: 'Das Grid hat keine Dateien auf diesem Rechner: Seine Optionen werden dort repariert, wo seine Konfiguration liegt.'
   notice_database_unsaid: 'Die Konfiguration des Grids sagt nicht, wo diese Datenbank ist.'

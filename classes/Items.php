@@ -20,8 +20,8 @@ final class Items
      * one, meta.service.prefix, or by name, `site` and `helpers`).
      *
      * @param ?\Closure(string): string $translate the text of a key of the catalog
-     * @param array<string,array{reason: string|array<string,mixed>, file: ?string, text: string}> $fixed the settings this site cannot write, by field: why (a notice of the engine),
-     *     and the line to add by hand in that file (meta.fixed of the engine)
+     * @param array<string,array{reason: string|array<string,mixed>, file: ?string, text: string}> $fixed the settings this site cannot write, by field
+     *     (meta.fixed of the engine): disabled, why and their lines said once for the page
      * @param array<string,string> $pages the pages of the site the address of a page of the grid is chosen among: address => title
      * @param array<string,array{reason: array<string,mixed>}> $locked the settings locked now, by field (meta.locked of the engine): disabled,
      *     a padlock beside them that opens them and says why once (js/locked.js)
@@ -37,21 +37,15 @@ final class Items
         $groups = [];
         foreach ((array) ($view->form['fields'] ?? []) as $field) {
             if (isset($fixed[$field['name']]) && in_array($field['name'], $changed, true)) {
-                // Not changed here: why, and the line to add by hand
-                $line = $fixed[$field['name']];
-                // Why, in the language of the page: a notice of the engine (its code and params), or its text
-                $reason = Site::noticeText(is_array($line['reason'] ?? null) ? $line['reason'] : (string) ($line['reason'] ?? ''), $translate ?? fn (string $key) => $key);
-                $input = array_diff_key(self::input($field, $translate, $base), ['validate' => 1, 'help' => 1]);
+                // Not changed here: disabled, why and its lines said once for the page (FormView::byHand())
+                $input = array_diff_key(self::input($field, $translate, $base), ['validate' => 1]);
                 // Its parts too (a database)
                 foreach ($input['fields'] ?? [] as $name => $part) {
                     $input['fields'][$name] = ['disabled' => true] + array_diff_key($part, ['validate' => 1]);
                 }
-                $input = ['disabled' => true, 'help' => $reason] + $input;
+                $input = ['disabled' => true] + $input;
                 ($field['type'] ?? '') === 'web-address' && $input = self::withPages($input, (string) $field['name'], (array) ($view->item[$field['name']] ?? []), $pages);
                 $groups[$field['group']][$field['name']] = FormView::met($field, $view->item) ? $input : self::hidden($input);
-                $groups[$field['group']][$field['name'].'_fixed'] = ['type' => 'display', 'label' => self::snippetLabel(['file' => (string) ($line['file'] ?? '')], $translate),
-                    'content' => "```ini\n".rtrim((string) ($line['text'] ?? ''))."\n```", 'markdown' => true,
-                    'outerclasses' => 'w4os-snippet w4os-snippet-for-'.$field['name'].(FormView::met($field, $view->item) ? '' : ' w4os-unmet')];
                 continue;
             }
             if (in_array($field['name'], $changed, true)) {
@@ -202,21 +196,6 @@ final class Items
         $input['outerclasses'] = trim(($input['outerclasses'] ?? '').' w4os-unmet');
 
         return $input;
-    }
-
-    /**
-     * What lines of a file of the grid are, as the engine names them (`label`, a key of the catalog: Lines to add to %s, the file):
-     * the lines to add to their file, else an example.
-     *
-     * @param array<string,mixed> $snippet
-     */
-    private static function snippetLabel(array $snippet, ?\Closure $translate): string
-    {
-        $translate ??= fn (string $key) => $key;
-        $file = (string) ($snippet['file'] ?? '');
-        $text = $translate('w4os.'.(string) ($snippet['label'] ?? ($file === '' ? 'snippet_example' : 'snippet_ini')));
-
-        return str_contains($text, '%s') ? sprintf($text, $file) : $text;
     }
 
     /**

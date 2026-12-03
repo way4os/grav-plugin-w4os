@@ -199,19 +199,22 @@ describe('the settings pages of the services of the grid', function () {
             ->and($render(['view' => $view, 'tasks' => $shown, 'run' => false]))->not->toContain('name="task"');
     });
 
-    test('a setting this site cannot write is shown unchangeable, with why and the line to add by hand, and never sent', function () {
+    test('a setting this site cannot write is shown unchangeable, never sent, why and its lines said once for the page', function () use ($render) {
         $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('gridinfo');
         // The address of the guide, a field given in ways: fixed under the name of its setting
-        $fixed = ['destinationGuide' => ['reason' => 'this server cannot write Robust.HG.ini, where the grid reads it: set it there by hand', 'file' => 'Robust.HG.ini', 'text' => "[LoginService]\n    DestinationGuide = http://grid.example.org/guide"]];
+        $fixed = ['destinationGuide' => ['reason' => 'this server cannot write Robust.HG.ini', 'file' => 'Robust.HG.ini', 'text' => "[LoginService]\n    DestinationGuide = http://grid.example.org/guide"]];
         $view = FormView::of($form, ['destinationGuide' => ['way' => 'helpers', 'url' => 'http://grid.example.org/helpers/guide', 'path' => 'guide', 'base' => 'http://grid.example.org/helpers/'], 'guideSource' => 'destinations.txt'], null, true, 250);
         $fields = Items::fields($view, shown: true, translate: fn ($key) => $key, base: 'http://grid.example.org', fixed: $fixed);
+        $html = $render(['view' => $view, 'byHand' => $view->byHand($fixed)]);
 
-        expect($fields['destinationGuide'])->toMatchArray(['disabled' => true, 'help' => 'this server cannot write Robust.HG.ini, where the grid reads it: set it there by hand'])
+        expect($fields['destinationGuide'])->toMatchArray(['disabled' => true])
+            ->and($fields)->not->toHaveKey('destinationGuide_fixed')
             // Each of its parts too: the choice of the way, and what each way takes
             ->and(array_unique(array_column($fields['destinationGuide']['fields'], 'disabled')))->toBe([true])
-            ->and($fields['destinationGuide_fixed'])->toMatchArray(['type' => 'display', 'label' => 'w4os.snippet_ini'])
-            ->and($fields['destinationGuide_fixed']['content'])->toContain('DestinationGuide = http://grid.example.org/guide')
-            ->and(Items::unfixed(['destinationGuide' => ['way' => 'url', 'url' => 'https://other.example.org/guide'], 'guideSource' => 'other.txt'], $fixed))->toBe(['guideSource' => 'other.txt']);
+            ->and(Items::unfixed(['destinationGuide' => ['way' => 'url', 'url' => 'https://other.example.org/guide'], 'guideSource' => 'other.txt'], $fixed))->toBe(['guideSource' => 'other.txt'])
+            ->and(substr_count($html, 'this server cannot write Robust.HG.ini'))->toBe(1)
+            ->and($html)->toContain('Robust.HG.ini</div>', "[LoginService]\n    DestinationGuide = http://grid.example.org/guide</pre>")
+            ->and(strpos($html, 'DestinationGuide ='))->toBeGreaterThan(strpos($html, '<form id="w4os-service">'));
     });
 
     test('a setting locked once set is disabled, its padlock says why; opened, the views send it with its unlock', function () {
@@ -251,15 +254,11 @@ describe('the settings pages of the services of the grid', function () {
     });
 
     test('says why a setting cannot be changed in the language of the page, from the notice the engine gives', function () {
-        $form = (new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('gridinfo');
-        $fixed = ['destinationGuide' => ['reason' => ['code' => 'setting-file-unwritable', 'params' => ['file' => 'Robust.HG.ini']], 'file' => 'Robust.HG.ini', 'text' => "[LoginService]\n    DestinationGuide = http://grid.example.org/guide"]];
+        $reason = ['code' => 'setting-file-unwritable', 'params' => ['file' => 'Robust.HG.ini']];
         // As the language files have them: a text not translated yet is the English one; this one given a translation of the test
-        $french = array_merge(W4OS\Engine\I18n\Catalog::messages('en'), W4OS\Engine\I18n\Catalog::messages('fr_FR'), ['notice_setting_file_unwritable' => "Ce serveur ne peut pas écrire {file}.\nÉcris-le à la main"]);
-        $translate = fn (string $key) => $french[substr($key, 5)] ?? $key;
-        $fields = Items::fields(FormView::of($form, ['destinationGuide' => ['way' => 'helpers', 'url' => 'http://grid.example.org/helpers/guide', 'path' => 'guide', 'base' => 'http://grid.example.org/helpers/']], null, true, 250), shown: true, translate: $translate, fixed: $fixed);
+        $french = array_merge(W4OS\Engine\I18n\Catalog::messages('en'), W4OS\Engine\I18n\Catalog::messages('fr_FR'), ['notice_setting_file_unwritable' => 'Ce serveur ne peut pas écrire {file}.']);
 
-        expect($fields['destinationGuide']['help'])->toBe(strtr($french['notice_setting_file_unwritable'], ['{file}' => 'Robust.HG.ini']))
-            ->and($fields['destinationGuide']['help'])->not->toContain('This server');
+        expect(Site::noticeText($reason, fn (string $key) => $french[substr($key, 5)] ?? $key))->toBe('Ce serveur ne peut pas écrire Robust.HG.ini.');
     });
 
     test('a database the grid has a default for starts with its Use default, its parts hidden while it is checked', function () {

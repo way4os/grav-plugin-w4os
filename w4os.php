@@ -1372,6 +1372,8 @@ class W4osPlugin extends Plugin
             'help' => $single !== null ? (array) ($first['description'] ?? []) : [], 'preview' => $single !== null ? ($first['preview'] ?? null) : null,
             'submit' => (string) ($first['submit'] ?? 'action_save'), 'saved' => (string) ($first['saved'] ?? 'settings_saved'),
             'tasks' => $tasks, 'run' => $tasks !== [] && $site->canRunTask(),
+            // What is set by hand in the files of the grid: why, once, and one block for each file
+            'byHand' => ['reasons' => array_map(fn ($reason) => Site::noticeText(is_array($reason) ? $reason : (string) $reason, fn (string $key) => $site->translate($key)), ($hand = $view->byHand($fixed))['reasons'])] + $hand,
         ] + $none;
     }
 
