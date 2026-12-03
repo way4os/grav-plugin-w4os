@@ -1373,7 +1373,9 @@ class W4osPlugin extends Plugin
             'submit' => (string) ($first['submit'] ?? 'action_save'), 'saved' => (string) ($first['saved'] ?? 'settings_saved'),
             'tasks' => $tasks, 'run' => $tasks !== [] && $site->canRunTask(),
             // What is set by hand in the files of the grid: why, once, and one block for each file
-            'byHand' => ['reasons' => array_map(fn ($reason) => Site::noticeText(is_array($reason) ? $reason : (string) $reason, fn (string $key) => $site->translate($key)), ($hand = $view->byHand($fixed))['reasons'])] + $hand,
+            // Without the engine API, where to enable it; with it, why the engine cannot write them
+            'byHand' => ['reasons' => array_map(fn ($reason) => Site::noticeText(is_array($reason) ? $reason : (string) $reason, fn (string $key) => $site->translate($key)), ($hand = $view->byHand($fixed))['reasons']),
+                'connection' => $site->viaApi() ? null : rtrim((string) $this->grav['uri']->rootUrl(), '/').$this->grav['config']->get('plugins.admin.route', '/admin').'/plugins/w4os'] + $hand,
         ] + $none;
     }
 

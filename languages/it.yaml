@@ -1165,7 +1165,7 @@ w4os:
   notice_setting_file_unwritable: 'This server cannot write {file}.'
   notice_setting_file_unwritable_unkept: 'This server cannot write {file}, and the application keeps no settings for the grid.'
   notice_setting_no_files: 'The grid has no files on this machine.'
-  settings_set_by_hand: 'Set them by hand in the files of the grid: their lines are at the end of the page, by file.'
+  settings_set_by_hand: 'Enable API access in {link} to make direct modifications, or apply these settings in config files.'
   notice_setting_no_files_unkept: "La griglia non ha file su questa macchina, e l'applicazione non conserva impostazioni per essa."
   notice_options_no_files: 'La griglia non ha file su questa macchina: le sue opzioni si riparano dove è conservata la sua configurazione.'
   notice_database_unsaid: 'La configurazione della griglia non dice dove si trova questo database.'

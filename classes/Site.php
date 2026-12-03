@@ -303,6 +303,12 @@ final class Site
         return ! $bundled || (self::apiUrl($config) !== '' && $hasKey) ? 'api' : 'bundled';
     }
 
+    /** Whether the site reaches the grid through its engine API, rather than the engine the plugin bundles. */
+    public function viaApi(): bool
+    {
+        return self::engineChannel($this->config(), $this->apiKey() !== '') === 'api';
+    }
+
     /**
      * The engine: the API of the grid (its address and key, engineChannel()), or the engine the plugin bundles.
      */

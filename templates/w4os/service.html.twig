@@ -1,8 +1,9 @@
 {# The settings of a service of the grid (economy, search, guide, offline messages, web assets), for the managers the contract lets
    read them, as w4os-wp has them: the form as the engine describes it (x-form), as wide as the page, what the options of the grid set
-   shown and unchangeable, what it is in one sentence at its top, the points of its help beside it when it has some; its examples and the lines of the files it needs right after the form,
-   in its column #}
+   shown and unchangeable, what it is in one sentence at its top, the points of its help beside it when it has some; its examples right after the form, in its column; the lines of the files
+   it needs beside it, in the column of the help #}
 {% set service = w4os_service() %}
+{% set models = (service.meta.snippets ?? []) ?: (service.byHand.files ?? []) %}
 {% if service.error %}
     <div class="alert alert-danger" role="alert">{{ service.error|w4os_notice }}</div>
 {% elseif service.view %}
@@ -10,12 +11,8 @@
     {% for warning in service.warnings ?? [] %}<div class="alert alert-warning" role="alert">{{ warning|w4os_notice }}</div>{% endfor %}
     {# What the page is, in one sentence #}
     {% if service.intro ?? false %}<p class="w4os-intro text-secondary">{{ ('w4os.' ~ service.intro)|t }}</p>{% endif %}
-    {# Why the fields are not changed here, once, and where their lines are #}
-    {% if service.byHand.reasons ?? [] %}
-        <div class="alert alert-info" role="alert">{% for reason in service.byHand.reasons %}{{ reason|w4os_notice }}<br>{% endfor %}{{ 'w4os.settings_set_by_hand'|t }}</div>
-    {% endif %}
     <div class="row row-cards">
-        <div class="{{ service.help or service.tasks ? 'col-lg-8' : 'col-12' }}">
+        <div class="{{ service.help or service.tasks or models ? 'col-lg-8' : 'col-12' }}">
             <div class="card">
                 <div class="card-body">
                     {% include 'w4os/admin-form.html.twig' with { form: forms('w4os-service') } %}
@@ -34,17 +31,8 @@
                     </div>
                 </div>
             {% endfor %}
-            {# The lines of the files of the grid the page needs, for the values saved: one block for each file, its name before it #}
-            {% for snippet in (service.meta.snippets ?? []) ?: (service.byHand.files ?? []) %}
-                <div class="card mt-3 w4os-snippet">
-                    <div class="card-body">
-                        <div class="small text-secondary mb-2"><i class="ti ti-file-text" aria-hidden="true"></i> {{ snippet.file }}</div>
-                        <pre class="mb-0">{{ snippet.text }}</pre>
-                    </div>
-                </div>
-            {% endfor %}
         </div>
-        {% if service.help or service.tasks %}
+        {% if service.help or service.tasks or models %}
             <div class="col-lg-4">
                 {% if service.tasks %}
                     {# The tasks of the service, as w4os-wp shows its parser: when each last ran, what it said, a button to run it now #}
@@ -77,6 +65,18 @@
                         </div>
                     </div>
                 {% endif %}
+                {# What the site cannot change here, said once, then the model of the config: one block for each file, its name before it #}
+                {% if service.byHand.files ?? [] %}
+                    <p class="text-secondary mt-3 w4os-by-hand">{% if service.byHand.connection %}{{ 'w4os.settings_set_by_hand'|t|e|replace({'{link}': '<a href="' ~ service.byHand.connection|e('html_attr') ~ '">' ~ ('w4os.admin_connection_settings'|t|e) ~ '</a>'})|raw }}{% else %}{% for reason in service.byHand.reasons %}{{ reason|w4os_notice }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endif %}</p>
+                {% endif %}
+                {% for snippet in models %}
+                    <div class="card mt-3 w4os-snippet">
+                        <div class="card-body">
+                            <div class="small text-secondary mb-2"><i class="ti ti-file-text" aria-hidden="true"></i> {{ snippet.file }}</div>
+                            <pre class="mb-0">{{ snippet.text }}</pre>
+                        </div>
+                    </div>
+                {% endfor %}
             </div>
         {% endif %}
     </div>

@@ -214,7 +214,10 @@ describe('the settings pages of the services of the grid', function () {
             ->and(Items::unfixed(['destinationGuide' => ['way' => 'url', 'url' => 'https://other.example.org/guide'], 'guideSource' => 'other.txt'], $fixed))->toBe(['guideSource' => 'other.txt'])
             ->and(substr_count($html, 'this server cannot write Robust.HG.ini'))->toBe(1)
             ->and($html)->toContain('Robust.HG.ini</div>', "[LoginService]\n    DestinationGuide = http://grid.example.org/guide</pre>")
-            ->and(strpos($html, 'DestinationGuide ='))->toBeGreaterThan(strpos($html, '<form id="w4os-service">'));
+            ->and(strpos($html, 'DestinationGuide ='))->toBeGreaterThan(strpos($html, 'class="col-lg-4"'))
+            // Without the engine API, where to enable it instead of the reason
+            ->and($render(['view' => $view, 'byHand' => ['connection' => '/admin/plugins/w4os'] + $view->byHand($fixed)]))
+            ->toContain('[w4os.settings_set_by_hand]')->not->toContain('this server cannot write');
     });
 
     test('a setting locked once set is disabled, its padlock says why; opened, the views send it with its unlock', function () {
@@ -336,14 +339,15 @@ describe('the settings pages of the services of the grid', function () {
             ->and($css)->toContain('[data-grav-array-type=row]:not(:last-child) [data-grav-array-action=add]', '[data-grav-array-type=row]:only-child');
     });
 
-    test('shows the examples and the lines of the files right after the form, in its column, before its help', function () use ($render) {
+    test('shows the examples right after the form, in its column, the lines of the files beside it, in the column of the help', function () use ($render) {
         $view = FormView::of((new Contract(W4OS\Engine\Api\Contract::document()))->settingsOf('guide'), [], null, true, 250);
         $html = $render(['view' => $view, 'help' => ['guide_help'], 'meta' => ['examples' => [['label' => 'guide_example', 'text' => "Section 1\nName|grid.example.org:8002"]],
             'snippets' => [['file' => 'OpenSim.ini', 'text' => '[LoginService]']]]]);
 
         expect($html)->toContain('[w4os.guide_example]', "Section 1\nName|grid.example.org:8002", '[LoginService]')
             ->and(strpos($html, '[w4os.guide_example]'))->toBeGreaterThan(strpos($html, '<form id="w4os-service">'))
-            ->and(strpos($html, '[LoginService]'))->toBeLessThan(strpos($html, 'col-lg-4'))
+            // The model of the config beside the form, in the column of the help
+            ->and(strpos($html, '[LoginService]'))->toBeGreaterThan(strpos($html, 'col-lg-4'))
             ->and(strpos($html, '[w4os.guide_example]'))->toBeLessThan(strpos($html, 'col-lg-4'));
     });
 
