@@ -1,7 +1,7 @@
 name: W4OS
 slug: w4os
 type: plugin
-version: 0.1.0
+version: 3.0.0-beta.16
 description: The website of an OpenSimulator grid, as a thin bridge to the OpenSim engine API - avatars register with a model and confirm their email, sign in, manage their account and find a new password; the managers of the grid manage the avatars; pages show the blocks of the helpers.
 icon: globe
 license: AGPL-3.0-or-later
